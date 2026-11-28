@@ -25,6 +25,8 @@ main{max-width:560px;margin:0 auto;padding:10px 12px 16px;display:flex;flex-dire
 .hand{justify-content:center;min-height:90px;padding-top:8px;touch-action:pan-y}
 .hand button.c{transition:transform .12s ease-out,filter .12s}.hand .c.hov{transform:translateY(-18px) scale(1.14);z-index:20;box-shadow:0 0 0 2px #ffd54acc,0 10px 16px #0009}.hand .c.near{transform:translateY(-7px) scale(1.04);z-index:10}
 .hand .c+.c{margin-left:var(--ov,-26px)}
+.hand button.c{touch-action:none}
+.hand .c.drag{transition:none!important;z-index:40;box-shadow:0 0 0 3px #ffd54a,0 18px 26px #000b;filter:none}
 .c{width:54px;height:78px;border-radius:7px;position:relative;box-sizing:border-box;padding:0;margin:0;font-family:Georgia,"Times New Roman",serif;overflow:hidden;flex:none}
 .c.f{background:#fff;color:var(--k);border:1px solid #0003;box-shadow:0 2px 4px #0004}
 .s0,.s3{--k:#151515}.s1,.s2{--k:#d32f2f}
@@ -273,13 +275,47 @@ function hovAt(x,y){
   const a=c.previousElementSibling,b=c.nextElementSibling;
   if(a&&a.matches('button.c'))a.classList.add('near');if(b&&b.matches('button.c'))b.classList.add('near');
 }
-addEventListener('pointermove',e=>{clearTimeout(hovT);if(e.pointerType==='mouse'||e.buttons||e.pressure>0)hovAt(e.clientX,e.clientY)},{passive:true});
+addEventListener('pointermove',e=>{if(DR&&DR.on)return;clearTimeout(hovT);if(e.pointerType==='mouse'||e.buttons||e.pressure>0)hovAt(e.clientX,e.clientY)},{passive:true});
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hovAt(e.clientX,e.clientY)},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='mouse'){clearTimeout(hovT);hovT=setTimeout(hovClear,180)}},{passive:true}));
 document.addEventListener('mouseleave',hovClear);
 let tapBusy=false;
-let FLY=null;
+let FLY=null,DR=null,noClick=0;
+// Зажать карту и смахнуть вверх — карта летит на стол
+addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  const c=e.target.closest&&e.target.closest('.hand button.c');
+  DR=c&&!tapBusy?{el:c,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,h:[]}:null;
+},{passive:true});
+addEventListener('pointermove',e=>{
+  const d=DR;if(!d||e.pointerId!==d.id)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(dy<-10&&-dy>Math.abs(dx)*.8){d.on=true;hovClear();d.el.classList.remove('tap');d.el.classList.add('drag')}else return}
+  d.h.push([performance.now(),e.clientY]);if(d.h.length>6)d.h.shift();
+  d.el.style.transform=`translate(${dx}px,${Math.min(dy,0)}px) scale(${1.12+Math.min(-dy,160)/1000}) rotate(${Math.max(-12,Math.min(12,dx/10))}deg)`;
+},{passive:true});
+function dragEnd(e,cancel){
+  const d=DR;if(!d||e.pointerId!==d.id)return;DR=null;
+  if(!d.on)return;noClick=Date.now();
+  const el=d.el,dy=e.clientY-d.y,h=d.h,v=h.length>1?(h[h.length-1][1]-h[0][1])/Math.max(1,h[h.length-1][0]-h[0][0]):0;
+  if(!cancel&&(dy<-60||(dy<-25&&v<-.45))){el.dataset.sw='1';el.click()}
+  else snapBack(el);
+}
+addEventListener('pointerup',e=>dragEnd(e,false),{passive:true});
+addEventListener('pointercancel',e=>dragEnd(e,true),{passive:true});
+function snapBack(el){
+  if(!el.isConnected)return;
+  el.classList.remove('drag');el.style.transition='transform .25s cubic-bezier(.3,1.3,.5,1)';el.style.transform='';
+  setTimeout(()=>{el.style.transition=''},260);
+}
 function tapCard(el,fn){
+  if(el.dataset.sw){ // карту смахнули — сразу летит со своего места
+    delete el.dataset.sw;if(tapBusy)return snapBack(el);
+    FLY={k:el.dataset.k,r:el.getBoundingClientRect(),t:Date.now()};
+    try{fn()}finally{flyIn();setTimeout(()=>{if(el.isConnected)snapBack(el)},700)}
+    return;
+  }
+  if(Date.now()-noClick<400)return;
   if(tapBusy)return;tapBusy=true;el.classList.add('tap');
   setTimeout(()=>{tapBusy=false;FLY={k:el.dataset.k,r:el.getBoundingClientRect(),t:Date.now()};
     try{fn()}finally{flyIn();setTimeout(()=>el.isConnected&&el.classList.remove('tap'),120)}},170);
