@@ -777,12 +777,12 @@ function showCode(code,bonus){
 /* ===== SHOP: frames + table skins ===== */
 const FRAME_KZ=10000,WIN_KZ=30;
 const FRAMES=[
-  {id:'glow',n:'Сияние',p:'3,00 €',img:1},{id:'wings',n:'Крылья',p:'3,00 €',img:1},{id:'rose',n:'Роза',p:'3,00 €',img:1},{id:'blaze',n:'Пламя',p:'3,00 €',img:1},{id:'laurel',n:'Чемпион',p:'3,00 €',img:1},{id:'club',n:'Клуб',p:'3,00 €',img:1},{id:'star',n:'Звезда',p:'3,00 €',img:1},{id:'jade',n:'Нефрит',p:'3,00 €',img:1},{id:'ruby',n:'Рубин',p:'3,00 €',img:1},{id:'moon',n:'Луна',p:'3,00 €',img:1},{id:'blade',n:'Клинок',p:'3,00 €',img:1},
+  {id:'glow',n:'Сияние',img:1},{id:'wings',n:'Крылья',img:1},{id:'rose',n:'Роза',img:1},{id:'blaze',n:'Пламя',img:1},{id:'laurel',n:'Чемпион',img:1},{id:'club',n:'Клуб',img:1},{id:'star',n:'Звезда',img:1},{id:'jade',n:'Нефрит',img:1},{id:'ruby',n:'Рубин',img:1},{id:'moon',n:'Луна',img:1},{id:'blade',n:'Клинок',img:1},
   {id:'silver',n:'Серебро',kz:FRAME_KZ},{id:'gold',n:'Золото',kz:FRAME_KZ},{id:'neon',n:'Неон',kz:FRAME_KZ},{id:'ice',n:'Лёд',kz:FRAME_KZ},
   {id:'emerald',n:'Изумруд',kz:FRAME_KZ},{id:'fire',n:'Огонь',kz:FRAME_KZ},{id:'royal',n:'Королевская',kz:FRAME_KZ},{id:'rainbow',n:'Радуга',kz:FRAME_KZ}];
 const SKINS=[
-  {id:'casino',n:'Казино',p:'2,49 €'},{id:'velvet',n:'Бархат',p:'1,99 €'},{id:'wood',n:'Дерево',p:'1,99 €'},
-  {id:'marble',n:'Мрамор',p:'2,49 €'},{id:'neon',n:'Неон',p:'2,99 €'},{id:'space',n:'Космос',p:'2,99 €'}];
+  {id:'casino',n:'Казино'},{id:'velvet',n:'Бархат'},{id:'wood',n:'Дерево'},
+  {id:'marble',n:'Мрамор'},{id:'neon',n:'Неон'},{id:'space',n:'Космос'}];
 const LKC={},LKW={};
 let myFrame='',mySkin='',shopTab='f';
 try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||''}catch(e){}
@@ -809,9 +809,9 @@ function setSkin(id){
   mySkin=id;try{localStorage.setItem('skin',id)}catch(e){}
   applySkin();openShop();
 }
-const KZPACKS=[{id:'k10',amt:10000,p:'5,00 €'}];
+const KZPACKS=[{id:'k10',amt:10000}];
 function shopItem(kind,it){
-  if(kind==='k')return `<div class="sitem kzpack"><div class="kzbig">${KZ}</div><div class="snm">${fmtBal(it.amt)} козырей</div><div class="spr">${it.p}</div><button class="sbtn" disabled>Скоро в продаже</button></div>`;
+  if(kind==='k')return `<div class="sitem kzpack"><div class="kzbig">${KZ}</div><div class="snm">${fmtBal(it.amt)} козырей</div><div class="spr">Скоро в продаже</div><button class="sbtn" disabled>Купить</button></div>`;
   const key=kind+'_'+it.id,mine=owns(key),on=kind==='f'?(myFrame===it.id&&mine):(mySkin===it.id&&mine);
   const prev=kind==='f'
     ?`<div class="av fr-${it.id}" style="--avs:56px;width:56px;height:56px;font-size:30px;margin:calc(56px * var(--fm,0) * 1.25 + 4px) auto">${ACC?avImg(ACC.uid,'🙂'):'🙂'}${frImg(it.id)}</div>`
@@ -821,8 +821,8 @@ function shopItem(kind,it){
     :it.kz?(!ACC?`<button class="sbtn" disabled>Нужен аккаунт</button>`
       :ACC.coins>=it.kz?`<button class="sbtn" onclick="buyKz('${kind}','${it.id}')">Купить</button>`
       :`<button class="sbtn" disabled>Не хватает ${fmtBal(it.kz-ACC.coins,1)}</button>`)
-    :`<button class="sbtn" disabled>Скоро в продаже</button>`;
-  const price=it.kz?`<span class="kzp">${KZ}${fmtBal(it.kz)}</span>`:it.p;
+    :`<button class="sbtn" disabled>Купить</button>`;
+  const price=it.kz?`<span class="kzp">${KZ}${fmtBal(it.kz)}</span>`:'Скоро в продаже';
   return `<div class="sitem${on?' on':''}">${prev}<div class="snm">${it.n}</div><div class="spr">${mine&&ACC&&ACC.dev?'🛠 доступно':(mine&&it.kz?'✓ куплено':price)}</div>${btn}</div>`;
 }
 const fmtKz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
