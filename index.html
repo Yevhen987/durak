@@ -168,6 +168,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .sbtn:disabled{background:#fff2;color:#fffa;cursor:default}
 .sbtn.on{background:#35d07f;color:#04210f}
 .segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.kzpack .snm{font-size:16px}
+.vipc{grid-column:1/-1;background:linear-gradient(160deg,#3a2c05,#15120a);border:2px solid #f5b301;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.vipt{background:#f5b301;color:#2b2200;font:900 16px system-ui,sans-serif;letter-spacing:2px;border-radius:10px;padding:3px 14px}
 .skinpv{width:100%}
 .skinpv .table{min-height:0;height:62px;padding:0;border-width:3px;border-radius:10px;position:relative;display:block}
 .av.fr-glow{--hf:0.66;--fm:0.206;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
@@ -576,7 +577,10 @@ function onAuth(user){
   ref.on('value',h,()=>{authReadyRes()});
   const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0};accRefresh()}};
   sref.on('value',sh,()=>{});
-  accUnsub=()=>{ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
+  const oref=firebase.database().ref('.info/serverTimeOffset'),oh=s=>{vipOff=+s.val()||0};oref.on('value',oh,()=>{});
+  const vref=firebase.database().ref('vip/'+user.uid),vh=s=>{const v=s.val();VIP=v?vipRow(v):null;accRefresh();vipClaim()};
+  vref.on('value',vh,()=>{});
+  accUnsub=()=>{VIP=null;vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
 }
 function accRefresh(){
   try{applySkin()}catch(e){}
@@ -732,6 +736,7 @@ function openAccount(view){
     <div class="big">${esc(ACC.nick)}</div>${ACC.dev?'<div><span class="devb" style="font-size:14px;padding:4px 12px">🛠 Разработчик игры</span></div>':''}
     <div class="coin" style="align-self:center;font-size:20px;padding:6px 16px 6px 8px;cursor:default">${KZ.replace('class="kz"','class="kz" style="width:28px;height:28px"')}${fmtBal(ACC.coins)} козырей</div>
     <div class="nm" style="font-size:15px">🏆 Побед: <b>${(ACC.st||{}).w||0}</b> · Игр: <b>${(ACC.st||{}).g||0}</b></div>
+    ${vipOn(VIP)?`<div class="vipt" style="align-self:center">VIP · ${plDay(vipLeft(VIP))}</div>`:''}
     <div class="nm">Козыри зарабатываются в игре.</div>
     <button class="btn" onclick="openLeaders()">Таблица лидеров</button>
     <button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="accLogout()">Выйти из аккаунта</button>`;
@@ -876,10 +881,58 @@ function openShop(){
   const list=shopTab==='f'?FRAMES:shopTab==='b'?BACKS:shopTab==='k'?KZPACKS:SKINS;
   d.innerHTML=`<div class="box shop"><button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="document.getElementById('shopov').remove()" aria-label="Закрыть">✕</button>
     <div class="big"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg> Магазин</div>
-    <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">Рамки</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">Колоды</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">Столы</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">Козыри</button></div>
-    <div class="shopgrid">${list.map(it=>shopItem(shopTab,it)).join('')}</div>
-    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':shopTab==='b'?'Рубашки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.':'Простые рамки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Рамки с картинками — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
+    <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">Рамки</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">Колоды</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">Столы</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">Козыри</button><button class="segb wide${shopTab==='v'?' on':''}" onclick="shopTab='v';openShop()">VIP</button></div>
+    <div class="shopgrid">${shopTab==='v'?vipCard():list.map(it=>shopItem(shopTab,it)).join('')}</div>
+    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':shopTab==='v'?'VIP — за реальные деньги, скоро.':shopTab==='b'?'Рубашки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.':'Простые рамки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Рамки с картинками — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
   const g=d.querySelector('.shopgrid');if(g&&keep)g.scrollTop=keep;
+}
+/* ===== VIP: 50 козырей в день, 30 дней =====
+   vip/<uid> = {start, total, paid}: start и total ставит только разработчик (после оплаты),
+   paid (сколько дней уже начислено) растёт при входе в игру. Пропущенные дни не сгорают. */
+const VIP_DAY=864e5,VIP_DAYS=30,VIP_KZ=50;
+let VIP=null,vipOff=0,vipBusy=false,vipMsg='';
+const vipNow=()=>Date.now()+vipOff;
+const vipOn=v=>!!v&&vipNow()<v.start+v.total*VIP_DAY;
+const vipDue=v=>v?Math.max(0,Math.min(v.total,Math.floor((vipNow()-v.start)/VIP_DAY)+1)-v.paid):0;
+const vipLeft=v=>Math.max(0,Math.ceil((v.start+v.total*VIP_DAY-vipNow())/VIP_DAY));
+const plDay=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'день':a>1&&a<5&&(b<12||b>14)?'дня':'дней')};
+const vipRow=x=>({start:+x.start||0,total:+x.total||0,paid:+x.paid||0});
+async function vipClaim(){
+  const n=vipDue(VIP);if(!n||!ACC||vipBusy)return;
+  vipBusy=true;const uid=ACC.uid,paid=VIP.paid+n;let ok=false;
+  try{
+    await firebase.database().ref().update({['vip/'+uid+'/paid']:paid,['users/'+uid+'/coins']:firebase.database.ServerValue.increment(n*VIP_KZ)});
+    ok=true;
+  }catch(e){console.warn('vip claim failed',e)}
+  vipBusy=false;
+  if(ok)toastKz('+'+n*VIP_KZ+' VIP');
+}
+setInterval(()=>{if(VIP)vipClaim()},60000);
+/* только для разработчика: включить или продлить VIP игроку по нику */
+async function vipGrant(){
+  const inp=document.getElementById('vipNick'),nick=(inp?inp.value:'').trim();if(!nick||!ACC||!ACC.dev)return;
+  try{
+    const db=firebase.database(),a=(await db.ref('accounts/'+nickId(nick)).get()).val();
+    if(!a||!a.uid)vipMsg='Игрок «'+nick+'» не найден';
+    else if(window.confirm('Включить VIP на '+VIP_DAYS+' дней игроку «'+nick+'»?')){
+      const o=(await db.ref('vip/'+a.uid).get()).val(),v=o?vipRow(o):null;
+      const nv=vipOn(v)?{start:v.start,total:v.total+VIP_DAYS,paid:v.paid}
+        :{start:firebase.database.ServerValue.TIMESTAMP,total:VIP_DAYS,paid:v?v.paid-v.total:0};
+      await db.ref('vip/'+a.uid).set(nv);
+      vipMsg='Готово: VIP для «'+nick+'» '+(vipOn(v)?'продлён':'включён');
+    }
+  }catch(e){vipMsg='Не получилось: VIP ещё не подключён в Firebase'}
+  if(document.getElementById('shopov'))openShop();
+}
+function vipCard(){
+  const on=vipOn(VIP);
+  return `<div class="vipc"><div class="vipt">VIP</div><div class="kzbig">${KZ}</div>
+    <div class="snm" style="font-size:18px">+${VIP_KZ} козырей каждый день</div>
+    <div class="spr">${VIP_DAYS} дней · всего ${fmtKz(VIP_DAYS*VIP_KZ)} козырей</div>
+    <div class="spr">Козыри приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.</div>
+    ${on?`<button class="sbtn on" disabled style="background:#35d07f;color:#04210f">✓ VIP активен · осталось ${plDay(vipLeft(VIP))}</button>`
+      :`<div class="spr">Скоро в продаже</div><button class="sbtn" disabled>Купить</button>`}
+    ${ACC&&ACC.dev?`<div class="frAdd" style="width:100%"><input id="vipNick" placeholder="Ник игрока" maxlength="12" autocomplete="off"><button class="sbtn" onclick="vipGrant()">Включить VIP</button></div><div class="nm">${esc(vipMsg)}</div>`:''}</div>`;
 }
 /* ===== FRIENDS + REQUESTS + INVITES + ONLINE STATUS ===== */
 let presRef=null,presCon=null,presCb=null,FR={},FRQ={};
