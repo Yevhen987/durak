@@ -121,6 +121,8 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .frSt{display:inline-flex;align-items:center;gap:6px;font-size:12px;opacity:.9;white-space:nowrap}.frSt i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .frSt.on i{background:#35d07f;box-shadow:0 0 6px #35d07f}.frSt.off i{background:#ff3b30;box-shadow:0 0 5px #ff3b3099}
 .frH{font-size:12px;opacity:.75;text-align:left;margin-top:4px}.frReq{background:#f5b3011a;border-radius:10px}.frOk,.frInv{width:auto;padding:6px 10px;font-size:12px;white-space:nowrap}
+.opp[role=button]{cursor:pointer}.lvl{display:flex;flex-direction:column;align-items:center;gap:5px}.lvl b{color:#f5b301;font-size:18px}.lvl small{font-size:12px;opacity:.75}.lvlb{width:200px;max-width:100%;height:10px;border-radius:5px;background:#0007;overflow:hidden}.lvlb i{display:block;height:100%;background:#f5b301;border-radius:5px}
+.pst{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pst div{background:#0005;border-radius:10px;padding:10px 4px;font-size:13px;text-align:center}.pst b{display:block;font-size:22px}
 .chatBtn{position:relative}
 #chatp{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:50;width:min(420px,calc(100vw - 16px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px #000b}
 .chatH{display:flex;justify-content:space-between;align-items:center}#chatL{height:min(220px,28vh);overflow-y:auto;display:flex;flex-direction:column;gap:6px}#chatL>:first-child{margin-top:auto}
@@ -741,7 +743,7 @@ function openAccount(view){
     <div id="averr" class="nm" style="color:#ffb3b3;min-height:0"></div>
     <div class="big">${esc(ACC.nick)}</div>${ACC.dev?'<div><span class="devb" style="font-size:14px;padding:4px 12px">🛠 Разработчик игры</span></div>':''}
     <div class="coin" style="align-self:center;font-size:20px;padding:6px 16px 6px 8px;cursor:default">${KZ.replace('class="kz"','class="kz" style="width:28px;height:28px"')}${fmtBal(ACC.coins)} козырей</div>
-    <div class="nm" style="font-size:15px">🏆 Побед: <b>${(ACC.st||{}).w||0}</b> · Игр: <b>${(ACC.st||{}).g||0}</b></div>
+    ${lvlHTML(ACC.st||{})}${statHTML(ACC.st||{})}
     ${vipOn(VIP)?`<div class="vipt" style="align-self:center">VIP · ${plDay(vipLeft(VIP))}</div>`:''}
     <div class="nm">Козыри зарабатываются в игре.</div>
     <button class="btn" onclick="openLeaders()">Таблица лидеров</button>
@@ -975,7 +977,7 @@ function openFriends(){
   document.body.appendChild(d);frRender();
 }
 function frRender(){
-  frBtnUpd();
+  frBtnUpd();playerDraw();
   const d=document.getElementById('accov');if(!d||d.dataset.view!=='friends')return;
   const L=d.querySelector('#frL'),Q=d.querySelector('#frQ');if(!L)return;
   if(!ACC){Q.innerHTML='';L.innerHTML=`<div class="nm" style="font-size:15px">Войдите в аккаунт, чтобы добавлять друзей.</div><button class="btn" onclick="openAccount()">Аккаунт</button>`;return}
@@ -1151,6 +1153,53 @@ function getDb(){
     }
   })();
   return fbPromise;
+}
+/* ===== ПРОФИЛЬ ИГРОКА + УРОВЕНЬ =====
+   Опыт: 3 за победу, 1 за остальные партии (только рейтинговые, как в таблице лидеров).
+   Уровень 2 — 10 опыта, 3 — 30, 4 — 60, 5 — 100 и т.д. */
+const xpOf=st=>{const g=Math.max(0,+st.g||0),w=Math.min(g,Math.max(0,+st.w||0));return w*3+(g-w)};
+const lvlXp=l=>5*l*(l-1);
+function lvlOf(st){const x=xpOf(st);let l=1;while(x>=lvlXp(l+1))l++;return {l,x,from:lvlXp(l),to:lvlXp(l+1)}}
+function lvlHTML(st){const v=lvlOf(st),pc=Math.round((v.x-v.from)/(v.to-v.from)*100);
+  return `<div class="lvl"><b>⭐ Уровень ${v.l}</b><div class="lvlb"><i style="width:${pc}%"></i></div><small>${v.x} из ${v.to} опыта</small></div>`}
+function statHTML(st){const g=+st.g||0,w=+st.w||0;
+  return `<div class="pst"><div><b style="color:#5fe39a">🏆 ${w}</b>побед</div><div><b>🃏 ${g}</b>игр</div></div>`}
+let PU=null;
+async function openPlayer(i){
+  const g=G;if(!g||!g.j[i])return;
+  const uid=g.u[i];if(ACC&&uid===ACC.uid)return openAccount('profile');
+  closeMenu();closeAccount();
+  const d=document.createElement('div');d.className='ov';d.id='accov';d.dataset.view='player';
+  PU={uid,nick:pn(g,i),emo:EM[i],st:null,err:false,req:''};
+  d.onclick=e=>{if(e.target===d)closeAccount()};
+  document.body.appendChild(d);playerDraw();
+  if(!uid)return;
+  presWatch(uid);const p=PU;
+  try{p.st=(await firebase.database().ref('stats/'+uid).get()).val()||{g:0,w:0}}catch(e){p.err=true}
+  if(PU===p)playerDraw();
+}
+function playerDraw(){
+  const d=document.getElementById('accov');if(!d||d.dataset.view!=='player'||!PU)return;
+  const {uid,nick,emo,st,err,req}=PU;
+  const fr=!uid||!ACC?'':FR[uid]?'<div class="nm">👥 У вас в друзьях</div>'
+    :FRQ[uid]?`<button class="btn" onclick="playerFriend()">Принять заявку в друзья</button>`
+    :req==='ok'?'<div class="nm" style="color:#5fe39a">Заявка отправлена ✔</div>'
+    :`<button class="btn" onclick="playerFriend()"${req==='wait'?' disabled':''}>Добавить в друзья</button>${req==='err'?'<div class="nm" style="color:#ffb3b3">Не получилось. Проверьте интернет.</div>':''}`;
+  d.innerHTML=`<div class="box" style="position:relative;width:min(340px,calc(100vw - 32px));box-sizing:border-box;gap:14px">
+    <button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="Закрыть">✕</button>
+    <div class="av${frCls(uid)}" style="--avs:88px;margin:0 auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}</div>
+    <div class="big">${esc(nick)}${ADMINS[uid]?' '+DEVB:''}</div>
+    ${!uid?'<div class="nm" style="font-size:15px">Играет как гость, поэтому статистики нет.</div>'
+      :err?'<div class="nm">Не удалось загрузить данные. Проверьте интернет.</div>'
+      :!st?'<div class="nm">Загрузка…</div>'
+      :lvlHTML(st)+statHTML(st)+'<div class="nm" style="font-size:12px">Считаются онлайн-игры, где все за столом с аккаунтом.</div>'}${fr}</div>`;
+}
+async function playerFriend(){
+  const p=PU;if(!p||!p.uid||!ACC)return;
+  if(FRQ[p.uid]){await frAccept(p.uid);return playerDraw()}
+  p.req='wait';playerDraw();
+  try{await firebase.database().ref('freq/'+p.uid+'/'+ACC.uid).set(true);p.req='ok'}catch(e){p.req='err'}
+  if(PU===p)playerDraw();
 }
 /* ===== ЧАТ в онлайн-игре: сообщения лежат в самой комнате, g.c = [{i:место, t:текст, k:номер}] ===== */
 const CHAT_MAX=40,CHAT_LEN=120;
@@ -1397,7 +1446,7 @@ function oRender(){
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;
     const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70}ms"`:''}></div>`).join('');
     const cls=g.ready&&!g.end&&!g.out[i]?(i===g.def?' def':i===g.att?' att':''):'';
-    return `<div class="opp${cls}"><div class="av${frCls(g.u[i])}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
+    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="Профиль: ${esc(pn(g,i))}"`:''}><div class="av${frCls(g.u[i])}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
   }).join('');
   let body;
   if(!g.ready){
