@@ -127,6 +127,10 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 #chatp{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:50;width:min(420px,calc(var(--vw,100vw) - 16px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px #000b}
 .chatH{display:flex;justify-content:space-between;align-items:center}#chatL{height:min(220px,28vh);overflow-y:auto;display:flex;flex-direction:column;gap:6px}#chatL>:first-child{margin-top:auto}
 .chatEmpty{text-align:center;margin-bottom:auto}.cmsg{align-self:flex-start;max-width:82%;background:#ffffff1f;border-radius:12px 12px 12px 3px;padding:6px 10px;font:500 15px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;text-align:left}.cmsg b{display:block;font-size:12px;color:#f5b301}.cmsg.me{align-self:flex-end;background:#2f7d4f;border-radius:12px 12px 3px 12px}
+.emos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.emos button{border:0;background:#ffffff14;border-radius:10px;font-size:24px;line-height:1;height:42px;padding:0;cursor:pointer}.emos button:active{background:#f5b301}.cmsg.emo{font-size:34px;line-height:1.1}
+[data-lay=s] .emos{grid-template-columns:repeat(4,1fr)}[data-lay=s] .emos button{height:32px;font-size:21px}
+.emop{position:fixed;z-index:48;width:96px;height:96px;margin:-48px 0 0 -48px;display:flex;align-items:center;justify-content:center;font-size:72px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 10px #000a);animation:emop 2.6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes emop{0%{transform:scale(0) rotate(-25deg);opacity:0}12%{transform:scale(1.25) rotate(8deg);opacity:1}22%{transform:scale(1) rotate(0)}40%{transform:scale(1.08) rotate(-6deg)}55%{transform:scale(1) rotate(5deg)}75%{transform:scale(1);opacity:1}100%{transform:translateY(-18px) scale(.8);opacity:0}}
 .chatF{display:flex;gap:8px}.chatF input{flex:1;min-width:0;font:500 16px system-ui,sans-serif;padding:9px 12px;border:0;border-radius:10px}.chatF .sbtn{width:48px;font-size:18px}#chatE{color:#ffb3b3;font-size:13px}#chatE:empty{display:none}
 #chatt{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:49;max-width:min(420px,calc(var(--vw,100vw) - 24px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:14px;padding:9px 14px;font:500 15px/1.3 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;animation:pop .3s}#chatt b{color:#f5b301}
 .frBtn{position:relative}.frBdg{position:absolute;right:-5px;top:-5px;background:#ff3b30;color:#fff;font:800 11px system-ui,sans-serif;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px;box-sizing:border-box}
@@ -178,7 +182,7 @@ html[data-rot] main{height:var(--vh)!important;box-sizing:border-box;overflow-y:
 [data-lay=s] main>.hand{margin-right:max(0px,calc(112px - var(--sw)));grid-column:2;grid-row:3;padding-top:2px;min-height:0;flex-wrap:nowrap}
 [data-lay=s] .ov>.box{max-height:calc(var(--vh,100dvh) - 12px);overflow-y:auto;padding:14px 22px;gap:10px;box-sizing:border-box}[data-lay=s] .ov>.box>*{flex-shrink:0}[data-lay=s] .shopgrid{max-height:none;overflow:visible}
 [data-lay=s] .menu .mp{top:6px;right:10px;width:min(600px,calc(var(--vw,100vw) - 20px));max-width:none;max-height:calc(var(--vh,100dvh) - 12px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr}[data-lay=s] .menu .mi{padding:9px 10px;font-size:15px}
-[data-lay=s] #chatp{left:auto;transform:none;right:max(8px,calc(50% - 492px));top:6px;bottom:78px;width:max(var(--sw),212px);padding:8px;gap:6px}[data-lay=s] #chatL{height:auto;flex:1 1 0;min-height:0}[data-lay=s] #chatp .chatH .ic{width:32px;height:32px}[data-lay=s] .chatF input{padding:8px 10px;font-size:15px}[data-lay=s] .chatF .sbtn{width:40px}[data-lay=s] .cmsg{font-size:14px;max-width:92%}
+[data-lay=s] #chatp{left:auto;transform:none;right:max(8px,calc(50% - 492px));top:6px;bottom:78px;width:max(var(--sw),212px);padding:8px;gap:6px}[data-lay=s] #chatL{height:auto;flex:1 1 0;min-height:0}[data-lay=s] #chatp .chatH .ic{width:32px;height:32px}[data-lay=s] .chatF input{padding:8px 10px;font-size:15px}[data-lay=s] .chatF .sbtn{width:40px}[data-lay=s] .cmsg{font-size:14px;max-width:92%}[data-lay=s] .cmsg.emo{font-size:28px}
 @media(max-width:420px){.frSt em{display:none}}
 .frToast{color:#fff;font-size:15px;max-width:calc(var(--vw,100vw)*0.9);text-align:center}
 .ginv{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#1d2a22f2;border:2px solid #35d07f;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px #000a;animation:pop .3s;max-width:calc(var(--vw,100vw) - 24px);box-sizing:border-box}
@@ -1304,39 +1308,55 @@ async function playerFriend(){
 }
 /* ===== ЧАТ в онлайн-игре: сообщения лежат в самой комнате, g.c = [{i:место, t:текст, k:номер}] ===== */
 const CHAT_MAX=40,CHAT_LEN=120;
+/* быстрые смайлики: обычное сообщение чата, но всплывает крупно над фото игрока */
+const EMO=['😂','😎','😮','😢','😡','👍','👏','🤡'];let emoT=0;
+function emoSend(k){
+  if(Date.now()-emoT<900||chatBusy)return;emoT=Date.now();
+  if(PHONE)chatClose();chatSend(EMO[k]);
+}
+function emoPop(seat,t){
+  const a=document.querySelector(`main .av[data-seat="${seat}"]`);if(!a)return;
+  const q=lrect(a.getBoundingClientRect()),e=document.createElement('div');
+  document.querySelector(`.emop[data-seat="${seat}"]`)?.remove();
+  e.className='emop';e.dataset.seat=seat;e.textContent=t;
+  e.style.left=Math.min(VW()-52,Math.max(52,q.left+q.width/2))+'px';e.style.top=Math.min(VH()-52,Math.max(52,q.top+q.height/2))+'px';
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2600);
+}
 let chatSeen=-1,chatUnread=0,chatBusy=false,chatTm=0;
 const chatNorm=c=>arr(c).filter(m=>m&&typeof m==='object'&&m.t!=null).map(m=>({i:Math.min(3,Math.max(0,+m.i||0)),t:String(m.t).slice(0,CHAT_LEN),k:+m.k||0})).slice(-CHAT_MAX);
 const chatBtnIn=()=>'💬'+(chatUnread?`<span class="frBdg">${chatUnread>9?'9+':chatUnread}</span>`:'');
 function chatBtnUpd(){document.querySelectorAll('.chatBtn').forEach(b=>{b.innerHTML=chatBtnIn()})}
 function chatList(){
   if(!G||!G.c.length)return '<div class="nm chatEmpty">Пока пусто. Напишите первым!</div>';
-  return G.c.map(m=>`<div class="cmsg${m.i===me?' me':''}">${m.i===me?'':`<b>${esc(pn(G,m.i))}</b>`}${esc(m.t)}</div>`).join('');
+  return G.c.map(m=>`<div class="cmsg${m.i===me?' me':''}${EMO.includes(m.t)?' emo':''}">${m.i===me?'':`<b>${esc(pn(G,m.i))}</b>`}${esc(m.t)}</div>`).join('');
 }
 function chatDraw(){const l=document.getElementById('chatL');if(l){l.innerHTML=chatList();l.scrollTop=l.scrollHeight}}
 function chatClose(){document.getElementById('chatp')?.remove()}
-function chatReset(){chatClose();document.getElementById('chatt')?.remove();chatSeen=-1;chatUnread=0}
+function chatReset(){chatClose();document.querySelectorAll('.emop').forEach(e=>e.remove());document.getElementById('chatt')?.remove();chatSeen=-1;chatUnread=0}
 function openChat(){
   if(!G)return;if(document.getElementById('chatp'))return chatClose();
   document.getElementById('chatt')?.remove();chatUnread=0;chatBtnUpd();
   const d=document.createElement('div');d.id='chatp';
   d.innerHTML=`<div class="chatH"><b>💬 Чат</b><button class="ic" onclick="chatClose()" aria-label="Закрыть чат">✕</button></div><div id="chatL"></div>
+    <div class="emos">${EMO.map((x,k)=>`<button onclick="emoSend(${k})" aria-label="Смайлик ${x}">${x}</button>`).join('')}</div>
     <div class="chatF"><input id="chatI" maxlength="${CHAT_LEN}" placeholder="Сообщение…" autocomplete="off" enterkeyhint="send"><button class="sbtn" onclick="chatSend()" aria-label="Отправить">➤</button></div><div class="nm" id="chatE"></div>`;
   document.body.appendChild(d);chatDraw();
-  const i=d.querySelector('#chatI');i.onkeydown=e=>{if(e.key==='Enter')chatSend()};i.focus();
+  const i=d.querySelector('#chatI');i.onkeydown=e=>{if(e.key==='Enter')chatSend()};if(!navigator.maxTouchPoints)i.focus();
 }
-async function chatSend(){
-  const i=document.getElementById('chatI'),t=(i?i.value:'').trim().slice(0,CHAT_LEN),r=oref,seat=me;
+async function chatSend(emo){
+  const i=emo?null:document.getElementById('chatI'),t=(emo||(i?i.value:'')).trim().slice(0,CHAT_LEN),r=oref,seat=me;
   if(!t||!G||!r||chatBusy)return;
-  chatBusy=true;i.value='';document.getElementById('chatE').textContent='';
+  chatBusy=true;if(i){i.value='';document.getElementById('chatE').textContent=''}
   try{await txDoc(r,raw=>{if(!raw)return raw;const g=norm(raw);g.c.push({i:seat,t,k:(g.c.length?g.c[g.c.length-1].k:0)+1});g.c=g.c.slice(-CHAT_MAX);return clean(g)})}
-  catch(e){const x=document.getElementById('chatI'),er=document.getElementById('chatE');if(x&&!x.value)x.value=t;if(er)er.textContent='Не отправилось. Проверьте интернет.'}
-  chatBusy=false;document.getElementById('chatI')?.focus();
+  catch(e){if(emo)frToast('Не отправилось. Проверьте интернет.');const x=emo?null:document.getElementById('chatI'),er=document.getElementById('chatE');if(x&&!x.value)x.value=t;if(er)er.textContent='Не отправилось. Проверьте интернет.'}
+  chatBusy=false;if(!emo)document.getElementById('chatI')?.focus();
 }
 function chatOn(g){
   const last=g.c.length?g.c[g.c.length-1].k:0;
   if(chatSeen<0||last<chatSeen)chatSeen=chatSeen<0?last:0;
   const nw=g.c.filter(m=>m.k>chatSeen);chatSeen=last;chatDraw();
-  const inc=nw.filter(m=>m.i!==me);
+  nw.filter(m=>EMO.includes(m.t)).forEach(m=>emoPop(m.i,m.t));
+  const inc=nw.filter(m=>m.i!==me&&!EMO.includes(m.t));
   if(!inc.length||document.getElementById('chatp'))return;
   chatUnread+=inc.length;chatBtnUpd();
   const m=inc[inc.length-1];document.getElementById('chatt')?.remove();
@@ -1547,7 +1567,7 @@ function oRender(){
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;
     const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70}ms"`:''}></div>`).join('');
     const cls=g.ready&&!g.end&&!g.out[i]?(i===g.def?' def':i===g.att?' att':''):'';
-    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="Профиль: ${esc(pn(g,i))}"`:''}><div class="av${frCls(g.u[i])}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
+    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="Профиль: ${esc(pn(g,i))}"`:''}><div class="av${frCls(g.u[i])}" data-seat="${i}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
   }).join('');
   let body;
   if(!g.ready){
@@ -1580,7 +1600,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
   <div class="pill">${onote||m}</div><div class="acts">${acts}</div>
-  <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (вы)${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div>${ROTB()}</div>
+  <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}" data-seat="${me}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (вы)${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div>${ROTB()}</div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
   $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>${g.perev?'переводной':'подкидной'} · ${g.np} игрока · код ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · 🏆 рейтинговая':''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="Чат" aria-label="Чат">${chatBtnIn()}</button><button class="mbtn lbb" onclick="openShop()" title="Магазин" aria-label="Магазин"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg></button><button class="mbtn lbb frBtn" onclick="openFriends()" title="Друзья" aria-label="Друзья">👥${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="Лидеры" aria-label="Таблица лидеров">🏆</button><button class="mbtn" onclick="openMenu()">☰ Меню</button></span></div>${body}`;
