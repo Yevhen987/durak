@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14452c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Durak</title>
 <style>
-:root{--bg:#14452c;--fg:#fff;--felt1:#2f8f5d;--felt2:#1a5a39;--wood:#5a3a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#14452c;--fg:#fff;--felt1:#2f8f5d;--felt2:#1a5a39;--wood:#5a3a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2f1f}}
 :root[data-theme="dark"]{--bg:#0e2f1f}
 :root[data-cards="black"]{--bg:#0e0f12;--felt1:#2d3037;--felt2:#16181c;--wood:#3b3d46}
@@ -132,20 +132,20 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .frBtn{position:relative}.frBdg{position:absolute;right:-5px;top:-5px;background:#ff3b30;color:#fff;font:800 11px system-ui,sans-serif;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px;box-sizing:border-box}
 /* ===== ПЛАНШЕТ: html[data-lay=p] стоя, [data-lay=l] лёжа; --u — масштаб карт (ставит layout()) ===== */
 .shop{--u:1px}
-[data-lay] main{box-sizing:border-box;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px 20px 20px;gap:14px}
-[data-lay] main>.box{width:min(560px,100%);box-sizing:border-box;align-self:center}[data-lay=p] main{max-width:900px}[data-lay=l] main{max-width:1280px}
-[data-lay] .hd{flex-wrap:nowrap}[data-lay] .hd b{font-size:26px}[data-lay] .hd b small{font-size:14px}[data-lay] .hd .logo{width:52px;height:52px}
-[data-lay] .mbtn{height:50px;font-size:18px;padding:0 20px}[data-lay] .mbtn.lbb{width:50px;padding:0;font-size:24px}[data-lay] .hr{gap:8px}
-[data-lay] main .av{--avs:64px;width:64px;height:64px;font-size:36px}[data-lay] main .av em{font-size:15px;padding:2px 9px}
-[data-lay] main .nm{font-size:17px}[data-lay] .opp small{font-size:14px}[data-lay] main .coin{font-size:16px}[data-lay] main .coin .kz{width:22px;height:22px}
-[data-lay] main>.table{flex:1 1 auto;padding:22px 18px;border-width:9px;border-radius:28px;box-sizing:border-box}
-[data-lay] main>.table .tcards{gap:16px;align-content:center;align-self:stretch}[data-lay] main>.table .deckbox{align-self:center}
-[data-lay] .pill{font-size:20px;padding:10px 26px}[data-lay] .acts{min-height:58px}[data-lay] .acts .btn{font-size:21px;padding:15px 44px}
-[data-lay] .opp{min-width:130px;padding:10px 14px;gap:6px}
-[data-lay] .c.b{font-size:calc(18*var(--u,1px))}[data-lay] .c.b.bk span{font-size:calc(16*var(--u,1px))}
-[data-lay] .menu .mp{top:calc(70px + env(safe-area-inset-top,0px));right:max(20px,calc(50% - var(--mw)/2 + 20px));width:360px}[data-lay=p]{--mw:900px}[data-lay=l]{--mw:1280px}
-[data-lay] .menu .mi{font-size:19px;padding:14px}[data-lay] .menu .mi small{font-size:15px}
-[data-lay] .box.shop{width:min(760px,calc(100vw - 48px))}[data-lay] #chatp{width:min(520px,calc(100vw - 32px))}[data-lay] .cmsg{font-size:18px}
+[data-lay]:where(:not([data-lay=s])) main{box-sizing:border-box;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px 20px 20px;gap:14px}
+[data-lay]:where(:not([data-lay=s])) main>.box{width:min(560px,100%);box-sizing:border-box;align-self:center}[data-lay=p] main{max-width:900px}[data-lay=l] main{max-width:1280px}
+[data-lay]:where(:not([data-lay=s])) .hd{flex-wrap:nowrap}[data-lay]:where(:not([data-lay=s])) .hd b{font-size:26px}[data-lay]:where(:not([data-lay=s])) .hd b small{font-size:14px}[data-lay]:where(:not([data-lay=s])) .hd .logo{width:52px;height:52px}
+[data-lay]:where(:not([data-lay=s])) .mbtn{height:50px;font-size:18px;padding:0 20px}[data-lay]:where(:not([data-lay=s])) .mbtn.lbb{width:50px;padding:0;font-size:24px}[data-lay]:where(:not([data-lay=s])) .hr{gap:8px}
+[data-lay]:where(:not([data-lay=s])) main .av{--avs:64px;width:64px;height:64px;font-size:36px}[data-lay]:where(:not([data-lay=s])) main .av em{font-size:15px;padding:2px 9px}
+[data-lay]:where(:not([data-lay=s])) main .nm{font-size:17px}[data-lay]:where(:not([data-lay=s])) .opp small{font-size:14px}[data-lay]:where(:not([data-lay=s])) main .coin{font-size:16px}[data-lay]:where(:not([data-lay=s])) main .coin .kz{width:22px;height:22px}
+[data-lay]:where(:not([data-lay=s])) main>.table{flex:1 1 auto;padding:22px 18px;border-width:9px;border-radius:28px;box-sizing:border-box}
+[data-lay]:where(:not([data-lay=s])) main>.table .tcards{gap:16px;align-content:center;align-self:stretch}[data-lay]:where(:not([data-lay=s])) main>.table .deckbox{align-self:center}
+[data-lay]:where(:not([data-lay=s])) .pill{font-size:20px;padding:10px 26px}[data-lay]:where(:not([data-lay=s])) .acts{min-height:58px}[data-lay]:where(:not([data-lay=s])) .acts .btn{font-size:21px;padding:15px 44px}
+[data-lay]:where(:not([data-lay=s])) .opp{min-width:130px;padding:10px 14px;gap:6px}
+[data-lay]:where(:not([data-lay=s])) .c.b{font-size:calc(18*var(--u,1px))}[data-lay]:where(:not([data-lay=s])) .c.b.bk span{font-size:calc(16*var(--u,1px))}
+[data-lay]:where(:not([data-lay=s])) .menu .mp{top:calc(70px + env(safe-area-inset-top,0px));right:max(20px,calc(50% - var(--mw)/2 + 20px));width:360px}[data-lay=p]{--mw:900px}[data-lay=l]{--mw:1280px}
+[data-lay]:where(:not([data-lay=s])) .menu .mi{font-size:19px;padding:14px}[data-lay]:where(:not([data-lay=s])) .menu .mi small{font-size:15px}
+[data-lay]:where(:not([data-lay=s])) .box.shop{width:min(760px,calc(100vw - 48px))}[data-lay]:where(:not([data-lay=s])) #chatp{width:min(520px,calc(100vw - 32px))}[data-lay]:where(:not([data-lay=s])) .cmsg{font-size:18px}
 [data-lay=p] main:has(>.hand){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
 [data-lay=p] main>.hd,[data-lay=p] main>.pl,[data-lay=p] main>.opps,[data-lay=p] main>.table,[data-lay=p] main>.pill,[data-lay=p] main>.hand{grid-column:1/-1}[data-lay=p] main>.pill{justify-self:center}
 [data-lay=p] main>.acts{grid-column:2;grid-row:5;align-self:center}[data-lay=p] main>.acts+.pl{grid-column:1;grid-row:5;align-self:center}[data-lay=p] main>.hand{grid-row:6}
@@ -158,6 +158,25 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 [data-lay=l] main>.hand{grid-column:2;grid-row:5}
 [data-lay=l] .opp{flex-direction:row;gap:12px}[data-lay=l] .opp .nm{text-align:left}[data-lay=l] main>.table{min-height:150px;padding:12px 18px}
 [data-lay=l] main>.pl:has(.bot){flex-wrap:nowrap}[data-lay=l] .row.bot{--u:1px}
+.rotb{margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid #f5b301;background:#0007;color:#f5b301;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb svg{width:28px;height:28px;fill:none}.rotb:active{background:#f5b301;color:#2b2200}
+/* телефон боком: [data-lay=s] */
+[data-lay=s] main{box-sizing:border-box;max-width:1000px;padding:6px 10px 6px;gap:6px}
+[data-lay=s] main:has(>.hand){height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;display:grid;grid-template-columns:148px minmax(0,1fr) 148px;grid-template-rows:auto minmax(0,1fr) auto}
+[data-lay=s] main:has(>.hand)>.hd{grid-column:1/-1;grid-row:1}[data-lay=s] main:has(>.hand) .ttl span,[data-lay=s] main:has(>.hand)>.hd>b:not(.ttl){display:none}[data-lay=s] main:has(>.hand)>.hd .hr{margin-left:auto}
+[data-lay=s] .hd .logo{width:34px;height:34px}[data-lay=s] main .mbtn{height:36px;width:36px;padding:0 9px;overflow:hidden;white-space:nowrap;text-align:left;font-size:17px}[data-lay=s] main .mbtn.lbb{padding:0;text-align:center;overflow:visible}[data-lay=s] main .mbtn:not(.lbb){padding:0;text-align:center;font-size:0}[data-lay=s] main .mbtn:not(.lbb)::before{content:'☰';font-size:19px}[data-lay=s] .hr{display:flex;gap:5px}
+[data-lay=s] main:has(>.hand)>.opps,[data-lay=s] main>.hd+.pl{grid-column:1/-1;grid-row:1;justify-self:start;margin-left:44px;max-width:calc(100% - 254px);flex-wrap:nowrap;align-self:center;gap:8px}
+[data-lay=s] main:has(>.hand)>.opps{margin-left:0;max-width:calc(100% - 212px)}
+[data-lay=s] main .av{--avs:34px;width:34px;height:34px;font-size:19px}[data-lay=s] main .av em{font-size:11px;padding:0 6px}
+[data-lay=s] .opp{flex-direction:row;min-width:0;padding:3px 12px 3px 6px;gap:12px}[data-lay=s] .opp .nm{text-align:left;font-size:12px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-lay=s] .minis{--u:.8px}[data-lay=s] .opps:has(.opp+.opp) .minis{display:none}[data-lay=s] .row.bot{--u:.45px;margin-left:8px}[data-lay=s] .row.bot .c{border-width:1.5px}
+[data-lay=s] main>.table{grid-column:1/-1;grid-row:2;min-height:0;padding:8px 12px;border-width:5px;border-radius:16px;box-sizing:border-box}[data-lay=s] main>.table .deckbox{margin-top:4px}[data-lay=s] main>.table .tcards{align-self:stretch;align-content:flex-start;gap:8px}
+[data-lay=s] main>.pill{grid-column:1/-1;grid-row:2;align-self:end;justify-self:center;margin-bottom:8px;padding:4px 14px;font-size:13px;min-height:0;z-index:3;pointer-events:none;background:#000a}
+[data-lay=s] main>.acts{grid-column:3;grid-row:3;align-self:center;min-height:0}[data-lay=s] main>.acts .btn{padding:11px 24px}
+[data-lay=s] main>.acts+.pl{grid-column:1;grid-row:3;align-self:center;flex-wrap:nowrap;gap:10px}[data-lay=s] main>.acts+.pl .nm{display:none}[data-lay=s] main .rotb{width:42px;height:42px;margin-left:auto}[data-lay=s] .avc{gap:4px}
+[data-lay=s] main>.hand{grid-column:2;grid-row:3;padding-top:2px;min-height:0;flex-wrap:nowrap}
+[data-lay=s] .ov>.box{max-height:calc(100dvh - 12px);overflow-y:auto;padding:14px 22px;gap:10px;box-sizing:border-box}[data-lay=s] .ov>.box>*{flex-shrink:0}[data-lay=s] .shopgrid{max-height:none;overflow:visible}
+[data-lay=s] .menu .mp{top:6px;right:10px;width:min(600px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 12px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr}[data-lay=s] .menu .mi{padding:9px 10px;font-size:15px}
+[data-lay=s] #chatL{height:26vh}
 @media(max-width:420px){.frSt em{display:none}}
 .frToast{color:#fff;font-size:15px;max-width:90vw;text-align:center}
 .ginv{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#1d2a22f2;border:2px solid #35d07f;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px #000a;animation:pop .3s;max-width:calc(100vw - 24px);box-sizing:border-box}
@@ -305,10 +324,30 @@ function showHint(){
 }
 /* раскладка под экран: телефон — как раньше, планшет стоя (p) и лёжа (l) — крупнее */
 let LAY='',CW=54,HW=0;
+const SAFE=()=>{const c=getComputedStyle(document.documentElement);return (parseFloat(c.paddingLeft)||0)+(parseFloat(c.paddingRight)||0)};
+const PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600,STANDALONE=matchMedia('(display-mode: standalone)').matches;
+/* круглая кнопка: повернуть игру на телефоне боком и обратно */
+const ROTB=()=>PHONE?`<button class="rotb" onclick="rotScreen()" title="Повернуть экран" aria-label="Повернуть экран"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5.5" width="8" height="13" rx="1.8" transform="rotate(${innerWidth>innerHeight?90:0} 12 12)"/><path d="M15.5 1.8A10.4 10.4 0 0 1 22.2 9M22.4 5.2V9h-3.8M8.5 22.2A10.4 10.4 0 0 1 1.8 15M1.6 18.8V15h3.8"/></g></svg></button>`:'';
+async function rotScreen(){
+  const land=innerWidth<innerHeight,d=document;
+  try{
+    if(land){
+      if(!STANDALONE&&!d.fullscreenElement)await d.documentElement.requestFullscreen({navigationUI:'hide'});
+      await screen.orientation.lock('landscape');
+    }else{
+      await screen.orientation.lock('portrait');
+      if(d.fullscreenElement)await d.exitFullscreen();
+    }
+    try{localStorage.setItem('ori',land?'landscape':'portrait')}catch(e){}
+  }catch(e){
+    if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});
+    frToast(land?'Поверните телефон боком. Если экран не повернулся, включите автоповорот в телефоне.':'Поверните телефон вертикально.');
+  }
+}
 function layout(){
-  const W=innerWidth,H=innerHeight,L=W>=900&&H>=560&&W>H?'l':W>=600&&H>=800?'p':'';
-  LAY=L;CW=L==='l'?Math.min(112,Math.max(62,H*.115)):L==='p'?Math.min(112,W*.125,H*.08):54;
-  HW=L==='l'?Math.min(W,1280)-486:L==='p'?Math.min(W,900)-46:Math.min(W,560)-24;
+  const W=innerWidth,H=innerHeight,L=W>=900&&H>=560&&W>H?'l':W>=600&&H>=800?'p':W>H&&W>=480&&H<560?'s':'';
+  LAY=L;CW=L==='l'?Math.min(112,Math.max(62,H*.115)):L==='p'?Math.min(112,W*.125,H*.08):L==='s'?Math.min(70,Math.max(42,H*.15)):54;
+  HW=L==='l'?Math.min(W,1280)-486:L==='p'?Math.min(W,900)-46:L==='s'?Math.min(W,1000)-SAFE()-326:Math.min(W,560)-24;
   const e=document.documentElement;
   if(L)e.dataset.lay=L;else delete e.dataset.lay;
   if(L)e.style.setProperty('--u',(CW/54).toFixed(3)+'px');else e.style.removeProperty('--u');
@@ -321,8 +360,8 @@ layout();
   const o=LAY+CW;layout();if(o===LAY+CW&&!LAY&&!document.querySelector('.hand'))return;
   if(G)oRender();else if(mode&&document.querySelector('main>.hand'))render();
 },120)})}
-/* телефон, установленный как приложение, остаётся вертикальным; планшет можно поворачивать */
-try{if(Math.min(screen.width,screen.height)<600&&matchMedia('(display-mode: standalone)').matches)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
+/* телефон, установленный как приложение: положение, выбранное кнопкой; планшет можно поворачивать */
+try{if(PHONE&&STANDALONE)screen.orientation.lock(localStorage.getItem('ori')==='landscape'?'landscape':'portrait').catch(()=>{})}catch(e){}
 /* hand follows finger / mouse */
 let hovEl=null,hovT=0;
 function hovClear(){document.querySelectorAll('.hand .c.hov,.hand .c.near').forEach(e=>e.classList.remove('hov','near'));hovEl=null}
@@ -563,7 +602,7 @@ function render(){
     <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
     <div class="pill">${msg}</div>
     <div class="acts">${acts}</div>
-    <div class="pl"><div class="avc"><div class="av${frCls(ACC&&ACC.uid)}">${avImg(ACC&&ACC.uid,'🙂')}${frImg(frameOf(ACC&&ACC.uid))}<em>${P.length}</em></div>${coinBadge()}</div><div class="nm">${esc(pName())}${ACC&&ACC.dev?' '+DEVB:''}${live?' · '+(att==='p'?'атакуете':'отбиваетесь'):''}</div></div>
+    <div class="pl"><div class="avc"><div class="av${frCls(ACC&&ACC.uid)}">${avImg(ACC&&ACC.uid,'🙂')}${frImg(frameOf(ACC&&ACC.uid))}<em>${P.length}</em></div>${coinBadge()}</div><div class="nm">${esc(pName())}${ACC&&ACC.dev?' '+DEVB:''}${live?' · '+(att==='p'?'атакуете':'отбиваетесь'):''}</div>${ROTB()}</div>
     <div class="row hand" style="--ov:${handOv(P.length)}px">${hand}</div>${ov}`;
 }
 try{theme=localStorage.getItem('cards')==='black'?'black':'classic'}catch(e){}
@@ -1527,7 +1566,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
   <div class="pill">${onote||m}</div><div class="acts">${acts}</div>
-  <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (вы)${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div></div>
+  <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (вы)${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div>${ROTB()}</div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
   $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>${g.perev?'переводной':'подкидной'} · ${g.np} игрока · код ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · 🏆 рейтинговая':''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="Чат" aria-label="Чат">${chatBtnIn()}</button><button class="mbtn lbb" onclick="openShop()" title="Магазин" aria-label="Магазин"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg></button><button class="mbtn lbb frBtn" onclick="openFriends()" title="Друзья" aria-label="Друзья">👥${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="Лидеры" aria-label="Таблица лидеров">🏆</button><button class="mbtn" onclick="openMenu()">☰ Меню</button></span></div>${body}`;
