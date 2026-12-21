@@ -121,6 +121,12 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .frSt{display:inline-flex;align-items:center;gap:6px;font-size:12px;opacity:.9;white-space:nowrap}.frSt i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .frSt.on i{background:#35d07f;box-shadow:0 0 6px #35d07f}.frSt.off i{background:#ff3b30;box-shadow:0 0 5px #ff3b3099}
 .frH{font-size:12px;opacity:.75;text-align:left;margin-top:4px}.frReq{background:#f5b3011a;border-radius:10px}.frOk,.frInv{width:auto;padding:6px 10px;font-size:12px;white-space:nowrap}
+.chatBtn{position:relative}
+#chatp{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:50;width:min(420px,calc(100vw - 16px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px #000b}
+.chatH{display:flex;justify-content:space-between;align-items:center}#chatL{height:min(220px,28vh);overflow-y:auto;display:flex;flex-direction:column;gap:6px}#chatL>:first-child{margin-top:auto}
+.chatEmpty{text-align:center;margin-bottom:auto}.cmsg{align-self:flex-start;max-width:82%;background:#ffffff1f;border-radius:12px 12px 12px 3px;padding:6px 10px;font:500 15px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;text-align:left}.cmsg b{display:block;font-size:12px;color:#f5b301}.cmsg.me{align-self:flex-end;background:#2f7d4f;border-radius:12px 12px 3px 12px}
+.chatF{display:flex;gap:8px}.chatF input{flex:1;min-width:0;font:500 16px system-ui,sans-serif;padding:9px 12px;border:0;border-radius:10px}.chatF .sbtn{width:48px;font-size:18px}#chatE{color:#ffb3b3;font-size:13px}#chatE:empty{display:none}
+#chatt{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:49;max-width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:14px;padding:9px 14px;font:500 15px/1.3 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;animation:pop .3s}#chatt b{color:#f5b301}
 .frBtn{position:relative}.frBdg{position:absolute;right:-5px;top:-5px;background:#ff3b30;color:#fff;font:800 11px system-ui,sans-serif;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px;box-sizing:border-box}
 @media(max-width:420px){.frSt em{display:none}}
 .frToast{color:#fff;font-size:15px;max-width:90vw;text-align:center}
@@ -1146,6 +1152,47 @@ function getDb(){
   })();
   return fbPromise;
 }
+/* ===== ЧАТ в онлайн-игре: сообщения лежат в самой комнате, g.c = [{i:место, t:текст, k:номер}] ===== */
+const CHAT_MAX=40,CHAT_LEN=120;
+let chatSeen=-1,chatUnread=0,chatBusy=false,chatTm=0;
+const chatNorm=c=>arr(c).filter(m=>m&&typeof m==='object'&&m.t!=null).map(m=>({i:Math.min(3,Math.max(0,+m.i||0)),t:String(m.t).slice(0,CHAT_LEN),k:+m.k||0})).slice(-CHAT_MAX);
+const chatBtnIn=()=>'💬'+(chatUnread?`<span class="frBdg">${chatUnread>9?'9+':chatUnread}</span>`:'');
+function chatBtnUpd(){document.querySelectorAll('.chatBtn').forEach(b=>{b.innerHTML=chatBtnIn()})}
+function chatList(){
+  if(!G||!G.c.length)return '<div class="nm chatEmpty">Пока пусто. Напишите первым!</div>';
+  return G.c.map(m=>`<div class="cmsg${m.i===me?' me':''}">${m.i===me?'':`<b>${esc(pn(G,m.i))}</b>`}${esc(m.t)}</div>`).join('');
+}
+function chatDraw(){const l=document.getElementById('chatL');if(l){l.innerHTML=chatList();l.scrollTop=l.scrollHeight}}
+function chatClose(){document.getElementById('chatp')?.remove()}
+function chatReset(){chatClose();document.getElementById('chatt')?.remove();chatSeen=-1;chatUnread=0}
+function openChat(){
+  if(!G)return;if(document.getElementById('chatp'))return chatClose();
+  document.getElementById('chatt')?.remove();chatUnread=0;chatBtnUpd();
+  const d=document.createElement('div');d.id='chatp';
+  d.innerHTML=`<div class="chatH"><b>💬 Чат</b><button class="ic" onclick="chatClose()" aria-label="Закрыть чат">✕</button></div><div id="chatL"></div>
+    <div class="chatF"><input id="chatI" maxlength="${CHAT_LEN}" placeholder="Сообщение…" autocomplete="off" enterkeyhint="send"><button class="sbtn" onclick="chatSend()" aria-label="Отправить">➤</button></div><div class="nm" id="chatE"></div>`;
+  document.body.appendChild(d);chatDraw();
+  const i=d.querySelector('#chatI');i.onkeydown=e=>{if(e.key==='Enter')chatSend()};i.focus();
+}
+async function chatSend(){
+  const i=document.getElementById('chatI'),t=(i?i.value:'').trim().slice(0,CHAT_LEN),r=oref,seat=me;
+  if(!t||!G||!r||chatBusy)return;
+  chatBusy=true;i.value='';document.getElementById('chatE').textContent='';
+  try{await txDoc(r,raw=>{if(!raw)return raw;const g=norm(raw);g.c.push({i:seat,t,k:(g.c.length?g.c[g.c.length-1].k:0)+1});g.c=g.c.slice(-CHAT_MAX);return clean(g)})}
+  catch(e){const x=document.getElementById('chatI'),er=document.getElementById('chatE');if(x&&!x.value)x.value=t;if(er)er.textContent='Не отправилось. Проверьте интернет.'}
+  chatBusy=false;document.getElementById('chatI')?.focus();
+}
+function chatOn(g){
+  const last=g.c.length?g.c[g.c.length-1].k:0;
+  if(chatSeen<0||last<chatSeen)chatSeen=chatSeen<0?last:0;
+  const nw=g.c.filter(m=>m.k>chatSeen);chatSeen=last;chatDraw();
+  const inc=nw.filter(m=>m.i!==me);
+  if(!inc.length||document.getElementById('chatp'))return;
+  chatUnread+=inc.length;chatBtnUpd();
+  const m=inc[inc.length-1];document.getElementById('chatt')?.remove();
+  const e=document.createElement('button');e.id='chatt';e.innerHTML=`<b>${esc(pn(g,m.i))}:</b> ${esc(m.t)}`;e.onclick=openChat;
+  document.body.appendChild(e);clearTimeout(chatTm);chatTm=setTimeout(()=>e.remove(),5000);
+}
 /* ===== ONLINE (2–4 players) ===== */
 let oShown=new Set(),oHandSeen=new Set(),oOppSeen={},onp=2;
 let G=null,me=0,oref=null,ounsub=null,odb=null,ocode='',onote='';
@@ -1167,7 +1214,7 @@ function norm(r){
     table:arr(r.table).map(t=>{const o={a:cl(t.a),p:+t.p||0};if(t.d)o.d=cl(t.d);return o}),
     att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,
     j:I.map(i=>!!at(r.j,i)),n:I.map(i=>String(at(r.n,i)||'')),sc:I.map(i=>+at(r.sc,i)||0),
-    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0};
+    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,c:chatNorm(r.c)};
 }
 function nextA(g,i){for(let k=1;k<=g.np;k++){const j=(i+k)%g.np;if(!g.out[j])return j}return i}
 function canAdd(g,i){
@@ -1262,6 +1309,7 @@ function myName(){
 }
 function setNp(k){onp=k;document.querySelectorAll('.segb').forEach(b=>b.classList.toggle('on',+b.dataset.k===k))}
 async function lobby(){
+  chatReset();
   gen++;if(ounsub){ounsub();ounsub=null}G=null;oHandSeen.clear();oOppSeen={};oShown.clear();
   $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>онлайн на 2–4 игроков</small></b><button class="ic" onclick="init()" title="Назад">✕</button></div>
   <div class="box" style="margin-top:16px"><div class="nm">Ваше имя:</div><input id="on" maxlength="12" autocomplete="off" placeholder="Игрок" style="font:700 20px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:200px;margin:0 auto">
@@ -1305,14 +1353,17 @@ async function oJoin(){
   }catch(e){m.textContent='Не удалось войти в игру. Проверьте интернет.'}
 }
 function oWatch(code){
+  chatReset();
   ocode=normCode(code);try{localStorage.setItem('osess',ocode+me)}catch(e){}if(ounsub)ounsub();
   ounsub=oref.onSnapshot(s=>{
     if(!s.exists)return;
-    const g=norm(s.data()),prev=G;onote='';
+    const g=norm(s.data()),prev=G;
+    if(prev&&JSON.stringify({...prev,c:0})===JSON.stringify({...g,c:0})&&JSON.stringify(prev.c)!==JSON.stringify(g.c)){G=g;chatOn(g);return}
+    onote='';
     if(prev&&prev.table.length&&!g.table.length)sweepFX(prev.take?(prev.def===me?'down':'up'):'bito');
     if(prev&&g.deck.length>prev.deck.length){oHandSeen.clear();oOppSeen={}}
     if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np)recordResult(g.end!=='draw'&&g.end!==String(me));
-    G=g;oRender();
+    G=g;oRender();chatOn(g);
   },()=>{$a().textContent='Ошибка связи с игрой.'});
 }
 function oPlay(i){oAct(g=>mvPlay(g,me,i))}
@@ -1322,10 +1373,10 @@ async function oAgain(){
   if(!oref)return;
   try{await txDoc(oref,raw=>{
     if(!raw)return raw;const g=norm(raw);if(!g.end)return;
-    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.ready=true;return clean(ng);
+    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.c=g.c;ng.ready=true;return clean(ng);
   })}catch(e){oSay('Не удалось начать новую игру.')}
 }
-function oLeave(){oHandSeen.clear();oOppSeen={};oShown.clear();if(ounsub){ounsub();ounsub=null}G=null;try{localStorage.removeItem('osess')}catch(e){}init()}
+function oLeave(){chatReset();oHandSeen.clear();oOppSeen={};oShown.clear();if(ounsub){ounsub();ounsub=null}G=null;try{localStorage.removeItem('osess')}catch(e){}init()}
 function oState(){
   const g=G;if(!g)return 'wait';
   if(!g.ready)return 'lobby';
@@ -1382,7 +1433,7 @@ function oRender(){
   <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (вы)${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div></div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
-  $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>${g.perev?'переводной':'подкидной'} · ${g.np} игрока · код ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · 🏆 рейтинговая':''}</small></b><span class="hr"><button class="mbtn lbb" onclick="openShop()" title="Магазин" aria-label="Магазин"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg></button><button class="mbtn lbb frBtn" onclick="openFriends()" title="Друзья" aria-label="Друзья">👥${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="Лидеры" aria-label="Таблица лидеров">🏆</button><button class="mbtn" onclick="openMenu()">☰ Меню</button></span></div>${body}`;
+  $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>${g.perev?'переводной':'подкидной'} · ${g.np} игрока · код ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · 🏆 рейтинговая':''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="Чат" aria-label="Чат">${chatBtnIn()}</button><button class="mbtn lbb" onclick="openShop()" title="Магазин" aria-label="Магазин"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg></button><button class="mbtn lbb frBtn" onclick="openFriends()" title="Друзья" aria-label="Друзья">👥${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="Лидеры" aria-label="Таблица лидеров">🏆</button><button class="mbtn" onclick="openMenu()">☰ Меню</button></span></div>${body}`;
 }
 async function oResume(){
   let v;try{v=localStorage.getItem('osess')}catch(e){}
