@@ -167,7 +167,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .sbtn{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,sans-serif;background:#f5b301;color:#2b2200;cursor:pointer;width:100%}
 .sbtn:disabled{background:#fff2;color:#fffa;cursor:default}
 .sbtn.on{background:#35d07f;color:#04210f}
-.segb.wide{width:auto;padding:0 18px;font-size:15px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.kzpack .snm{font-size:16px}
+.segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.kzpack .snm{font-size:16px}
 .skinpv{width:100%}
 .skinpv .table{min-height:0;height:62px;padding:0;border-width:3px;border-radius:10px;position:relative;display:block}
 .av.fr-glow{--hf:0.66;--fm:0.206;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
@@ -473,7 +473,7 @@ function dealCls(hand,seen){
   seen.clear();hand.forEach(c=>seen.add(ck(c)));return out;
 }
 function oppRow(n,prev){
-  return Array.from({length:n},(_,i)=>i>=prev?`<div class="c b dealb" style="animation-delay:${(i-prev)*70}ms"></div>`:'<div class="c b"></div>').join('');
+  return Array.from({length:n},(_,i)=>i>=prev?`<div class="c b${bkCls()} dealb" style="animation-delay:${(i-prev)*70}ms"></div>`:`<div class="c b${bkCls()}"></div>`).join('');
 }
 const ck=c=>c.s+'-'+c.r;
 function canPlay(c){
@@ -493,7 +493,7 @@ function render(){
   const botRow=oppRow(B.length,Math.min(oppSeen,B.length));oppSeen=B.length;
   const red=trump.s===1||trump.s===2;
   const tr=deck.length?face(trump,'tr'):`<div class="c f s${trump.s} tr dim"><svg class="mid" viewBox="0 0 24 24"><use href="#p${trump.s}"/></svg></div>`;
-  const dk=`<div class="deckbox">${tr}${deck.length>1?`<div class="c b dk">${deck.length}</div>`:''}<span class="tl ${red?'rd':''}">Козырь ${S[trump.s]}</span></div>`;
+  const dk=`<div class="deckbox">${tr}${deck.length>1?`<div class="c b${bkCls()} dk"><span>${deck.length}</span></div>`:''}<span class="tl ${red?'rd':''}">Козырь ${S[trump.s]}</span></div>`;
   let acts='';
   if(mode==='pDef')acts='<button class="btn red" onclick="take()">Беру</button>';
   if(mode==='pAtk'&&table.length)acts='<button class="btn" onclick="bito()">Бито</button>';
@@ -783,25 +783,52 @@ const FRAMES=[
 const SKINS=[
   {id:'casino',n:'Казино'},{id:'velvet',n:'Бархат'},{id:'wood',n:'Дерево'},
   {id:'marble',n:'Мрамор'},{id:'neon',n:'Неон'},{id:'space',n:'Космос'}];
-const LKC={},LKW={};
-let myFrame='',mySkin='',shopTab='f';
-try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||''}catch(e){}
+const BACK_KZ=3000;
+const BACKS=[
+  {id:'classic',n:'Классика',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><pattern id="p1" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(115 165)"><path d="M10 0L20 10L10 20L0 10Z" fill="none" stroke="#f7ded8" stroke-width="1.6"/><circle cx="10" cy="10" r="2.4" fill="#f7ded8"/></pattern></defs><rect width="250" height="350" rx="16" fill="#fbfaf6"/><rect x="13" y="13" width="224" height="324" rx="7" fill="#ad1f2b"/><rect x="22" y="22" width="206" height="306" rx="3" fill="url(#p1)" stroke="#fbfaf6" stroke-width="2.5"/><path d="M125 97L190 175L125 253L60 175Z" fill="#ad1f2b" stroke="#fbfaf6" stroke-width="3"/><path d="M125 111L178 175L125 239L72 175Z" fill="none" stroke="#fbfaf6" stroke-width="1.2"/><g fill="#fbfaf6"><ellipse cx="125" cy="154" rx="7" ry="17"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(45 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(90 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(135 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(180 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(225 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(270 125 175)"/><ellipse cx="125" cy="154" rx="7" ry="17" transform="rotate(315 125 175)"/></g><circle cx="125" cy="175" r="8" fill="#ad1f2b" stroke="#fbfaf6" stroke-width="2.5"/></svg>'},
+  {id:'gold',n:'Чёрное золото',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><clipPath id="c2"><rect x="18" y="18" width="214" height="314" rx="6"/></clipPath></defs><rect width="250" height="350" rx="16" fill="#131417"/><g clip-path="url(#c2)"><circle cx="125" cy="175" r="100" fill="none" stroke="#c99a3f" stroke-width="200" stroke-dasharray="3 6.8175"/><path d="M125 40L215 175L125 310L35 175Z" fill="#131417" stroke="#e3bd68" stroke-width="3"/><path d="M125 58L203 175L125 292L47 175Z" fill="none" stroke="#c99a3f" stroke-width="1.5"/><path d="M125 78L190 175L125 272L60 175Z" fill="#c99a3f"/><path d="M125 96L178 175L125 254L72 175Z" fill="#131417"/><path d="M125 112L137 163L167 175L137 187L125 238L113 187L83 175L113 163Z" fill="#e3bd68"/><circle cx="125" cy="175" r="7" fill="#131417"/><g fill="#131417" stroke="#e3bd68" stroke-width="2.5"><circle cx="18" cy="18" r="42"/><circle cx="232" cy="18" r="42"/><circle cx="18" cy="332" r="42"/><circle cx="232" cy="332" r="42"/></g><g fill="none" stroke="#c99a3f" stroke-width="2"><circle cx="18" cy="18" r="31"/><circle cx="18" cy="18" r="20"/><circle cx="232" cy="18" r="31"/><circle cx="232" cy="18" r="20"/><circle cx="18" cy="332" r="31"/><circle cx="18" cy="332" r="20"/><circle cx="232" cy="332" r="31"/><circle cx="232" cy="332" r="20"/></g></g><rect x="18" y="18" width="214" height="314" rx="6" fill="none" stroke="#e3bd68" stroke-width="3"/><rect x="9" y="9" width="232" height="332" rx="10" fill="none" stroke="#c99a3f" stroke-width="1.2"/></svg>'},
+  {id:'stitch',n:'Вышивка',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><path id="s3" d="M-5 -25h10v5h5v5h5v5h5v5h5v10h-5v5h-5v5h-5v5h-5v5h-10v-5h-5v-5h-5v-5h-5v-5h-5v-10h5v-5h5v-5h5v-5h5z"/><pattern id="p3" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="translate(95 145)"><g transform="translate(30 30)"><use href="#s3" fill="#b81d24"/><use href="#s3" fill="#fdfcf8" transform="scale(.7)"/><use href="#s3" fill="#1d1c1e" transform="scale(.46)"/><path d="M-3 -9h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#fdfcf8"/></g><g fill="#1d1c1e"><path d="M0 0h10v5h-5v5h-5z"/><path d="M60 0h-10v5h5v5h5z"/><path d="M0 60h10v-5h-5v-5h-5z"/><path d="M60 60h-10v-5h5v-5h5z"/></g></pattern><pattern id="e3" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="translate(120 170)"><path d="M0 0h5v5h-5zM5 5h5v5h-5z" fill="#b81d24"/></pattern></defs><rect width="250" height="350" rx="16" fill="#fdfcf8"/><rect x="15" y="15" width="220" height="320" fill="url(#e3)"/><rect x="25" y="25" width="200" height="300" fill="#fdfcf8"/><rect x="30" y="30" width="190" height="290" fill="#1d1c1e"/><rect x="35" y="35" width="180" height="280" fill="#fdfcf8"/><rect x="35" y="35" width="180" height="280" fill="url(#p3)"/></svg>'},
+  {id:'malachite',n:'Малахит',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><clipPath id="c4"><rect x="16" y="16" width="218" height="318" rx="8"/></clipPath><g id="m4"><ellipse rx="92" ry="80" fill="#0b4a38"/><ellipse rx="85" ry="73" fill="#1f8a64"/><ellipse rx="77" ry="66" fill="#0f6148"/><ellipse rx="71" ry="60" fill="#46b388"/><ellipse rx="66" ry="55" fill="#0b4a38"/><ellipse rx="55" ry="45" fill="#1f8a64"/><ellipse rx="50" ry="40" fill="#0f6148"/><ellipse rx="40" ry="31" fill="#46b388"/><ellipse rx="36" ry="27" fill="#0b4a38"/><ellipse rx="26" ry="18" fill="#1f8a64"/><ellipse rx="17" ry="11" fill="#083a2c"/></g><g id="h4"><use href="#m4" transform="translate(215 20) rotate(20)"/><use href="#m4" transform="translate(30 30) rotate(-30)"/><use href="#m4" transform="translate(222 128) rotate(70) scale(.85)"/><use href="#m4" transform="translate(108 92) rotate(-14) scale(.9)"/><use href="#m4" transform="translate(18 150) rotate(80) scale(.7)"/></g></defs><rect width="250" height="350" rx="16" fill="#083a2c"/><g clip-path="url(#c4)"><rect width="250" height="350" fill="#0f6148"/><use href="#h4"/><use href="#h4" transform="rotate(180 125 175)"/><use href="#m4" transform="translate(125 175) rotate(-35) scale(.72)"/></g><rect x="16" y="16" width="218" height="318" rx="8" fill="none" stroke="#e2c27a" stroke-width="3.5"/><rect x="24" y="24" width="202" height="302" rx="4" fill="none" stroke="#e2c27a" stroke-width="1.2"/></svg>'},
+  {id:'waves',n:'Волны',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><g id="w6"><circle r="24.5" fill="#f2f7f4"/><circle r="22" fill="#0e6f86"/><circle r="17" fill="#f2f7f4"/><circle r="14.5" fill="#2a9db0"/><circle r="9.5" fill="#f2f7f4"/><circle r="7" fill="#0e6f86"/></g><pattern id="p6" width="50" height="25" patternUnits="userSpaceOnUse" patternTransform="translate(100 0)"><use href="#w6" x="25" y="-12.5"/><use href="#w6" x="0" y="0"/><use href="#w6" x="50" y="0"/><use href="#w6" x="25" y="12.5"/><use href="#w6" x="0" y="25"/><use href="#w6" x="50" y="25"/><use href="#w6" x="25" y="37.5"/><use href="#w6" x="0" y="50"/><use href="#w6" x="50" y="50"/></pattern><path id="k6" d="M16 16H234V175H16Z"/></defs><rect width="250" height="350" rx="16" fill="#f2f7f4"/><use href="#k6" fill="url(#p6)"/><use href="#k6" fill="url(#p6)" transform="rotate(180 125 175)"/><rect x="16" y="16" width="218" height="318" fill="none" stroke="#0b5263" stroke-width="4"/><rect x="16" y="157" width="218" height="36" fill="#0b5263"/><path d="M16 163H234M16 187H234" stroke="#f2f7f4" stroke-width="1.5"/><circle cx="125" cy="175" r="35" fill="#0b5263" stroke="#f2f7f4" stroke-width="3"/><circle cx="125" cy="175" r="23" fill="#f0714f"/></svg>'},
+  {id:'neon',n:'Неон',kz:BACK_KZ,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><clipPath id="c8"><rect x="14" y="14" width="222" height="322" rx="9"/></clipPath><g id="l8"><path d="M125 -20L245 100L125 220L5 100Z"/><path d="M125 5L220 100L125 195L30 100Z"/><path d="M125 30L195 100L125 170L55 100Z"/><path d="M125 55L170 100L125 145L80 100Z"/></g></defs><rect width="250" height="350" rx="16" fill="#0d0b1c"/><g clip-path="url(#c8)" fill="none"><g stroke="#28e0ea"><use href="#l8" stroke-width="9" opacity=".16"/><use href="#l8" stroke-width="2.6"/></g><g stroke="#ff4fa8" transform="rotate(180 125 175)"><use href="#l8" stroke-width="9" opacity=".16"/><use href="#l8" stroke-width="2.6"/></g></g><path d="M125 80L145 100L125 120L105 100Z" fill="#28e0ea"/><path d="M125 230L145 250L125 270L105 250Z" fill="#ff4fa8"/><rect x="14" y="14" width="222" height="322" rx="9" fill="none" stroke="#8d7bff" stroke-width="8" opacity=".2"/><rect x="14" y="14" width="222" height="322" rx="9" fill="none" stroke="#a99bff" stroke-width="2.4"/></svg>'},
+  {id:'night',n:'Ночное небо',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><path id="t5" d="M0 -10L2.2 -2.2L10 0L2.2 2.2L0 10L-2.2 2.2L-10 0L-2.2 -2.2Z"/><g id="h5"><path d="M150 62A36 36 0 1 0 150 118A29 29 0 1 1 150 62Z" fill="#f3dc9b"/><g fill="#f3dc9b"><use href="#t5" transform="translate(150 90) scale(1.25)"/><use href="#t5" transform="translate(48 52)"/><use href="#t5" transform="translate(203 48) scale(1.2)"/><use href="#t5" transform="translate(52 128) scale(1.3)"/><use href="#t5" transform="translate(200 128) scale(.8)"/></g><g fill="#b9c7ee"><circle cx="78" cy="40" r="2"/><circle cx="170" cy="40" r="2.4"/><circle cx="62" cy="88" r="2.4"/><circle cx="188" cy="88" r="2"/><circle cx="36" cy="92" r="1.8"/><circle cx="214" cy="96" r="2.2"/><circle cx="125" cy="36" r="2"/><circle cx="36" cy="158" r="2.2"/><circle cx="214" cy="160" r="2"/><circle cx="82" cy="136" r="1.8"/><circle cx="172" cy="134" r="1.8"/></g></g></defs><rect width="250" height="350" rx="16" fill="#141d46"/><rect x="14" y="14" width="222" height="322" rx="8" fill="#1c2860" stroke="#f3dc9b" stroke-width="2.5"/><use href="#h5"/><use href="#h5" transform="rotate(180 125 175)"/><g fill="none" stroke="#b9c7ee" stroke-width="1.3"><ellipse cx="125" cy="175" rx="62" ry="17" transform="rotate(-18 125 175)"/><ellipse cx="125" cy="175" rx="62" ry="17" transform="rotate(18 125 175)"/></g><circle cx="125" cy="175" r="15" fill="#f3dc9b"/><circle cx="125" cy="175" r="20" fill="none" stroke="#f3dc9b" stroke-width="5" stroke-dasharray="3 4.854"/></svg>'},
+  {id:'trump',n:'Козыри',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" preserveAspectRatio="none"><defs><path id="h7" d="M0 9C-14 -1 -8 -11 0 -5C8 -11 14 -1 0 9Z"/><g id="s7"><path d="M0 -10C14 0 8 9 1.5 4L4 10H-4L-1.5 4C-8 9 -14 0 0 -10Z"/></g><g id="c7"><circle cx="0" cy="-5" r="4.6"/><circle cx="-5" cy="2" r="4.6"/><circle cx="5" cy="2" r="4.6"/><path d="M0 -2L4 10H-4Z"/></g><pattern id="p7" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="translate(97 147)"><g fill="#8f3048"><use href="#h7" x="14" y="14"/><use href="#s7" x="42" y="14"/><use href="#c7" x="14" y="42"/><path d="M42 31L50 42L42 53L34 42Z"/></g></pattern><g id="k7"><path d="M97 166V139L110 151L125 130L140 151L153 139V166Z" fill="#7a4a0c"/><g fill="#7a4a0c"><circle cx="97" cy="135" r="4"/><circle cx="125" cy="126" r="4.5"/><circle cx="153" cy="135" r="4"/></g></g></defs><rect width="250" height="350" rx="16" fill="#4d0f22"/><rect x="15" y="15" width="220" height="320" rx="8" fill="#651630"/><rect x="15" y="15" width="220" height="320" rx="8" fill="url(#p7)" stroke="#edbf52" stroke-width="3"/><circle cx="125" cy="175" r="82" fill="#4d0f22"/><circle cx="125" cy="175" r="75" fill="#c98a22"/><circle cx="125" cy="175" r="70" fill="none" stroke="#f6d77f" stroke-width="6" stroke-dasharray="4 4.7965"/><circle cx="125" cy="175" r="63" fill="#f2c759" stroke="#a86d14" stroke-width="2"/><use href="#k7"/><use href="#k7" transform="rotate(180 125 175)"/><path d="M75 175H175" stroke="#7a4a0c" stroke-width="3"/></svg>'}];
+{const st=document.createElement('style');st.textContent='.c.b.bk{border:0!important;box-shadow:0 2px 4px #0006!important}'+BACKS.map(b=>`.c.b.bk-${b.id}{background:url("data:image/svg+xml,${encodeURIComponent(b.svg)}") center/100% 100% no-repeat!important}`).join('');document.head.appendChild(st)}
+const LKC={},LKB={},LKW={};
+let myFrame='',mySkin='',myBack='',shopTab='f';
+try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||'';myBack=localStorage.getItem('cback')||''}catch(e){}
 const frImg=id=>{const f=FRAMES.find(x=>x.id===id);return f&&f.img?`<img class="frimg" src="frames/${id}.webp" alt="">`:''};
 const owns=key=>!!(ACC&&(ACC.dev||(ACC.inv&&ACC.inv[key])));
 function applySkin(){document.documentElement.dataset.skin=mySkin&&owns('s_'+mySkin)?mySkin:''}
 function lkLoad(uid){
   if(!uid||LKW[uid]||!window.firebase||!firebase.apps.length)return;LKW[uid]=1;
-  firebase.database().ref('looks/'+uid).on('value',s=>{const v=s.val()||{},f=FRAMES.some(x=>x.id===v.f)?v.f:'';if(LKC[uid]===f)return;LKC[uid]=f;if(G)oRender()},()=>{});
+  firebase.database().ref('looks/'+uid).on('value',s=>{const v=s.val()||{},f=FRAMES.some(x=>x.id===v.f)?v.f:'',b=BACKS.some(x=>x.id===v.b)?v.b:'';if(LKC[uid]===f&&LKB[uid]===b)return;LKC[uid]=f;LKB[uid]=b;if(G)oRender()},()=>{});
 }
 function frameOf(uid){
   if(ACC&&uid===ACC.uid)return myFrame&&owns('f_'+myFrame)?myFrame:'';
   if(!uid)return '';lkLoad(uid);return LKC[uid]||'';
 }
 const frCls=uid=>{const f=frameOf(uid);return f?' fr-'+f:''};
+/* рубашка: своя — из магазина, у соперников — та, что выбрали они */
+function backOf(uid){
+  if(!uid||(ACC&&uid===ACC.uid))return ACC&&myBack&&owns('b_'+myBack)?myBack:'';
+  lkLoad(uid);return LKB[uid]||'';
+}
+const bkCls=uid=>{const b=backOf(uid);return b?' bk bk-'+b:''};
+async function setBack(id){
+  if(id&&!owns('b_'+id))return;
+  myBack=id;try{localStorage.setItem('cback',id)}catch(e){}
+  if(G)oRender();else if(mode)render();openShop();
+  if(ACC&&window.firebase){
+    const ref=firebase.database().ref('looks/'+ACC.uid);
+    try{await ref.update({b:id})}catch(e){try{await ref.update({f:frameOf(ACC.uid),b:id})}catch(e2){console.warn('back not shared',e2)}}
+  }
+}
+const wear=(kind,id)=>kind==='f'?setFrame(id):kind==='b'?setBack(id):setSkin(id);
 async function setFrame(id){
   if(id&&!owns('f_'+id))return;
   myFrame=id;try{localStorage.setItem('frame',id)}catch(e){}
-  if(ACC&&window.firebase){try{await firebase.database().ref('looks/'+ACC.uid).set({f:id})}catch(e){}}
+  if(ACC&&window.firebase){try{await firebase.database().ref('looks/'+ACC.uid).update({f:id})}catch(e){}}
   if(G)oRender();else if(mode)render();openShop();
 }
 function setSkin(id){
@@ -812,12 +839,13 @@ function setSkin(id){
 const KZPACKS=[{id:'k10',amt:10000}];
 function shopItem(kind,it){
   if(kind==='k')return `<div class="sitem kzpack"><div class="kzbig">${KZ}</div><div class="snm">${fmtBal(it.amt)} козырей</div><div class="spr">Скоро в продаже</div><button class="sbtn" disabled>Купить</button></div>`;
-  const key=kind+'_'+it.id,mine=owns(key),on=kind==='f'?(myFrame===it.id&&mine):(mySkin===it.id&&mine);
+  const key=kind+'_'+it.id,mine=owns(key),on=mine&&(kind==='f'?myFrame:kind==='b'?myBack:mySkin)===it.id;
   const prev=kind==='f'
     ?`<div class="av fr-${it.id}" style="--avs:56px;width:56px;height:56px;font-size:30px;margin:calc(56px * var(--fm,0) * 1.25 + 4px) auto">${ACC?avImg(ACC.uid,'🙂'):'🙂'}${frImg(it.id)}</div>`
+    :kind==='b'?`<div class="c b bk bk-${it.id}" style="width:76px;height:108px;margin:4px auto"></div>`
     :`<div class="skinpv" data-skin="${it.id}"><div class="table"><div class="c f s1" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:10px;top:8px"><i class="ix"><b>Т</b></i></div><div class="c f s0" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:34px;top:14px"><i class="ix"><b>К</b></i></div></div></div>`;
   const btn=mine
-    ?(on?`<button class="sbtn on" onclick="${kind==='f'?"setFrame('')":"setSkin('')"}">✓ Надето</button>`:`<button class="sbtn" onclick="${kind==='f'?`setFrame('${it.id}')`:`setSkin('${it.id}')`}">Надеть</button>`)
+    ?(on?`<button class="sbtn on" onclick="wear('${kind}','')">✓ Надето</button>`:`<button class="sbtn" onclick="wear('${kind}','${it.id}')">Надеть</button>`)
     :it.kz?(!ACC?`<button class="sbtn" disabled>Нужен аккаунт</button>`
       :ACC.coins>=it.kz?`<button class="sbtn" onclick="buyKz('${kind}','${it.id}')">Купить</button>`
       :`<button class="sbtn" disabled>Не хватает ${fmtBal(it.kz-ACC.coins,1)}</button>`)
@@ -828,7 +856,7 @@ function shopItem(kind,it){
 const fmtKz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 function toastKz(t){const e=document.createElement('div');e.className='kztoast';e.innerHTML=KZ+t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 async function buyKz(kind,id){
-  const list=kind==='f'?FRAMES:SKINS,it=list.find(x=>x.id===id);
+  const list=kind==='f'?FRAMES:kind==='b'?BACKS:SKINS,it=list.find(x=>x.id===id);
   if(!it||!it.kz||!ACC||owns(kind+'_'+id))return;
   if(ACC.coins<it.kz)return;
   if(!confirmBuy(it))return;
@@ -837,20 +865,20 @@ async function buyKz(kind,id){
     const ref=firebase.database().ref('users/'+ACC.uid),c=+(await ref.child('coins').get()).val()||0;
     if(c>=it.kz){await ref.update({coins:c-it.kz,['inv/'+key]:true});ok=true}
   }catch(e){}
-  if(ok){ACC.inv=Object.assign({},ACC.inv,{[key]:true});if(kind==='f')setFrame(id);else setSkin(id)}
-  else openShop();
+  if(ok){ACC.inv=Object.assign({},ACC.inv,{[key]:true});wear(kind,id)}
+  else{openShop();toastKz('Покупка не прошла, козыри не списаны')}
 }
 function confirmBuy(it){return window.confirm('Купить «'+it.n+'» за '+fmtKz(it.kz)+' козырей?')}
 function openShop(){
   closeMenu();
   let d=document.getElementById('shopov');const keep=d?d.querySelector('.shopgrid')?.scrollTop:0;
   if(!d){d=document.createElement('div');d.className='ov';d.id='shopov';d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}
-  const list=shopTab==='f'?FRAMES:shopTab==='k'?KZPACKS:SKINS;
+  const list=shopTab==='f'?FRAMES:shopTab==='b'?BACKS:shopTab==='k'?KZPACKS:SKINS;
   d.innerHTML=`<div class="box shop"><button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="document.getElementById('shopov').remove()" aria-label="Закрыть">✕</button>
     <div class="big"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg> Магазин</div>
-    <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">Рамки</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">Столы</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">Козыри</button></div>
+    <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">Рамки</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">Колоды</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">Столы</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">Козыри</button></div>
     <div class="shopgrid">${list.map(it=>shopItem(shopTab,it)).join('')}</div>
-    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':'Простые рамки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Рамки с картинками — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
+    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':shopTab==='b'?'Рубашки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.':'Простые рамки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Рамки с картинками — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
   const g=d.querySelector('.shopgrid');if(g&&keep)g.scrollTop=keep;
 }
 /* ===== FRIENDS + REQUESTS + INVITES + ONLINE STATUS ===== */
@@ -1263,7 +1291,7 @@ function oRender(){
   const status=i=>!g.ready?(g.j[i]?'в игре':'ждём…'):g.end?'':g.out[i]?'вышел ✔':i===g.def?(g.take?'берёт':'отбивается'):(!g.table.length&&i===g.att)?'ходит':g.pass[i]?'пас':i===g.att?'атакует':'';
   const opps=others.map(i=>{
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;
-    const backs=Array.from({length:show},(_,k)=>`<div class="c b mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70}ms"`:''}></div>`).join('');
+    const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70}ms"`:''}></div>`).join('');
     const cls=g.ready&&!g.end&&!g.out[i]?(i===g.def?' def':i===g.att?' att':''):'';
     return `<div class="opp${cls}"><div class="av${frCls(g.u[i])}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
   }).join('');
@@ -1273,7 +1301,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div><div class="box" style="margin-top:10px"><div class="nm">Код игры — отправьте его друзьям:</div><div class="big" style="font-size:44px;letter-spacing:6px">${ocode}</div><div class="nm" style="font-size:15px">Ждём игроков: ${joined} из ${g.np}…</div></div>`;
   }else{
     const tr=g.deck.length?face(g.trump,'tr'):`<div class="c f s${g.trump.s} tr dim"><svg class="mid" viewBox="0 0 24 24"><use href="#p${g.trump.s}"/></svg></div>`;
-    const dk=`<div class="deckbox">${tr}${g.deck.length>1?`<div class="c b dk">${g.deck.length}</div>`:''}<span class="tl ${red?'rd':''}">Козырь ${S[g.trump.s]}</span></div>`;
+    const dk=`<div class="deckbox">${tr}${g.deck.length>1?`<div class="c b${bkCls()} dk"><span>${g.deck.length}</span></div>`:''}<span class="tl ${red?'rd':''}">Козырь ${S[g.trump.s]}</span></div>`;
     const op=(c,mine)=>oShown.has(ck(c))?'':mine?'fu':'fd';
     const tb=g.table.map(t=>`<div class="pair">${face(t.a,op(t.a,t.p===me))}${t.d?face(t.d,'d '+op(t.d,g.def===me)):''}</div>`).join('');
     oShown=new Set(g.table.flatMap(t=>t.d?[ck(t.a),ck(t.d)]:[ck(t.a)]));
