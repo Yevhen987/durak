@@ -1158,10 +1158,10 @@ function getDb(){
    Опыт: 3 за победу, 1 за остальные партии (только рейтинговые, как в таблице лидеров).
    Уровень 2 — 10 опыта, 3 — 30, 4 — 60, 5 — 100 и т.д. */
 const xpOf=st=>{const g=Math.max(0,+st.g||0),w=Math.min(g,Math.max(0,+st.w||0));return w*3+(g-w)};
-const lvlXp=l=>5*l*(l-1);
-function lvlOf(st){const x=xpOf(st);let l=1;while(x>=lvlXp(l+1))l++;return {l,x,from:lvlXp(l),to:lvlXp(l+1)}}
-function lvlHTML(st){const v=lvlOf(st),pc=Math.round((v.x-v.from)/(v.to-v.from)*100);
-  return `<div class="lvl"><b>⭐ Уровень ${v.l}</b><div class="lvlb"><i style="width:${pc}%"></i></div><small>${v.x} из ${v.to} опыта</small></div>`}
+const LVL_MAX=30,lvlXp=l=>5*l*(l-1);
+function lvlOf(st){const x=xpOf(st);let l=1;while(l<LVL_MAX&&x>=lvlXp(l+1))l++;return {l,x,from:lvlXp(l),to:lvlXp(l+1)}}
+function lvlHTML(st){const v=lvlOf(st),mx=v.l>=LVL_MAX,pc=mx?100:Math.round((v.x-v.from)/(v.to-v.from)*100);
+  return `<div class="lvl"><b>⭐ Уровень ${v.l}</b><div class="lvlb"><i style="width:${pc}%"></i></div><small>${mx?'Максимальный уровень':v.x+' из '+v.to+' опыта'}</small></div>`}
 function statHTML(st){const g=+st.g||0,w=+st.w||0;
   return `<div class="pst"><div><b style="color:#5fe39a">🏆 ${w}</b>побед</div><div><b>🃏 ${g}</b>игр</div></div>`}
 let PU=null;
