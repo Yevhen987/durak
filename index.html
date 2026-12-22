@@ -2,6 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14452c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Durak</title>
+<meta name="description" content="Карточная игра «Дурак»: с друзьями онлайн или с ботом. Бесплатно, без скачивания из магазина.">
+<meta property="og:type" content="website"><meta property="og:title" content="Дурак — карточная игра"><meta property="og:description" content="Играйте с друзьями онлайн или с ботом. Можно установить на телефон."><meta property="og:url" content="https://yevhen987.github.io/durak/"><meta property="og:image" content="https://yevhen987.github.io/durak/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <style>
 :root{--bg:#14452c;--fg:#fff;--felt1:#2f8f5d;--felt2:#1a5a39;--wood:#5a3a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2f1f}}
@@ -98,6 +100,8 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .segb.on{background:#f5b301;color:#2b2200}
 .mbtn{background:#fff2;color:var(--fg);border:0;border-radius:10px;height:40px;padding:0 16px;font:700 15px system-ui,sans-serif;cursor:pointer}
 .mbtn:active{transform:translateY(1px)}
+.frRow .sbtn.frInv,.frRow .sbtn.frOk{width:auto;flex:none}.frRow .frN{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shr{display:flex;flex-direction:column;gap:8px;background:#0004;border-radius:14px;padding:12px}.shr .btn{width:100%;margin:0;box-sizing:border-box}.shr .lnk{background:none;border:0;color:var(--fg);opacity:.85;font:600 14px system-ui,sans-serif;text-decoration:underline;padding:4px;cursor:pointer}
+.inst{position:relative;width:min(420px,calc(var(--vw,100vw) - 24px));box-sizing:border-box;padding:24px 20px;gap:14px}.inst .ico{width:84px;height:84px;border-radius:20px;align-self:center;box-shadow:0 4px 14px #0008}.inst ol{margin:0;padding:12px 14px 12px 34px;text-align:left;font-size:16px;line-height:1.45;background:#0004;border-radius:14px}.inst .btn{width:100%;box-sizing:border-box;margin:0}.inst .btn.sec{background:#fff2;color:var(--fg)}
 .menu{position:fixed;inset:0;z-index:6;background:#0006}
 .menu .mp{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 268px));background:var(--felt2);border:3px solid var(--wood);border-radius:16px;padding:8px;display:flex;flex-direction:column;width:290px;max-width:calc(var(--vw,100vw) - 24px);box-sizing:border-box;box-shadow:0 10px 30px #000a;animation:pop .2s ease-out}
 .menu .mi{display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--fg);font:600 16px system-ui,sans-serif;padding:11px 12px;border-radius:10px;text-align:left;cursor:pointer}
@@ -1197,6 +1201,7 @@ function openFriends(){
   d.innerHTML=`<div class="box lb fr"><button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="Закрыть">✕</button>
     <div class="big">👥 Друзья</div>
     ${ACC?`<div class="frAdd"><input id="frIn" placeholder="Ник друга" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')frAdd()"><button class="sbtn" onclick="frAdd()">Добавить</button></div><div class="nm frMsg" id="frMsg"></div>`:''}
+    <div class="shr"><button class="btn" onclick="shareGame()">📤 Поделиться игрой</button><button class="lnk" id="shrC" onclick="shareCopy()">Скопировать ссылку</button></div>
     <div id="frQ"></div><div id="frL"></div></div>`;
   document.body.appendChild(d);frRender();
 }
@@ -1281,6 +1286,49 @@ function ginvOnValue(s){
   document.querySelectorAll('.ginv').forEach(e=>{if(!v[e.id.slice(5)])e.remove()});
   Object.keys(v).forEach(from=>{const x=v[from]||{};if(now-(+x.t||0)>3*60e3)return;ginvShow(from,x)});
 }
+/* ===== ПОДЕЛИТЬСЯ ИГРОЙ И УСТАНОВИТЬ НА ТЕЛЕФОН ===== */
+const SHARE_URL='https://yevhen987.github.io/durak/?get=1';
+const shareText=()=>'Сыграй со мной в «Дурака»! Играть можно сразу, а если понравится — установить на телефон.'+(ACC?' Мой ник в игре: '+ACC.nick:'');
+async function shareCopy(){
+  const b=document.getElementById('shrC');
+  try{await navigator.clipboard.writeText(SHARE_URL);if(b)b.textContent='Ссылка скопирована ✔';else frToast('Ссылка скопирована')}
+  catch(e){window.prompt('Скопируйте ссылку на игру:',SHARE_URL)}
+}
+async function shareGame(){
+  if(navigator.share){
+    try{await navigator.share({title:'Дурак — карточная игра',text:shareText(),url:SHARE_URL});return}
+    catch(e){if(e&&e.name==='AbortError')return} // человек сам закрыл окно отправки
+  }
+  shareCopy();
+}
+let BIP=null;const INSTALLED=()=>STANDALONE||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=document.getElementById('instB');if(b)instDraw()});
+addEventListener('appinstalled',()=>{BIP=null;instClose();frToast('Игра установлена ✔')});
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),INAPP=/Telegram|Instagram|FBAN|FBAV|WhatsApp|; wv\)/.test(UA);
+let instInv=false,instHow=false,instDone=null;
+function openInstall(inv){
+  closeMenu();if(document.getElementById('instov'))return;
+  instInv=!!inv;instHow=!inv&&!BIP;
+  const d=document.createElement('div');d.className='ov';d.id='instov';d.onclick=e=>{if(e.target===d)instClose()};document.body.appendChild(d);instDraw();
+}
+function instClose(){const d=document.getElementById('instov');if(!d)return;d.remove();if(instDone){const f=instDone;instDone=null;f()}}
+async function instGo(){
+  if(!BIP){instHow=true;return instDraw()}
+  const p=BIP;BIP=null;
+  try{p.prompt();const c=await p.userChoice;if(c&&c.outcome==='accepted'){instClose();frToast('Игра устанавливается…')}else instDraw()}catch(e){instHow=true;instDraw()}
+}
+function instDraw(){
+  const d=document.getElementById('instov');if(!d)return;
+  const how=INAPP?['Нажмите меню браузера (три точки).','Выберите «Открыть в браузере».','Там снова нажмите «Установить».']
+    :IOS?['Откройте игру в Safari, если она открылась в другом приложении.','Нажмите «Поделиться» — квадрат со стрелкой вверх.','Выберите «На экран “Домой”» и нажмите «Добавить».']
+    :navigator.maxTouchPoints>0?['Нажмите меню браузера — три точки вверху.','Выберите «Установить приложение» или «Добавить на главный экран».','Подтвердите установку.']
+    :['Откройте игру в Chrome или Edge.','Нажмите значок установки справа в адресной строке.','Подтвердите установку.'];
+  d.innerHTML=`<div class="box inst"><button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="instClose()" aria-label="Закрыть">✕</button>
+    <img class="ico" src="icon-192.png" alt=""><div class="big">${instInv?'Вас зовут в «Дурака»!':'Установить игру'}</div>
+    ${instHow?`<ol>${how.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<div class="nm" style="font-size:16px">Игра появится на экране, как обычное приложение. Это бесплатно и почти не занимает места.</div><button class="btn" id="instB" onclick="instGo()">📲 Установить</button>`}
+    ${instInv?`<button class="btn${instHow?'':' sec'}" onclick="instClose()">Играть сразу</button>`:''}</div>`;
+}
+const INVLINK=(()=>{try{const u=new URL(location.href);if(!u.searchParams.has('get'))return false;u.searchParams.delete('get');history.replaceState(history.state,'',u.pathname+u.search+u.hash);return !INSTALLED()}catch(e){return false}})();
 /* ===== MENU ===== */
 const TCN={green:'зелёный',blue:'синий',red:'красный',purple:'фиолетовый',gray:'графит'};
 function menuItems(){
@@ -1292,6 +1340,7 @@ function menuItems(){
     ['🖼️','Фон',bgi<0?'без фона':BGS[bgi][1],'setBg()',0],
     ['🎴','Вид карт',theme==='black'?'чёрные':'белые','setCards()',0],
     [muted?'🔇':'🔊','Звук',muted?'выкл':'вкл','setMute()',0]];
+  if(!INSTALLED())common.push(['📲','Установить игру','на экран','openInstall()',1]);
   if(G)return [...common,['✕','Выйти из онлайн-игры','','oLeave()',1]];
   return [['↻','Новая игра','','init()',1],['🌐','Онлайн-игра','2–4 игрока','lobby()',1],
     ['🔀','Режим',perev?'переводной':'подкидной','setMode()',1],['💡','Подсказка','','showHint()',1],...common];
@@ -1826,7 +1875,7 @@ async function oResume(){
     gen++;me=+v[4];oref=r;oWatch(v.slice(0,4));
   }catch(e){}
 }
-init();oResume();
-applySkin();getAuth();onlStart();authReady.then(()=>{try{if(!ACC&&!localStorage.getItem('oname'))openAccount('welcome')}catch(e){}});setTimeout(()=>authReadyRes(),8000);
+init();oResume();if(INVLINK)openInstall(true);
+applySkin();getAuth();onlStart();authReady.then(()=>{try{if(!ACC&&!localStorage.getItem('oname')){if(document.getElementById('instov'))instDone=()=>openAccount('welcome');else openAccount('welcome')}}catch(e){}});setTimeout(()=>authReadyRes(),8000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
