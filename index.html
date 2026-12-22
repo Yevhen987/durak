@@ -125,6 +125,7 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .pst{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pst div{background:#0005;border-radius:10px;padding:10px 4px;font-size:13px;text-align:center}.pst b{display:block;font-size:22px}
 .gft{position:absolute;left:-18px;top:-16px;z-index:3;width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer;animation:gft 3s ease-in-out infinite}.gft img,.gfb img,.gfi img,.emop img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.gft img{filter:drop-shadow(0 2px 3px #000b)}.gft b{position:absolute;left:-5px;top:-3px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#e5534b;color:#fff;font:800 11px/17px system-ui,sans-serif;text-align:center;padding:0 3px;box-sizing:border-box}@keyframes gft{50%{transform:translateY(-3px) rotate(6deg)}}
 [data-lay=p] .gft,[data-lay=l] .gft{width:52px;height:52px;left:-26px;top:-22px}[data-lay=p] .gft b,[data-lay=l] .gft b{min-width:22px;height:22px;font-size:14px;line-height:22px;border-radius:11px}[data-lay=s] .gft{width:30px;height:30px;left:-10px;top:-8px}[data-lay=s] main .opp{padding-left:12px}
+.gfly{position:fixed;left:0;top:0;width:92px;height:92px;z-index:100;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 10px #0009)}.gfly img{width:100%;height:100%;object-fit:contain;display:block}.gspk{position:fixed;z-index:99;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 25%,#ffd54a 55%,#ffb00000 72%);box-shadow:0 0 8px #ffd54a}
 .gfl{display:flex;flex-direction:column;gap:8px;max-height:min(320px,calc(var(--vh,100vh)*.5));overflow-y:auto}.gfi{display:flex;align-items:center;gap:12px;background:#0005;border-radius:12px;padding:7px 12px;text-align:left;font-size:14px;flex:none}.gfi img{width:46px;height:46px;flex:none}.gfi div{flex:1;min-width:0;overflow-wrap:anywhere}.gfi b{display:block;font-size:16px}.gfi small{opacity:.7;white-space:nowrap}
 .gfs{display:flex;flex-direction:column;gap:8px}.gfr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.gfb{border:2px solid transparent;background:#0005;color:var(--fg);border-radius:12px;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}.gfb img{width:40px;height:40px}.kztoast{animation:kzt .3s!important}@keyframes kzt{from{opacity:0}}.gfb.on{border-color:#f5b301;background:#f5b30126}
 .chatBtn{position:relative}
@@ -168,7 +169,7 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 [data-lay=l] main>.pl:has(.bot){flex-wrap:nowrap}[data-lay=l] .row.bot{--u:1px}
 .rotb{margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid #f5b301;background:#0007;color:#f5b301;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb svg{width:28px;height:28px;fill:none}.rotb:active{background:#f5b301;color:#2b2200}
 #onl{position:fixed;left:0;right:0;bottom:0;z-index:4;height:24px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;gap:5px;background:#000a;color:#fff;font:500 13px system-ui,sans-serif;pointer-events:none}#onl i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 6px #35d07f;margin-right:2px}#onl i.off{background:#ff3b30;box-shadow:none}
-html:not([data-lay]) main{padding-bottom:30px}[data-lay=p] main{padding-bottom:34px!important}[data-lay=p] #onl{height:28px;font-size:16px}[data-lay=l] #onl,[data-lay=s] #onl{display:none}
+html:not([data-lay]) main{padding-bottom:30px}html:not([data-lay]) main>.opps~.table{min-height:clamp(140px,calc(100vh - 622px),214px);min-height:clamp(140px,calc(100dvh - 622px),214px)}[data-lay=p] main{padding-bottom:34px!important}[data-lay=p] #onl{height:28px;font-size:16px}[data-lay=l] #onl,[data-lay=s] #onl{display:none}
 /* игра развёрнута боком без поворота экрана */
 html[data-rot]{overflow:hidden;height:100%}html[data-rot] body{position:fixed;left:0;top:0;width:var(--vw);height:var(--vh);min-height:0;box-sizing:border-box;padding-left:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-bottom,0px);transform-origin:0 0;transform:translateX(var(--vh)) rotate(90deg);overscroll-behavior:none}
 html[data-rot] main{height:var(--vh)!important;box-sizing:border-box;overflow-y:auto;overflow-x:hidden}
@@ -1296,10 +1297,10 @@ const giftNorm=v=>v&&GIFTS.some(x=>x.id===v.g)?{g:v.g,f:Math.min(3,Math.max(0,+v
 const giftList=v=>(v&&typeof v==='object'?Object.values(v):[]).map(giftNorm).filter(x=>x).sort((a,b)=>a.t-b.t).slice(-GIFT_CAP);
 const giftX=v=>GIFTS.find(x=>x.id===v.g),giftPic=x=>`<img src="gifts/${x.id}.webp" alt="${x.N}" draggable="false">`;
 const giftLive=l=>l.filter(v=>vipNow()-v.t<GIFT_MS);
-const giftImg=(g,i)=>{const l=giftLive(g.gf[i]);if(!l.length)return '';return `<button class="gft" data-n="${l.length}" onclick="event.stopPropagation();openGifts(${i})" aria-label="Подарки: ${l.length}">${giftPic(giftX(l[l.length-1]))}${l.length>1?`<b>${l.length}</b>`:''}</button>`};
+const giftImg=(g,i)=>{const l=giftLive(g.gf[i]).filter(v=>!GFLY.has(gKey(i,v)));if(!l.length)return '';return `<button class="gft" data-n="${l.length}" onclick="event.stopPropagation();openGifts(${i})" aria-label="Подарки: ${l.length}">${giftPic(giftX(l[l.length-1]))}${l.length>1?`<b>${l.length}</b>`:''}</button>`};
 setInterval(()=>{ // подарок простоял 10 минут — обновить значки
   if(!G)return;let ch=false;
-  document.querySelectorAll('main .av[data-seat]').forEach(a=>{const b=a.querySelector('.gft'),l=giftLive(G.gf[+a.dataset.seat]||[]);if((b?+b.dataset.n:0)!==l.length)ch=true});
+  document.querySelectorAll('main .av[data-seat]').forEach(a=>{const b=a.querySelector('.gft'),l=giftLive(G.gf[+a.dataset.seat]||[]).filter(v=>!GFLY.has(gKey(+a.dataset.seat,v)));if((b?+b.dataset.n:0)!==l.length)ch=true});
   if(ch&&!DR)oRender();giftDraw();
 },5000);
 const giftAgo=v=>{const m=Math.ceil((v.t+GIFT_MS-vipNow())/60e3);return 'ещё '+Math.max(1,m)+' мин'};
@@ -1337,11 +1338,43 @@ async function giftSend(){
   if(ok){if(PU===p)closeAccount();toastKz('−'+x.kz)}
   else{p.gerr=low?'Не хватает козырей.':'Не получилось подарить, козыри не списаны.';if(PU===p)playerDraw()}
 }
+/* подарок летит по дуге от фото дарителя к фото получателя, за ним искры; значок у фото появляется после посадки */
+const GFLY=new Set(),gKey=(i,v)=>i+'_'+v.f+'_'+v.t;
+function giftBadge(i){
+  const a=document.querySelector(`main .av[data-seat="${i}"]`);if(!a||!G)return;
+  a.querySelector('.gft')?.remove();a.insertAdjacentHTML('beforeend',giftImg(G,i));
+}
+function giftSpark(x,y,dx,dy,ms,sz){
+  const e=document.createElement('div');e.className='gspk';e.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;
+  document.body.appendChild(e);
+  e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(0)`,opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove();
+}
+function giftFly(i,v){
+  const x=giftX(v),A=document.querySelector(`main .av[data-seat="${v.f}"]`),B=document.querySelector(`main .av[data-seat="${i}"]`),k=gKey(i,v);
+  if(!A||!B||v.f===i||!B.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){GFLY.delete(k);giftBadge(i);return emoPop(i,giftPic(x),1)}
+  const c=e=>{const q=lrect(e.getBoundingClientRect());return {x:q.left+q.width/2,y:q.top+q.height/2}},cl=(n,m)=>Math.min(m-52,Math.max(52,n));
+  const a=c(A),b=c(B),W=VW(),H=VH(),len=Math.hypot(b.x-a.x,b.y-a.y)||1,bend=Math.min(170,len*.4);
+  b.x=cl(b.x,W);b.y=cl(b.y,H);
+  /* дуга: вбок, туда где больше места; если летит вдоль экрана — вверх */
+  let nx=(b.y-a.y)/len,ny=-(b.x-a.x)/len;if(Math.abs(ny)>Math.abs(nx)?ny>0:((a.x+b.x)/2>W/2)===(nx>0)){nx=-nx;ny=-ny}
+  const m={x:cl((a.x+b.x)/2+nx*bend*2,W),y:cl((a.y+b.y)/2+ny*bend*2,H)};
+  const P=t=>({x:(1-t)*(1-t)*a.x+2*t*(1-t)*m.x+t*t*b.x,y:(1-t)*(1-t)*a.y+2*t*(1-t)*m.y+t*t*b.y}),E=t=>t<.5?2*t*t:1-(2-2*t)*(2-2*t)/2;
+  GFLY.add(k);giftBadge(i);
+  const e=document.createElement('div');e.className='gfly';e.innerHTML=giftPic(x);document.body.appendChild(e);
+  const T=2700,F=[],q=(o,p,s,rot,op=1)=>F.push({offset:o,opacity:op,transform:`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%) scale(${s}) rotate(${rot}deg)`});
+  q(0,a,.1,-30,0);q(.09,a,.95,8);q(.13,a,.8,0);
+  for(let n=1;n<=26;n++){const t=n/26;q(.13+.45*t,P(E(t)),.8+.25*Math.sin(Math.PI*t),Math.sin(t*Math.PI*2)*12)}
+  q(.63,b,1.3,-6);q(.69,b,1.05,4);q(.75,b,1.12,0);q(.88,b,1.08,0);q(1,{x:b.x-22,y:b.y-20},.36,0);
+  e.animate(F,{duration:T,easing:'linear',fill:'forwards'});
+  for(let n=0;n<18;n++)setTimeout(()=>{const p=P(E(n/18));giftSpark(p.x+(Math.random()*26-13),p.y+(Math.random()*26-13),Math.random()*30-15,18+Math.random()*26,750,5+Math.random()*7)},T*(.13+.45*n/18));
+  setTimeout(()=>{for(let n=0;n<14;n++){const u=n/14*Math.PI*2;giftSpark(b.x,b.y,Math.cos(u)*(62+n%3*14),Math.sin(u)*(62+n%3*14),700,7+n%3*3)}snd('card')},T*.59);
+  setTimeout(()=>{e.remove();GFLY.delete(k);giftBadge(i)},T);
+}
 function giftOn(prev,g){
   if(!prev)return;
   g.gf.forEach((l,i)=>{
     const old=new Set((prev.gf[i]||[]).map(v=>v.f+'_'+v.t)),nw=giftLive(l).filter(v=>!old.has(v.f+'_'+v.t));if(!nw.length)return;
-    const v=nw[nw.length-1],x=giftX(v);emoPop(i,giftPic(x),1);
+    const v=nw[nw.length-1],x=giftX(v);const fl=nw.slice(-3);fl.slice(1).forEach(w=>GFLY.add(gKey(i,w)));fl.forEach((w,n)=>n?setTimeout(()=>giftFly(i,w),n*350):giftFly(i,w));
     if(v.f!==me)frToast(i===me?`${pn(g,v.f)} дарит вам ${x.n}!`:`${pn(g,v.f)} дарит ${x.n} игроку ${pn(g,i)}`);
   });
 }
@@ -1409,7 +1442,7 @@ function chatList(){
 }
 function chatDraw(){const l=document.getElementById('chatL');if(l){l.innerHTML=chatList();l.scrollTop=l.scrollHeight}}
 function chatClose(){document.getElementById('chatp')?.remove()}
-function chatReset(){chatClose();document.querySelectorAll('.emop').forEach(e=>e.remove());document.getElementById('chatt')?.remove();chatSeen=-1;chatUnread=0}
+function chatReset(){chatClose();GFLY.clear();document.querySelectorAll('.emop,.gfly,.gspk').forEach(e=>e.remove());document.getElementById('chatt')?.remove();chatSeen=-1;chatUnread=0}
 function openChat(){
   if(!G)return;if(document.getElementById('chatp'))return chatClose();
   document.getElementById('chatt')?.remove();chatUnread=0;chatBtnUpd();
