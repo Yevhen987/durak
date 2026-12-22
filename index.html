@@ -1000,7 +1000,7 @@ const FRAME_KZ=1500,GLOW_KZ=3000,WIN_KZ=30;
 const FRAMES=[
   {id:'glow',n:'Сияние',img:1},{id:'wings',n:'Крылья',img:1},{id:'rose',n:'Роза',img:1,kz:GLOW_KZ},{id:'blaze',n:'Пламя',img:1,kz:GLOW_KZ},{id:'laurel',n:'Чемпион',img:1,kz:GLOW_KZ},{id:'club',n:'Клуб',img:1,kz:GLOW_KZ},{id:'star',n:'Звезда',img:1},{id:'jade',n:'Нефрит',img:1},{id:'ruby',n:'Рубин',img:1},{id:'moon',n:'Луна',img:1},{id:'blade',n:'Клинок',img:1},
   {id:'silver',n:'Серебро',kz:FRAME_KZ},{id:'gold',n:'Золото',kz:FRAME_KZ},{id:'neon',n:'Неон',kz:FRAME_KZ},{id:'ice',n:'Лёд',kz:FRAME_KZ},
-  {id:'emerald',n:'Изумруд',kz:FRAME_KZ},{id:'fire',n:'Огонь',kz:GLOW_KZ},{id:'royal',n:'Королевская',kz:FRAME_KZ},{id:'rainbow',n:'Радуга',kz:FRAME_KZ}];
+  {id:'emerald',n:'Изумруд',kz:FRAME_KZ},{id:'fire',n:'Огонь',kz:FRAME_KZ},{id:'royal',n:'Королевская',kz:FRAME_KZ},{id:'rainbow',n:'Радуга',kz:FRAME_KZ}];
 const SKINS=[
   {id:'casino',n:'Казино'},{id:'velvet',n:'Бархат'},{id:'wood',n:'Дерево'},
   {id:'marble',n:'Мрамор'},{id:'neon',n:'Неон'},{id:'space',n:'Космос'}];
@@ -1101,7 +1101,7 @@ function openShop(){
     <div class="big"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h2.6l2.3 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L21.4 7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.7" fill="currentColor"/><circle cx="17.5" cy="20" r="1.7" fill="currentColor"/></svg> Магазин</div>
     <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">Рамки</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">Колоды</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">Столы</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">Козыри</button><button class="segb wide${shopTab==='v'?' on':''}" onclick="shopTab='v';openShop()">VIP</button></div>
     <div class="shopgrid">${shopTab==='v'?vipCard():list.map(it=>shopItem(shopTab,it)).join('')}</div>
-    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':shopTab==='v'?'VIP — за реальные деньги, скоро.':shopTab==='b'?'Рубашки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.':'Рамки с ценой — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Мигающие — самые дорогие. Остальные — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
+    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?'Аккаунт разработчика: все товары доступны для проверки.':shopTab==='v'?'VIP — за реальные деньги, скоро.':shopTab==='b'?'Рубашки — за козыри (+'+WIN_KZ+' за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.':'Рамки с ценой — за козыри (+'+WIN_KZ+' за победу над живыми игроками). Остальные — за реальные деньги, скоро.'}${!ACC?' Для покупок нужен аккаунт.':''}</div></div>`;
   const g=d.querySelector('.shopgrid');if(g&&keep)g.scrollTop=keep;
 }
 /* ===== VIP: 50 козырей в день, 30 дней =====
