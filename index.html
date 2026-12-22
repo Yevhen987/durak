@@ -100,7 +100,9 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .segb.on{background:#f5b301;color:#2b2200}
 .mbtn{background:#fff2;color:var(--fg);border:0;border-radius:10px;height:40px;padding:0 16px;font:700 15px system-ui,sans-serif;cursor:pointer}
 .mbtn:active{transform:translateY(1px)}
-.frRow .sbtn.frInv,.frRow .sbtn.frOk{width:auto;flex:none}.frRow .frN{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shr{display:flex;flex-direction:column;gap:8px;background:#0004;border-radius:14px;padding:12px}.shr .btn{width:100%;margin:0;box-sizing:border-box}.shr .lnk{background:none;border:0;color:var(--fg);opacity:.85;font:600 14px system-ui,sans-serif;text-decoration:underline;padding:4px;cursor:pointer}
+.frRow .sbtn.frInv,.frRow .sbtn.frOk{width:auto;flex:none}.frRow .frN{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mmgo small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:2px}
+#mmb{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 268px));display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;background:#f5b301;color:#2b2200;border-radius:20px;padding:4px 4px 4px 12px;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px #0008;white-space:nowrap}#mmb b{font-variant-numeric:tabular-nums}#mmb i{width:9px;height:9px;border-radius:50%;background:#2b2200;animation:mmb 1s ease-in-out infinite alternate}@keyframes mmb{to{opacity:.2}}#mmb button{width:28px;height:28px;border:0;border-radius:50%;background:#0003;color:inherit;font-size:14px;cursor:pointer;padding:0}[data-lay=p] #mmb{right:auto;left:38%;transform:translateX(-50%);font-size:15px}[data-lay=s] #mmb span{overflow:hidden;text-overflow:ellipsis}
+.shr{display:flex;flex-direction:column;gap:8px;background:#0004;border-radius:14px;padding:12px}.shr .btn{width:100%;margin:0;box-sizing:border-box}.shr .lnk{background:none;border:0;color:var(--fg);opacity:.85;font:600 14px system-ui,sans-serif;text-decoration:underline;padding:4px;cursor:pointer}
 .inst{position:relative;width:min(420px,calc(var(--vw,100vw) - 24px));box-sizing:border-box;padding:24px 20px;gap:14px}.inst .ico{width:84px;height:84px;border-radius:20px;align-self:center;box-shadow:0 4px 14px #0008}.inst ol{margin:0;padding:12px 14px 12px 34px;text-align:left;font-size:16px;line-height:1.45;background:#0004;border-radius:14px}.inst .btn{width:100%;box-sizing:border-box;margin:0}.inst .btn.sec{background:#fff2;color:var(--fg)}
 .menu{position:fixed;inset:0;z-index:6;background:#0006}
 .menu .mp{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 268px));background:var(--felt2);border:3px solid var(--wood);border-radius:16px;padding:8px;display:flex;flex-direction:column;width:290px;max-width:calc(var(--vw,100vw) - 24px);box-sizing:border-box;box-shadow:0 10px 30px #000a;animation:pop .2s ease-out}
@@ -1329,6 +1331,104 @@ function instDraw(){
     ${instInv?`<button class="btn${instHow?'':' sec'}" onclick="instClose()">Играть сразу</button>`:''}</div>`;
 }
 const INVLINK=(()=>{try{const u=new URL(location.href);if(!u.searchParams.has('get'))return false;u.searchParams.delete('get');history.replaceState(history.state,'',u.pathname+u.search+u.hash);return !INSTALLED()}catch(e){return false}})();
+/* ===== БЫСТРАЯ ИГРА: сама находит живого соперника =====
+   mm/<код стола> = {t: время, p: переводной, u: аккаунт}. Кто ищет — либо садится к ожидающему,
+   либо сам ждёт за новым столом. Поиск идёт в фоне, можно играть с ботом. */
+const MM_LIVE=40e3,MM_BEAT=12e3,MM_ANY=15e3; // через 15 секунд режим (подкидной/переводной) уже не важен
+let MM=null,mmOff=0;
+const mmNow=()=>Date.now()+mmOff,mmDb=c=>firebase.database().ref('mm'+(c?'/'+c:''));
+async function mmStart(){
+  closeMenu();if(MM)return;
+  const fail=t=>{const m=document.getElementById('om');if(m)m.textContent=t;else frToast(t)};
+  if(G&&!G.end&&!window.confirm('Выйти из текущей игры и искать соперника?'))return;
+  const nm=myName(),S=MM={t0:Date.now(),code:'',p:perev,nm,v:{},busy:true};
+  odb=odb||await getDb();if(MM!==S)return;
+  if(!odb||!window.firebase){MM=null;return fail('Нет связи с сервером игры. Проверьте интернет.')}
+  const bad=await guestNickTaken(nm);if(MM!==S)return;
+  if(bad){MM=null;return fail(bad)}
+  if(G)oLeave();else if(document.getElementById('om'))init();
+  mmBar();S.tick=setInterval(()=>{mmBar();mmStep()},1000);
+  S.offR=firebase.database().ref('.info/serverTimeOffset');S.offCb=S.offR.on('value',s=>{mmOff=+s.val()||0});
+  S.ref=mmDb();S.cb=S.ref.on('value',s=>{S.v=s.val()||{};if(!S.got){S.got=true;S.busy=false}mmStep()},()=>{mmStop();frToast('Не удалось начать поиск.')});
+}
+function mmPick(){
+  const now=mmNow(),my=ACC?ACC.uid:'',any=Date.now()-MM.t0>MM_ANY;
+  return Object.keys(MM.v).filter(c=>{const e=MM.v[c]||{};
+    return c!==MM.code&&now-(+e.t||0)<MM_LIVE&&!(my&&e.u===my)&&(!!e.p===MM.p||any)&&(!MM.code||c<MM.code)&&!(MM.skip&&MM.skip[c]===e.t)}).sort((a,b)=>MM.v[a].t-MM.v[b].t)[0];
+}
+async function mmStep(){
+  const S=MM;if(!S||S.busy||!S.got||document.hidden)return;
+  S.busy=true;
+  try{
+    const c=mmPick();
+    if(c){
+      if(S.code&&!await mmFree(S))return; // к нам уже сели — партия начнётся сама
+      if(MM!==S)return;
+      const t=(S.v[c]||{}).t;
+      if(await mmSit(S,c)){if(MM===S)mmGo(c,1);return}
+      (S.skip=S.skip||{})[c]=t;
+    }
+    if(MM===S&&!S.code)await mmHost(S);
+    if(MM===S&&S.code&&Date.now()-(S.beat||0)>MM_BEAT){S.beat=Date.now();await mmDb(S.code).set({t:firebase.database.ServerValue.TIMESTAMP,p:S.p,u:ACC?ACC.uid:''})}
+    if(MM===S&&!S.told&&Date.now()-S.t0>60e3){S.told=true;frToast('Пока никого нет. Ищу дальше, а вы пока играйте с ботом.')}
+  }catch(e){console.warn('search failed',e)}
+  finally{S.busy=false}
+}
+/* сесть к ожидающему */
+async function mmSit(S,c){
+  let ok=false;
+  await txDoc(odb.doc('rooms/'+c),raw=>{
+    ok=false;if(!raw)return raw;const g=norm(raw);
+    if(g.ready||g.end||g.np!==2||!g.j[0]||g.j[1])return;
+    ok=true;g.j[1]=true;g.n[1]=S.nm;g.u[1]=ACC?ACC.uid:'';g.ready=true;g.ts=Date.now();return clean(g);
+  });
+  if(ok)mmDb(c).remove().catch(()=>{});
+  return ok;
+}
+/* открыть свой стол и ждать */
+async function mmHost(S){
+  let c,s;
+  do{c=String(1000+Math.random()*9000|0);s=await odb.doc('rooms/'+c).get()}while(s.exists&&!s.data().end&&Date.now()-(s.data().ts||0)<864e5);
+  if(MM!==S)return;
+  const g=deal(2,S.p),d=odb.doc('rooms/'+c);g.j[0]=true;g.n[0]=S.nm;g.u[0]=ACC?ACC.uid:'';
+  await d.set(clean(g));if(MM!==S)return;
+  S.code=c;S.beat=0;S.od=mmDb(c).onDisconnect();S.od.remove().catch(()=>{});
+  S.un=d.onSnapshot(x=>{if(MM!==S||S.code!==c||!x.exists)return;const q=x.data();if(q.ready&&!q.end)mmGo(c,0)});
+}
+/* закрыть свой пустой стол; false — если к нам успели сесть */
+async function mmFree(S){
+  const c=S.code;let ok=false;
+  await txDoc(odb.doc('rooms/'+c),raw=>{ok=false;if(!raw)return raw;const g=norm(raw);if(g.ready)return;ok=true;g.j=[true,true];g.end='draw';return clean(g)});
+  if(!ok)return false;
+  if(S.un){S.un();S.un=null}if(S.od)S.od.cancel().catch(()=>{});
+  mmDb(c).remove().catch(()=>{});S.code='';return true;
+}
+function mmOffAll(S){
+  clearInterval(S.tick);if(S.ref)S.ref.off('value',S.cb);if(S.offR)S.offR.off('value',S.offCb);
+  if(S.un){S.un();S.un=null}if(S.od)S.od.cancel().catch(()=>{});
+  if(MM===S)MM=null;mmBar();
+}
+function mmGo(c,seat){
+  const S=MM;if(!S)return;mmOffAll(S);if(S.code)mmDb(S.code).remove().catch(()=>{});
+  closeMenu();closeAccount();document.getElementById('shopov')?.remove();
+  chatReset();gen++;if(ounsub){ounsub();ounsub=null}G=null;oHandSeen.clear();oOppSeen={};oShown.clear();
+  me=seat;oref=odb.doc('rooms/'+c);oWatch(c);
+  const t0=Date.now(),say=()=>{if(G&&G.ready)frToast('Соперник найден: '+pn(G,1-seat)+(G.perev!==perev?' · '+(G.perev?'переводной':'подкидной'):''));else if(Date.now()-t0<5000)setTimeout(say,150)};say();
+}
+async function mmStop(){
+  const S=MM;if(!S)return;MM=null;const c=S.code;mmOffAll(S);
+  if(c)try{if(!await mmFree(S)&&!G){MM=S;S.code='';mmGo(c,0)}}catch(e){} // соперник сел в последнюю секунду — играем
+}
+/* свернули игру — не занимаем место в поиске, вернулись — ищем снова */
+document.addEventListener('visibilitychange',()=>{const S=MM;if(!S||!S.code)return;if(document.hidden)mmDb(S.code).remove().catch(()=>{});else{S.beat=0;mmStep()}});
+function mmBar(){
+  let e=document.getElementById('mmb');if(!MM){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='mmb';e.innerHTML='<i></i><span>Ищу соперника</span><b></b><button onclick="mmStop()" aria-label="Остановить поиск">✕</button>';document.body.appendChild(e)}
+  const s=(Date.now()-MM.t0)/1000|0;e.querySelector('b').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');
+  const l=document.documentElement.dataset.lay||'',h=document.querySelector('main .hd');
+  e.querySelector('span').textContent=l==='s'||(!l&&VW()<370)?'Поиск':'Ищу соперника';
+  if((l==='l'||l==='s')&&h){const q=lrect(h.getBoundingClientRect());e.style.cssText=`left:${q.left}px;top:${q.top+q.height+8}px;width:${q.width}px;right:auto;transform:none`}else e.style.cssText='';
+}
 /* ===== MENU ===== */
 const TCN={green:'зелёный',blue:'синий',red:'красный',purple:'фиолетовый',gray:'графит'};
 function menuItems(){
@@ -1342,7 +1442,7 @@ function menuItems(){
     [muted?'🔇':'🔊','Звук',muted?'выкл':'вкл','setMute()',0]];
   if(!INSTALLED())common.push(['📲','Установить игру','на экран','openInstall()',1]);
   if(G)return [...common,['✕','Выйти из онлайн-игры','','oLeave()',1]];
-  return [['↻','Новая игра','','init()',1],['🌐','Онлайн-игра','2–4 игрока','lobby()',1],
+  return [['↻','Новая игра','','init()',1],['🌐','Онлайн-игра','2–4 игрока','lobby()',1],[MM?'⏹':'⚔️',MM?'Остановить поиск':'Быстрая игра',MM?'':'с живым игроком',MM?'mmStop()':'mmStart()',1],
     ['🔀','Режим',perev?'переводной':'подкидной','setMode()',1],['💡','Подсказка','','showHint()',1],...common];
 }
 function menuHTML(){
@@ -1738,7 +1838,7 @@ async function lobby(){
   chatReset();
   gen++;if(ounsub){ounsub();ounsub=null}G=null;oHandSeen.clear();oOppSeen={};oShown.clear();
   $a().innerHTML=`<div class="hd"><b>🌐 Durak Online<small>онлайн на 2–4 игроков</small></b><button class="ic" onclick="init()" title="Назад">✕</button></div>
-  <div class="box" style="margin-top:16px"><div class="nm">Ваше имя:</div><input id="on" maxlength="12" autocomplete="off" placeholder="Игрок" style="font:700 20px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:200px;margin:0 auto">
+  <div class="box" style="margin-top:16px"><button class="btn mmgo" onclick="mmStart()">⚔️ Найти соперника<small>игра сама найдёт живого игрока</small></button><div class="nm">Ваше имя:</div><input id="on" maxlength="12" autocomplete="off" placeholder="Игрок" style="font:700 20px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:200px;margin:0 auto">
   <div class="nm">Игроков в новой игре:</div><div class="seg">${[2,3,4].map(k=>`<button class="segb${k===onp?' on':''}" data-k="${k}" onclick="setNp(${k})">${k}</button>`).join('')}</div>
   <button class="btn" onclick="oCreate()">Создать игру</button><div class="nm">или введите код друга:</div><input id="oc" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off" style="font:700 26px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:150px;margin:0 auto"><button class="btn" onclick="oJoin()">Войти</button><div id="om" class="nm">Подключение…</div></div>`;
   try{const n=localStorage.getItem('oname');if(n)document.getElementById('on').value=n}catch(e){}
@@ -1779,6 +1879,7 @@ async function oJoin(){
   }catch(e){m.textContent='Не удалось войти в игру. Проверьте интернет.'}
 }
 function oWatch(code){
+  if(MM)mmStop();
   chatReset();
   ocode=normCode(code);try{localStorage.setItem('osess',ocode+me)}catch(e){}if(ounsub)ounsub();
   ounsub=oref.onSnapshot(s=>{
