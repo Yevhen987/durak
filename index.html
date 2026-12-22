@@ -718,7 +718,7 @@ const RES_GAP=61e3,RES_OLD=7*864e5;let resBusy=false,resT=0,resOff={};
 const resGet=()=>{try{const q=JSON.parse(localStorage.getItem('resq')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
 const resSet=q=>{try{localStorage.setItem('resq',JSON.stringify(q.slice(-30)))}catch(e){}};
 function resAdd(g,seat){
-  if(!ACC||!g.ready||!g.end||!/^[a-z0-9]{8,20}$/.test(g.id)||g.u[seat]!==ACC.uid||!g.u.every(x=>x)||new Set(g.u).size!==g.np)return;
+  if(!ACC||!g.ready||!g.end||typeof g.id!=='string'||!/^[a-z0-9]{8,20}$/.test(g.id)||g.u[seat]!==ACC.uid||!g.u.every(x=>x)||new Set(g.u).size!==g.np)return;
   let los='';
   if(g.end!=='draw'){
     const l=+g.end;if(!(l>=0&&l<g.np))return;
@@ -1536,7 +1536,7 @@ function norm(r){
   return {np,deck:arr(r.deck).map(cl),trump:cl(r.trump||{s:0,r:6}),
     h:I.map(i=>arr(at(r.h,i)).map(cl)),
     table:arr(r.table).map(t=>{const o={a:cl(t.a),p:+t.p||0};if(t.d)o.d=cl(t.d);return o}),
-    att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,id:/^[a-z0-9]{8,20}$/.test(r.id)?r.id:'',
+    att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,id:typeof r.id==='string'&&/^[a-z0-9]{8,20}$/.test(r.id)?r.id:'',
     j:I.map(i=>!!at(r.j,i)),n:I.map(i=>String(at(r.n,i)||'')),sc:I.map(i=>+at(r.sc,i)||0),
     pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i)))};
 }
