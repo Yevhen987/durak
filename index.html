@@ -697,6 +697,7 @@ function onAuth(user){
   ref.on('value',h,()=>{authReadyRes()});
   const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0};accRefresh()}};
   sref.on('value',sh,()=>{});
+  resLater(1500);
   const oref=firebase.database().ref('.info/serverTimeOffset'),oh=s=>{vipOff=+s.val()||0};oref.on('value',oh,()=>{});
   const vref=firebase.database().ref('vip/'+user.uid),vh=s=>{const v=s.val();VIP=v?vipRow(v):null;accRefresh();vipClaim()};
   vref.on('value',vh,()=>{});
@@ -709,15 +710,58 @@ function accRefresh(){
   if(document.getElementById('menu'))openMenu();
   const pv=document.getElementById('accov');if(pv&&pv.dataset.view==='profile')openAccount('profile');
 }
-async function recordResult(win){
-  if(!ACC||!window.firebase)return;
+/* ===== ЧЕСТНЫЕ ПОБЕДЫ =====
+   У каждой партии свой номер (g.id). Проигравший со своего аккаунта пишет в базу res/<номер>/<uid> = {l:true, a,b,c: победители},
+   и только после этого правила базы разрешают победителю +1 победу и +30 козырей, один раз за партию.
+   Всё идёт через очередь: если нет сети или соперник вышел, досчитается позже. */
+const RES_GAP=61e3,RES_OLD=7*864e5;let resBusy=false,resT=0,resOff={};
+const resGet=()=>{try{const q=JSON.parse(localStorage.getItem('resq')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
+const resSet=q=>{try{localStorage.setItem('resq',JSON.stringify(q.slice(-30)))}catch(e){}};
+function resAdd(g,seat){
+  if(!ACC||!g.ready||!g.end||!/^[a-z0-9]{8,20}$/.test(g.id)||g.u[seat]!==ACC.uid||!g.u.every(x=>x)||new Set(g.u).size!==g.np)return;
+  let los='';
+  if(g.end!=='draw'){
+    const l=+g.end;if(!(l>=0&&l<g.np))return;
+    /* конец должен быть настоящим: колода пуста, карты остались только у проигравшего */
+    if(g.deck.length||!g.h[l].length||g.h.some((h,i)=>i!==l&&h.length))return;
+    los=g.u[l];
+  }
+  const q=resGet();if(q.some(x=>x.id===g.id&&x.me===ACC.uid))return;
+  q.push({id:g.id,me:ACC.uid,los,win:g.u.filter(x=>x!==los),t:Date.now(),done:false});resSet(q);resRun();
+}
+function resLater(ms){clearTimeout(resT);resT=setTimeout(resRun,ms)}
+async function resRun(){
+  if(resBusy||!ACC||!window.firebase)return;resBusy=true;
+  const db=firebase.database(),uid=ACC.uid,TS=firebase.database.ServerValue.TIMESTAMP;let wait=0;
   try{
-    const db=firebase.database(),cur=(await db.ref('stats/'+ACC.uid).get()).val()||{};
-    const up={['stats/'+ACC.uid]:{n:ACC.nick,g:(+cur.g||0)+1,w:(+cur.w||0)+(win?1:0),t:firebase.database.ServerValue.TIMESTAMP}};
-    if(win){const c=(await db.ref('users/'+ACC.uid+'/coins').get()).val();up['users/'+ACC.uid+'/coins']=(+c||0)+WIN_KZ}
-    await db.ref().update(up);
-    if(win)toastKz('+'+WIN_KZ);
+    for(const it of resGet()){
+      if(it.done||it.me!==uid)continue;
+      if(Date.now()-it.t>RES_OLD){resDone(it);continue}
+      const mine='res/'+it.id+'/'+uid,won=it.los&&it.los!==uid;
+      try{
+        if(it.los&&(await db.ref(mine).get()).exists()){resDone(it);continue}
+        if(won&&(await db.ref('res/'+it.id+'/'+it.los+'/l').get()).val()!==true){resListen(it);wait=wait||20e3;continue}
+        const cur=(await db.ref('stats/'+uid).get()).val()||{},left=RES_GAP-(vipNow()-(+cur.t||0));
+        if(left>0){wait=Math.min(wait||left+500,left+500);continue}
+        const st={n:ACC.nick,g:(+cur.g||0)+1,w:(+cur.w||0)+(won?1:0),t:TS},up={['stats/'+uid]:st};
+        if(won){
+          st.m=it.id;st.o=it.los;up[mine]={w:true};
+          up['users/'+uid+'/coins']=(+(await db.ref('users/'+uid+'/coins').get()).val()||0)+WIN_KZ;
+        }else if(it.los){up[mine]={l:true};it.win.slice(0,3).forEach((x,i)=>{up[mine]['abc'[i]]=x})}
+        await db.ref().update(up);
+        resDone(it);if(won)toastKz('+'+WIN_KZ);
+      }catch(e){console.warn('result pending',e);wait=wait||30e3}
+    }
   }catch(e){}
+  resBusy=false;if(wait)resLater(wait);
+}
+function resDone(it){const q=resGet(),x=q.find(y=>y.id===it.id&&y.me===it.me);if(x)x.done=true;resSet(q);if(resOff[it.id]){resOff[it.id]();delete resOff[it.id]}}
+/* ждём подтверждения проигравшего: придёт — сразу начислим */
+function resListen(it){
+  if(resOff[it.id])return;
+  const ref=firebase.database().ref('res/'+it.id+'/'+it.los+'/l'),h=s=>{if(s.val()===true)resLater(50)};
+  ref.on('value',h,()=>{});resOff[it.id]=()=>ref.off('value',h);
+  setTimeout(()=>{if(resOff[it.id])frToast('Победа засчитается, когда соперник снова будет на связи.')},12000);
 }
 async function openLeaders(){
   closeMenu();closeAccount();
@@ -1492,7 +1536,7 @@ function norm(r){
   return {np,deck:arr(r.deck).map(cl),trump:cl(r.trump||{s:0,r:6}),
     h:I.map(i=>arr(at(r.h,i)).map(cl)),
     table:arr(r.table).map(t=>{const o={a:cl(t.a),p:+t.p||0};if(t.d)o.d=cl(t.d);return o}),
-    att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,
+    att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,id:/^[a-z0-9]{8,20}$/.test(r.id)?r.id:'',
     j:I.map(i=>!!at(r.j,i)),n:I.map(i=>String(at(r.n,i)||'')),sc:I.map(i=>+at(r.sc,i)||0),
     pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i)))};
 }
@@ -1509,7 +1553,7 @@ function deal(np,pv){
   const low=x=>Math.min(99,...x.filter(c=>c.s===t.s).map(c=>c.r));
   let att=0;for(const i of I)if(low(h[i])<low(h[att]))att=i;
   const def=(att+1)%np;
-  return {np,deck:d,trump:t,h,table:[],att,def,take:false,perev:!!pv,limit:Math.min(6,h[def].length),end:'',ready:false,
+  return {np,deck:d,trump:t,h,table:[],att,def,take:false,perev:!!pv,limit:Math.min(6,h[def].length),end:'',ready:false,id:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join(''),
     j:I.map(()=>false),n:I.map(()=>''),u:I.map(()=>''),sc:I.map(()=>0),pass:I.map(()=>false),out:I.map(()=>false),ts:Date.now()};
 }
 function endR(g,took){
@@ -1642,7 +1686,7 @@ function oWatch(code){
     onote='';
     if(prev&&prev.table.length&&!g.table.length)sweepFX(prev.take?(prev.def===me?'down':'up'):'bito');
     if(prev&&g.deck.length>prev.deck.length){oHandSeen.clear();oOppSeen={}}
-    if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np)recordResult(g.end!=='draw'&&g.end!==String(me));
+    if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np)resAdd(g,me);
     G=g;oRender();giftOn(prev,g);chatOn(g);
   },()=>{$a().textContent='Ошибка связи с игрой.'});
 }
@@ -1721,6 +1765,7 @@ async function oResume(){
   try{
     odb=odb||await getDb();if(!odb)return;
     const r=odb.doc('rooms/'+v.slice(0,4)),s=await r.get();
+    if(s.exists&&s.data().end&&s.data().np)authReady.then(()=>resAdd(norm(s.data()),+v[4]));
     if(!s.exists||s.data().end||!s.data().np){localStorage.removeItem('osess');return}
     gen++;me=+v[4];oref=r;oWatch(v.slice(0,4));
   }catch(e){}
