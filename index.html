@@ -776,7 +776,15 @@ function accRefresh(){
 const RES_GAP=61e3,RES_OLD=7*864e5;let resBusy=false,resT=0,resOff={};
 const resGet=()=>{try{const q=JSON.parse(localStorage.getItem('resq')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}};
 const resSet=q=>{try{localStorage.setItem('resq',JSON.stringify(q.slice(-30)))}catch(e){}};
+/* выбыл, а партию доигрывают другие: записываем себе проигрыш (победу по нему никто не получает) */
+function resLost(g,seat){
+  if(g.end&&+g.end===seat)return resAdd(g,seat);
+  if(!ACC||g.kk[seat]!==1||!g.id||g.u[seat]!==ACC.uid||!g.u.every(x=>x)||new Set(g.u).size!==g.np)return;
+  const q=resGet();if(q.some(x=>x.id===g.id&&x.me===ACC.uid))return;
+  q.push({id:g.id,me:ACC.uid,los:ACC.uid,win:['-'],t:Date.now(),done:false});resSet(q);resRun();
+}
 function resAdd(g,seat){
+  if(g.kk&&g.kk[seat]&&!(g.end&&+g.end===seat))return;
   if(!ACC||!g.ready||!g.end||typeof g.id!=='string'||!/^[a-z0-9]{8,20}$/.test(g.id)||g.u[seat]!==ACC.uid||!g.u.every(x=>x)||new Set(g.u).size!==g.np)return;
   let los='';
   if(g.end!=='draw'){
@@ -786,7 +794,7 @@ function resAdd(g,seat){
     los=g.u[l];
   }
   const q=resGet();if(q.some(x=>x.id===g.id&&x.me===ACC.uid))return;
-  q.push({id:g.id,me:ACC.uid,los,win:g.u.filter(x=>x!==los),t:Date.now(),done:false});resSet(q);resRun();
+  q.push({id:g.id,me:ACC.uid,los,win:g.u.filter((x,i)=>x!==los&&!(g.kk&&g.kk[i])),t:Date.now(),done:false});resSet(q);resRun();
 }
 function resLater(ms){clearTimeout(resT);resT=setTimeout(resRun,ms)}
 async function resRun(){
@@ -1743,7 +1751,7 @@ function norm(r){
     table:arr(r.table).map(t=>{const o={a:cl(t.a),p:+t.p||0};if(t.d)o.d=cl(t.d);return o}),
     att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,id:typeof r.id==='string'&&/^[a-z0-9]{8,20}$/.test(r.id)?r.id:'',
     j:I.map(i=>!!at(r.j,i)),n:I.map(i=>String(at(r.n,i)||'')),sc:I.map(i=>+at(r.sc,i)||0),
-    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,tt:+r.tt||0,to:!!r.to,c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i)))};
+    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,tt:+r.tt||0,to:!!r.to,kk:I.map(i=>+at(r.kk,i)||0),c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i)))};
 }
 function nextA(g,i){for(let k=1;k<=g.np;k++){const j=(i+k)%g.np;if(!g.out[j])return j}return i}
 function canAdd(g,i){
@@ -1893,19 +1901,28 @@ function oWatch(code){
     if(prev&&prev.table.length&&!g.table.length){const k0=ck(prev.table[0].a),tk=prev.take||(g.h[prev.def]||[]).some(c=>ck(c)===k0); // взял сразу, если подкинуть нечего
       sweepFX(tk?(prev.def===me?'down':'up'):'bito')}
     if(prev&&g.deck.length>prev.deck.length){oHandSeen.clear();oOppSeen={}}
-    if(g.ready&&!g.end&&!g.table.length&&g.deck.length===36-6*g.np&&(!prev||!prev.ready||prev.end||g.deck.length>prev.deck.length))shuffleSnd();
+    if(g.ready&&!g.end&&!g.table.length&&g.deck.length===36-6*g.kk.filter(v=>v!==2).length&&(!prev||!prev.ready||prev.end||g.deck.length>prev.deck.length))shuffleSnd();
     if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np&&!(g.to&&+g.end===me&&!toFair(prev)))resAdd(g,me);
+    if(prev&&prev.id===g.id&&!prev.end)g.kk.forEach((v,i)=>{if(v!==1||prev.kk[i])return;if(i===me){if(!g.end&&toFair(prev))resLost(g,me)}else if(!g.end)frToast(pn(g,i)+' выбыл. Играем дальше без него.')});
     G=g;oRender();giftOn(prev,g);chatOn(g);
   },()=>{$a().textContent='Ошибка связи с игрой.'});
 }
 function oPlay(i){oAct(g=>mvPlay(g,me,i))}
 function oTake(){oAct(g=>mvTake(g,me))}
 function oPass(){oAct(g=>mvPass(g,me),true)}
+/* кто сыграет ещё: пропавшие не участвуют, пока сами не нажмут */
+const againN=g=>seats(g).filter(i=>i===me||!g.kk[i]).length;
 async function oAgain(){
   if(!oref)return;
   try{await txDoc(oref,raw=>{
-    if(!raw)return raw;const g=norm(raw);if(!g.end||g.to&&+g.end!==me)return; // после вылета новую партию начинает только вернувшийся
-    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.c=g.c;ng.gf=g.gf;ng.ready=true;ng.tt=mmNow();return clean(ng);
+    if(!raw)return raw;const g=norm(raw);if(!g.end||againN(g)<2)return;
+    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.c=g.c;ng.gf=g.gf;ng.ready=true;ng.tt=mmNow();
+    ng.kk=g.kk.map((v,i)=>v&&i!==me?2:0);
+    if(ng.kk.some(v=>v)){
+      ng.kk.forEach((v,i)=>{if(v){ng.deck.splice(1,0,...ng.h[i]);ng.h[i]=[];ng.out[i]=true}});
+      if(ng.out[ng.att])ng.att=nextA(ng,ng.att);ng.def=nextA(ng,ng.att);ng.limit=Math.min(6,ng.h[ng.def].length);
+    }
+    return clean(ng);
   })}catch(e){oSay('Не удалось начать новую игру.')}
 }
 function oLeave(){oQuit();chatReset();oHandSeen.clear();oOppSeen={};oShown.clear();if(ounsub){ounsub();ounsub=null}G=null;try{localStorage.removeItem('osess')}catch(e){}init()}
@@ -1919,7 +1936,26 @@ function turnOf(g){
   const L=seats(g).filter(i=>i!==g.def&&!g.out[i]&&!g.pass[i]&&canAdd(g,i));
   return L.length?{i:L[0],L,ms:PASS_MS}:null;
 }
-function kick(g,i){g.end=String(i);g.sc[i]++;g.to=true;g.ts=Date.now()}
+/* выбывание: если остаётся один — конец, если двое и больше — доигрывают без него */
+function kick(g,i){
+  g.kk=g.kk||seats(g).map(()=>0);g.kk[i]=1;g.sc[i]++;g.ts=Date.now();
+  if(seats(g).filter(x=>!g.out[x]).length<=2){g.end=String(i);g.to=true;return}
+  g.out[i]=true;g.h[i]=[];
+  if(!g.table.length){
+    if(i===g.att)g.att=nextA(g,i);
+    if(i===g.att||i===g.def||g.def===g.att)g.def=nextA(g,g.att);
+  }else if(i===g.def){ // отбивавшийся пропал: карты со стола — в отбой, все добирают, атакует тот же
+    g.table=[];g.take=false;
+    const o=[];for(let k=0;k<g.np;k++){const x=(g.att+k)%g.np;if(!g.out[x])o.push(x)}
+    for(const x of o)while(g.h[x].length<6&&g.deck.length)g.h[x].push(g.deck.pop());
+    if(!g.deck.length)g.h.forEach((x,k)=>{if(!x.length)g.out[k]=true});
+    const left=seats(g).filter(x=>!g.out[x]);
+    if(left.length<=1){g.end=left.length?String(left[0]):'draw';if(left.length)g.sc[left[0]]++;return}
+    if(g.out[g.att])g.att=nextA(g,g.att);
+    g.def=nextA(g,g.att);
+  }else{settle(g);return} // ушёл подкидывающий: отбой идёт своим чередом
+  g.pass=g.pass.map(()=>false);g.limit=Math.min(6,g.h[g.def].length);
+}
 function turnTick(){
   const e=document.querySelector('.tmr'),g=G,w=turnOf(g);
   if(!w||!oref){if(e)e.textContent='';return}
@@ -1949,7 +1985,7 @@ const oActive=()=>!!(G&&G.ready&&!G.end&&!G.out[me]);
 function oQuit(){
   if(!oActive()||!oref)return;
   const id=G.id,seat=me,r=oref;let fin=null;
-  Promise.resolve(txDoc(r,raw=>{fin=null;if(!raw)return raw;const g=norm(raw);if(g.id!==id||g.end||g.out[seat])return;kick(g,seat);fin=g;return clean(g)})).then(()=>{if(fin)resAdd(fin,seat)}).catch(()=>{});
+  Promise.resolve(txDoc(r,raw=>{fin=null;if(!raw)return raw;const g=norm(raw);if(g.id!==id||g.end||g.out[seat])return;kick(g,seat);g.tt=mmNow();fin=g;return clean(g)})).then(()=>{if(fin)resLost(fin,seat)}).catch(()=>{});
 }
 function oExit(){if(oActive()&&!window.confirm('Выйти? Эта партия засчитается как проигрыш.'))return;oLeave()}
 function oState(){
@@ -1967,7 +2003,7 @@ function oRender(){
   const g=G,st=oState(),mine=g.h[me],red=g.trump.s===1||g.trump.s===2;
   const dn=esc(pn(g,g.def)),an=esc(pn(g,g.att));
   const others=[];for(let k=1;k<g.np;k++)others.push((me+k)%g.np);
-  const status=i=>!g.ready?(g.j[i]?'в игре':'ждём…'):g.end?'':g.out[i]?'вышел ✔':i===g.def?(g.take?'берёт':'отбивается'):(!g.table.length&&i===g.att)?'ходит':g.pass[i]?'пас':i===g.att?'атакует':'';
+  const status=i=>!g.ready?(g.j[i]?'в игре':'ждём…'):g.end?'':g.kk[i]?'выбыл':g.out[i]?'вышел ✔':i===g.def?(g.take?'берёт':'отбивается'):(!g.table.length&&i===g.att)?'ходит':g.pass[i]?'пас':i===g.att?'атакует':'';
   const opps=others.map(i=>{
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;if(g.ready&&!tookNow('up'))DEALN=Math.max(DEALN,show-prev);
     const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70+DOFF*1000}ms"`:''}></div>`).join('');
@@ -1991,7 +2027,7 @@ function oRender(){
     const m=st==='atk'?'Ваш ход.':
       st==='def'?'Отбейтесь'+(g.perev?', переведите':'')+' или возьмите.':
       st==='taking'?'Вы берёте. Ждём, пока подкинут.':
-      st==='out'?'Вы вышли из игры — вы не дурак! 🎉 Ждём конца.':
+      st==='out'&&g.kk[me]?'Вы выбыли. Остальные доигрывают.':st==='out'?'Вы вышли из игры — вы не дурак! 🎉 Ждём конца.':
       st==='add'?(g.pass[me]?'Ждём остальных…':g.take?dn+' берёт. Подкиньте или нажмите «Готово».':allDef?'Подкиньте или нажмите «Бито».':dn+' отбивается. Можно подкинуть.'):
       !g.table.length?'Ходит '+an+'…':g.take?dn+' берёт карты.':dn+' отбивается…';
     const srt=mine.map((c,i)=>({c,i})).sort((x,y)=>oV(x.c)-oV(y.c));
@@ -2000,8 +2036,9 @@ function oRender(){
     const ovl=handOv(mine.length);
     const score=seats(g).map(i=>`${esc(pn(g,i))} ${g.sc[i]}`).join(' · ');
     const toTxt=g.to?`<div class="nm" style="font-size:16px;margin-top:8px">${+g.end===me?'Вы не походили за минуту.':esc(pn(g,+g.end))+' не походил вовремя или ушёл.'}</div>`:'';
-    const endTxt=g.end==='draw'?'Ничья!':+g.end===me?'Вы остались дураком.':g.np===2?'Вы выиграли! 🎉':'Вы не дурак! 🎉<div class="nm" style="font-size:16px;margin-top:8px">Дурак: '+esc(pn(g,+g.end))+'</div>';
-    const end=g.end?`<div class="ov"><div class="box"><div class="big">${endTxt}${toTxt}</div><div class="nm" style="font-size:14px">Сколько раз был дураком:<br>${score}</div>${g.to&&+g.end!==me?'<button class="btn" onclick="mmStart()">⚔️ Найти соперника</button>':'<button class="btn" onclick="oAgain()">Сыграть ещё</button>'}${g.to?'<button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="oLeave()">Выйти</button>':''}</div></div>`:'';
+    const goneTxt=g.kk.map((v,i)=>v===1&&String(i)!==g.end?esc(pn(g,i)):'').filter(x=>x).join(', ');
+    const endTxt=g.end==='draw'?'Ничья!':+g.end===me?'Вы остались дураком.':g.kk[me]?'Вы проиграли.':g.np===2?'Вы выиграли! 🎉':'Вы не дурак! 🎉<div class="nm" style="font-size:16px;margin-top:8px">Дурак: '+esc(pn(g,+g.end))+'</div>';
+    const end=g.end?`<div class="ov"><div class="box"><div class="big">${endTxt}${toTxt}${goneTxt&&g.end?`<div class="nm" style="font-size:15px;margin-top:6px">Выбыл раньше: ${goneTxt}</div>`:''}</div><div class="nm" style="font-size:14px">Сколько раз был дураком:<br>${score}</div>${againN(g)<2?'<button class="btn" onclick="mmStart()">⚔️ Найти соперника</button>':'<button class="btn" onclick="oAgain()">Сыграть ещё</button>'}${g.to?'<button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="oLeave()">Выйти</button>':''}</div></div>`:g.kk[me]?`<div class="ov"><div class="box"><div class="big">${g.kk[me]===2?'Партия идёт без вас':'Вы выбыли'}<div class="nm" style="font-size:16px;margin-top:8px">${g.kk[me]===2?'Её начали, пока вас не было.':'Вы не походили за минуту. Остальные доигрывают без вас.'}</div></div><button class="btn" onclick="mmStart()">⚔️ Найти соперника</button><button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="oLeave()">Выйти</button></div></div>`:'';
     const myCls=!g.end&&!g.out[me]?(me===g.def?' def':me===g.att?' att':''):'';
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
@@ -2018,8 +2055,9 @@ async function oResume(){
   try{
     odb=odb||await getDb();if(!odb)return;
     const r=odb.doc('rooms/'+v.slice(0,4)),s=await r.get();
-    if(s.exists&&s.data().end&&s.data().np){authReady.then(()=>resAdd(norm(s.data()),+v[4]));if(s.data().to&&+s.data().end===+v[4])frToast('Вы не походили вовремя, партия проиграна.')}
+    if(s.exists&&s.data().end&&s.data().np){authReady.then(()=>{const q=norm(s.data());q.kk[+v[4]]===1?resLost(q,+v[4]):resAdd(q,+v[4])});if(s.data().to&&+s.data().end===+v[4])frToast('Вы не походили вовремя, партия проиграна.')}
     if(!s.exists||s.data().end||!s.data().np){localStorage.removeItem('osess');return}
+    const q0=norm(s.data());if(q0.kk[+v[4]]){localStorage.removeItem('osess');if(q0.kk[+v[4]]===1){authReady.then(()=>resLost(q0,+v[4]));frToast('Вы не походили вовремя и выбыли из партии.')}return}
     gen++;me=+v[4];oref=r;oWatch(v.slice(0,4));
   }catch(e){}
 }
