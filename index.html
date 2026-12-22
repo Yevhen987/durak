@@ -167,6 +167,8 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 [data-lay=l] .opp{flex-direction:row;gap:12px}[data-lay=l] .opp .nm{text-align:left}[data-lay=l] main>.table{min-height:150px;padding:12px 18px}
 [data-lay=l] main>.pl:has(.bot){flex-wrap:nowrap}[data-lay=l] .row.bot{--u:1px}
 .rotb{margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid #f5b301;background:#0007;color:#f5b301;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb svg{width:28px;height:28px;fill:none}.rotb:active{background:#f5b301;color:#2b2200}
+#onl{position:fixed;left:0;right:0;bottom:0;z-index:4;height:24px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;gap:5px;background:#000a;color:#fff;font:500 13px system-ui,sans-serif;pointer-events:none}#onl i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 6px #35d07f;margin-right:2px}#onl i.off{background:#ff3b30;box-shadow:none}
+html:not([data-lay]) main{padding-bottom:30px}[data-lay=p] main{padding-bottom:34px!important}[data-lay=p] #onl{height:28px;font-size:16px}[data-lay=l] #onl,[data-lay=s] #onl{display:none}
 /* игра развёрнута боком без поворота экрана */
 html[data-rot]{overflow:hidden;height:100%}html[data-rot] body{position:fixed;left:0;top:0;width:var(--vw);height:var(--vh);min-height:0;box-sizing:border-box;padding-left:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-bottom,0px);transform-origin:0 0;transform:translateX(var(--vh)) rotate(90deg);overscroll-behavior:none}
 html[data-rot] main{height:var(--vh)!important;box-sizing:border-box;overflow-y:auto;overflow-x:hidden}
@@ -1060,6 +1062,20 @@ function presenceStart(uid){
   const r=presRef;presCb=s=>{if(s.val()===true)r.onDisconnect().remove().then(()=>r.set(true)).catch(()=>{})};
   presCon.on('value',presCb);
 }
+/* полоска внизу вертикального экрана: сколько игроков с аккаунтом сейчас в игре */
+let onlN=null,onlC=false;
+const plIgr=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'игрок':a>1&&a<5&&(b<12||b>14)?'игрока':'игроков'};
+function onlDraw(){
+  let e=document.getElementById('onl');
+  if(!e){e=document.createElement('div');e.id='onl';document.body.appendChild(e)}
+  const n=onlN===null?null:Math.max(onlN,ACC?1:0);
+  e.innerHTML=onlC&&n!==null?`<i></i>Онлайн: <b>${n}</b> ${plIgr(n)}`:'<i class="off"></i>Нет связи';
+}
+async function onlStart(){
+  onlDraw();const db=await getDb();if(!db||!window.firebase)return;
+  firebase.database().ref('.info/connected').on('value',s=>{onlC=s.val()===true;onlDraw()},()=>{});
+  firebase.database().ref('presence').on('value',s=>{onlN=Object.values(s.val()||{}).filter(x=>x===true).length;onlDraw()},()=>{});
+}
 function presenceStop(){
   if(presCon){presCon.off('value',presCb);presCon=null}
   if(presRef){const r=presRef;presRef=null;r.onDisconnect().cancel().catch(()=>{});r.remove().catch(()=>{})}
@@ -1677,6 +1693,6 @@ async function oResume(){
   }catch(e){}
 }
 init();oResume();
-applySkin();getAuth();authReady.then(()=>{try{if(!ACC&&!localStorage.getItem('oname'))openAccount('welcome')}catch(e){}});setTimeout(()=>authReadyRes(),8000);
+applySkin();getAuth();onlStart();authReady.then(()=>{try{if(!ACC&&!localStorage.getItem('oname'))openAccount('welcome')}catch(e){}});setTimeout(()=>authReadyRes(),8000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
