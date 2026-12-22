@@ -257,7 +257,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .av img.frimg{position:absolute;left:50%;top:50%;width:calc(100% / var(--hf));height:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none;z-index:1;border-radius:0;object-fit:contain}
 .av:has(>.frgl){isolation:isolate}.av img.frgl{z-index:-1;filter:drop-shadow(0 0 calc(var(--avs,44px)*.05) var(--g1)) drop-shadow(0 0 calc(var(--avs,44px)*.13) var(--g2)) drop-shadow(0 0 calc(var(--avs,44px)*.2) var(--g2));animation:frgl 1.2s ease-in-out infinite alternate;will-change:opacity}
 @keyframes frgl{from{opacity:.12}to{opacity:1}}
-.av.fr-rose{--g1:#ffb3e0;--g2:#ff2fa0}.av.fr-laurel{--g1:#ffe08a;--g2:#ff9d00}.av.fr-blaze{--g1:#ffb02e;--g2:#ff4a12}.av.fr-club{--g1:#ffc08a;--g2:#ff5a2a}
+.av.fr-glow{--g1:#fff0b0;--g2:#ffb400}.av.fr-wings{--g1:#c4ecff;--g2:#1e9bff}.av.fr-rose{--g1:#ffb3e0;--g2:#ff2fa0}.av.fr-laurel{--g1:#ffe08a;--g2:#ff9d00}.av.fr-blaze{--g1:#ffb02e;--g2:#ff4a12}.av.fr-club{--g1:#ffc08a;--g2:#ff5a2a}
 .av em{z-index:2}
 .hd b small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
 </style></head>
@@ -998,7 +998,7 @@ function showCode(code,bonus){
 /* ===== SHOP: frames + table skins ===== */
 const FRAME_KZ=1500,GLOW_KZ=3000,WIN_KZ=30;
 const FRAMES=[
-  {id:'glow',n:'Сияние',img:1},{id:'wings',n:'Крылья',img:1},{id:'rose',n:'Роза',img:1,kz:GLOW_KZ},{id:'blaze',n:'Пламя',img:1,kz:GLOW_KZ},{id:'laurel',n:'Чемпион',img:1,kz:GLOW_KZ},{id:'club',n:'Клуб',img:1,kz:GLOW_KZ},{id:'star',n:'Звезда',img:1},{id:'jade',n:'Нефрит',img:1},{id:'ruby',n:'Рубин',img:1},{id:'moon',n:'Луна',img:1},{id:'blade',n:'Клинок',img:1},
+  {id:'glow',n:'Сияние',img:1,kz:GLOW_KZ},{id:'wings',n:'Крылья',img:1,kz:GLOW_KZ},{id:'rose',n:'Роза',img:1,kz:GLOW_KZ},{id:'blaze',n:'Пламя',img:1,kz:GLOW_KZ},{id:'laurel',n:'Чемпион',img:1,kz:GLOW_KZ},{id:'club',n:'Клуб',img:1,kz:GLOW_KZ},{id:'star',n:'Звезда',img:1},{id:'jade',n:'Нефрит',img:1},{id:'ruby',n:'Рубин',img:1},{id:'moon',n:'Луна',img:1},{id:'blade',n:'Клинок',img:1},
   {id:'silver',n:'Серебро',kz:FRAME_KZ},{id:'gold',n:'Золото',kz:FRAME_KZ},{id:'neon',n:'Неон',kz:FRAME_KZ},{id:'ice',n:'Лёд',kz:FRAME_KZ},
   {id:'emerald',n:'Изумруд',kz:FRAME_KZ},{id:'fire',n:'Огонь',kz:FRAME_KZ},{id:'royal',n:'Королевская',kz:FRAME_KZ},{id:'rainbow',n:'Радуга',kz:FRAME_KZ}];
 const SKINS=[
@@ -1019,7 +1019,7 @@ const LKC={},LKB={},LKW={};
 let myFrame='',mySkin='',myBack='',shopTab='f';
 try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||'';myBack=localStorage.getItem('cback')||''}catch(e){}
 /* рамки с мигающим свечением; задержка по часам, чтобы мигание не сбивалось при перерисовке */
-const FRGLOW=new Set(['rose','laurel','blaze','club']);
+const FRGLOW=new Set(['glow','wings','rose','laurel','blaze','club']);
 const frImg=id=>{const f=FRAMES.find(x=>x.id===id);return f&&f.img?(FRGLOW.has(id)?`<img class="frimg frgl" src="frames/${id}.webp" alt="" style="animation-delay:-${Date.now()%2400}ms">`:'')+`<img class="frimg" src="frames/${id}.webp" alt="">`:''};
 const owns=key=>!!(ACC&&(ACC.dev||(ACC.inv&&ACC.inv[key])));
 function applySkin(){document.documentElement.dataset.skin=mySkin&&owns('s_'+mySkin)?mySkin:''}
