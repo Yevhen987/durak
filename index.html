@@ -213,9 +213,9 @@ html[data-rot] main{height:var(--vh)!important;box-sizing:border-box;overflow-y:
 .frDel{border:0;background:#fff1;color:#fffa;border-radius:8px;width:28px;height:28px;cursor:pointer;margin-left:4px}.box.lb.fr{width:min(400px,calc(var(--vw,100vw) - 24px))}
 .box.lb{position:relative;min-width:300px;max-width:calc(var(--vw,100vw) - 32px);max-height:calc(var(--vh,100vh) - 60px);overflow:auto;box-sizing:border-box;gap:12px;padding:22px 16px}
 .box.lbx{overflow:hidden;display:flex;flex-direction:column;width:min(430px,calc(var(--vw,100vw) - 24px));max-width:none}.box.lbx>*{flex:none}.box.lbx>.lbs{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0003}
-.lbs .lbt{border-collapse:separate;border-spacing:0}.lbs .lbt th{position:sticky;top:0;z-index:2;background:var(--felt2);opacity:1;color:#cfe3d6}.lbs .lbt tr.me td{position:sticky;bottom:0;z-index:1;background:#6b5a1c}.lbs .lbt td{vertical-align:middle}.lbs .lbt td:first-child,.lbs .lbt th:first-child{width:44px;text-align:center;padding-left:4px;padding-right:2px}
+.lbs .lbt{border-collapse:separate;border-spacing:0}.lbs .lbt th{position:sticky;top:0;z-index:2;background:var(--felt2);opacity:1;color:#cfe3d6}.lbs .lbt tr.me td{position:sticky;bottom:0;z-index:1;background:#6b5a1c}.lbs .lbt td{vertical-align:middle}.lbs .lbt td:last-child,.lbs .lbt th:last-child{width:64px;text-align:center}.lbs .lbt td:last-child{font-size:17px}.lbs .lbt td.lbn{max-width:0;font-size:15px}.lbs .lbt td:first-child,.lbs .lbt th:first-child{width:44px;text-align:center;padding-left:4px;padding-right:2px}
 .lbs .mic{display:block;margin:auto;width:40px;height:40px;filter:drop-shadow(0 1px 2px #0008)}.lbn0{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:32px;height:32px;padding:0 5px;border-radius:16px;font:800 14px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #0009;background:radial-gradient(circle at 35% 28%,#5fe39a,#1fa45c 55%,#0d6b39);border:2px solid #8ff0b8;box-shadow:0 1px 3px #0008}
-[data-lay=s] .box.lbx{padding:10px 14px;gap:6px;max-height:calc(var(--vh,100vh) - 16px)}[data-lay=s] .box.lbx .big{font-size:20px}[data-lay=s] .box.lbx>.ic{top:6px!important;width:34px;height:32px}@media(max-width:360px){.box.lbx{padding:16px 10px}.lbs .lbt{font-size:13px}.lbs .lbt td,.lbs .lbt th{padding-left:3px;padding-right:3px}.lbs .lbt td.lbn{max-width:104px}.lbs .lbav{width:22px;height:22px;margin-right:5px}.lbs .lbt th{font-size:10px}}
+[data-lay=s] .box.lbx{padding:10px 14px;gap:6px;max-height:calc(var(--vh,100vh) - 16px)}[data-lay=s] .box.lbx .big{font-size:20px}[data-lay=s] .box.lbx>.ic{top:6px!important;width:34px;height:32px}@media(max-width:360px){.box.lbx{padding:16px 10px}.lbs .lbt{font-size:13px}.lbs .lbt td,.lbs .lbt th{padding-left:3px;padding-right:3px}.lbs .lbt th{font-size:10px}}
 .lbt{border-collapse:collapse;width:100%;font-size:14px}
 .lbt th{font-size:11px;opacity:.7;font-weight:600;padding:4px 6px;text-align:left}
 .lbt td{padding:7px 6px;border-top:1px solid #fff1;text-align:left;white-space:nowrap}
@@ -846,13 +846,13 @@ async function openLeaders(){
     const rows=[];snap.forEach(c=>{const v=c.val()||{};rows.push({uid:c.key,n:v.n||'?',w:+v.w||0,g:+v.g||0})});
     rows.sort((a,b)=>b.w-a.w||a.g-b.g);
     const medal=i=>i<3?ico('md'+(i+1)):`<span class="lbn0">${i+1}</span>`; // медали за 1–3 место, дальше зелёные кружочки
-    const row=(r,i)=>`<tr class="${ACC&&r.uid===ACC.uid?'me':''}"><td>${medal(i)}</td><td class="lbn"><span class="lbav" data-u="${esc(r.uid)}">${AVC[r.uid]?`<img src="${AVC[r.uid]}" alt="">`:'🙂'}</span>${esc(r.n)}${ADMINS[r.uid]?' '+DEVB:''}</td><td><b>${r.w}</b></td><td>${r.g}</td><td>${r.g?Math.round(r.w/r.g*100):0}%</td></tr>`;
+    const row=(r,i)=>`<tr class="${ACC&&r.uid===ACC.uid?'me':''}"><td>${medal(i)}</td><td class="lbn"><span class="lbav" data-u="${esc(r.uid)}">${AVC[r.uid]?`<img src="${AVC[r.uid]}" alt="">`:'🙂'}</span>${esc(r.n)}${ADMINS[r.uid]?' '+DEVB:''}</td><td><b>${r.w}</b></td></tr>`;
     let mine='';
     if(ACC&&ACC.st&&ACC.st.g&&!rows.some(r=>r.uid===ACC.uid)){
       let rank=0;try{const above=await firebase.database().ref('stats').orderByChild('w').startAt(ACC.st.w+1).get();rank=Math.max(above.numChildren(),rows.length)+1}catch(e){}
       mine=row({uid:ACC.uid,n:ACC.nick,w:ACC.st.w,g:ACC.st.g},9).replace('>10</span>','>'+(rank||'?')+'</span>');
     }
-    box.outerHTML=rows.length?`<div class="lbs"><table class="lbt"><tr><th>#</th><th>Игрок</th><th>Победы</th><th>Игры</th><th>%</th></tr>${rows.map(row).join('')}${mine}</table></div>
+    box.outerHTML=rows.length?`<div class="lbs"><table class="lbt"><tr><th>#</th><th>Игрок</th><th>Победы</th></tr>${rows.map(row).join('')}${mine}</table></div>
       <div class="nm" style="font-size:12px">Считаются только онлайн-игры, где все игроки за столом зарегистрированы. Игры с ботом и с гостями не учитываются.${ACC?'':' Зарегистрируйтесь, чтобы попасть в таблицу.'}</div>`
       :`<div class="nm" style="font-size:15px">Пока никого нет. Сыграйте онлайн-партию с аккаунтом — и станьте первым! ${ico('cup')}</div>`;
     /* фото подгружаем только для тех строк, до которых долистали */
