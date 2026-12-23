@@ -702,7 +702,7 @@ function render(){
   const botRow=oppRow(B.length,Math.min(oppSeen,B.length));oppSeen=B.length;
   const red=trump.s===1||trump.s===2;
   const tr=deck.length?face(trump,'tr'):`<div class="c f s${trump.s} tr dim"><svg class="mid" viewBox="0 0 24 24"><use href="#p${trump.s}"/></svg></div>`;
-  const dk=`<div class="deckbox">${tr}${deck.length>1?`<div class="c b${bkCls()} dk${DOFF?' shuf':''}"><span>${deck.length}</span></div>`:''}<span class="tl ${red?'rd':''}">${_t('Козырь')} ${S[trump.s]}</span></div>`;
+  const dk=`<div class="deckbox">${tr}${deck.length>1?`<div class="c b${bkCls()} dk${DOFF?' shuf':''}"></div>`:''}<span class="tl ${red?'rd':''}">${_t('Козырь')} ${S[trump.s]}</span></div>`;
   let acts='';
   if(mode==='pDef')acts=('<button class="btn red" onclick="take()">'+_t('Беру')+'</button>');
   if(mode==='pAtk'&&table.length)acts=('<button class="btn" onclick="bito()">'+_t('Бито')+'</button>');
@@ -2129,7 +2129,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div><div class="box" style="margin-top:10px"><div class="nm">${_t('Код игры — отправьте его друзьям:')}</div><div class="big" style="font-size:44px;letter-spacing:6px">${ocode}</div><div class="nm" style="font-size:15px">${_t('Ждём игроков: {0} из {1}…',joined,g.np)}</div></div>`;
   }else{
     const tr=g.deck.length?face(g.trump,'tr'):`<div class="c f s${g.trump.s} tr dim"><svg class="mid" viewBox="0 0 24 24"><use href="#p${g.trump.s}"/></svg></div>`;
-    const dk=`<div class="deckbox">${tr}${g.deck.length>1?`<div class="c b${bkCls()} dk${DOFF?' shuf':''}"><span>${g.deck.length}</span></div>`:''}<span class="tl ${red?'rd':''}">${_t('Козырь')} ${S[g.trump.s]}</span></div>`;
+    const dk=`<div class="deckbox">${tr}${g.deck.length>1?`<div class="c b${bkCls()} dk${DOFF?' shuf':''}"></div>`:''}<span class="tl ${red?'rd':''}">${_t('Козырь')} ${S[g.trump.s]}</span></div>`;
     const op=(c,mine)=>{if(oShown.has(ck(c)))return '';landSnd(mine);return mine?'fu':'fd'};
     const tb=g.table.map(t=>`<div class="pair">${face(t.a,op(t.a,t.p===me))}${t.d?face(t.d,'d '+op(t.d,g.def===me)):''}</div>`).join('');
     oShown=new Set(g.table.flatMap(t=>t.d?[ck(t.a),ck(t.d)]:[ck(t.a)]));
