@@ -185,7 +185,7 @@ small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 [data-lay=l] #chatp{left:auto;transform:none;right:calc(50% - var(--mw)/2 + 14px);top:10px;bottom:calc(78*var(--u,1px) + 34px);width:max(calc(var(--sw) + 12px),300px)}[data-lay=l] #chatL{height:auto;flex:1 1 0;min-height:0}[data-lay=l] .menu .mp{top:10px}
 [data-lay=l] .opp{flex-direction:row;gap:12px}[data-lay=l] .opp .nm{text-align:left}[data-lay=l] main>.table{min-height:150px;padding:12px 18px}
 [data-lay=l] main>.pl:has(.bot){flex-wrap:nowrap}[data-lay=l] .row.bot{--u:1px}
-.rotb{margin-left:auto;width:46px;height:46px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb .mic{width:44px;height:44px;filter:drop-shadow(0 2px 4px #000a)}.lbx>.big .mic{width:58px;height:46px;object-fit:contain;vertical-align:-12px}.frSt .mic{width:22px;height:22px;flex:none}[data-lay=s] .rotb .mic{width:40px;height:40px}.rotb{transition:transform .12s}.rotb:active{transform:scale(.9)}.rotb:focus-visible{outline:2px solid #f5b301;border-radius:12px}
+.rotb{margin-left:auto;width:46px;height:46px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb .mic{width:44px;height:44px;filter:drop-shadow(0 2px 4px #000a)}.lbx>.big .mic{width:58px;height:46px;object-fit:contain;vertical-align:-12px}.frSt{margin-left:4px;opacity:1}.frSt .mic{width:28px;height:28px;flex:none}.frWho{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.frRm{align-self:center;border:0;border-radius:10px;background:#d9443a;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 18px;margin:0 0 10px;cursor:pointer}[data-lay=s] .rotb .mic{width:40px;height:40px}.rotb{transition:transform .12s}.rotb:active{transform:scale(.9)}.rotb:focus-visible{outline:2px solid #f5b301;border-radius:12px}
 #onl{position:fixed;left:0;right:0;bottom:0;z-index:4;height:24px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;gap:5px;background:#000a;color:#fff;font:500 13px system-ui,sans-serif;pointer-events:none}#onl i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 6px #35d07f;margin-right:2px}#onl i.off{background:#ff3b30;box-shadow:none}
 html:not([data-lay]) main{padding-bottom:30px}html:not([data-lay]) main>.opps~.table{min-height:clamp(140px,calc(100vh - 622px),214px);min-height:clamp(140px,calc(100dvh - 622px),214px)}[data-lay=p] main{padding-bottom:34px!important}[data-lay=p] #onl{height:28px;font-size:16px}[data-lay=l] #onl,[data-lay=s] #onl{display:none}
 /* игра развёрнута боком без поворота экрана */
@@ -1302,7 +1302,7 @@ async function frNick(uid){
 const frBadge=()=>{const n=Object.keys(FRQ).length;return n?`<b class="frBdg">${n}</b>`:''};
 function frBtnUpd(){document.querySelectorAll('.frBtn').forEach(b=>{b.innerHTML=ico('fr')+frBadge()})}
 function openFriends(){
-  closeMenu();closeAccount();
+  closeMenu();closeAccount();frSel='';
   const d=document.createElement('div');d.className='ov';d.id='accov';d.dataset.view='friends';
   d.onclick=e=>{if(e.target===d)closeAccount()};
   d.innerHTML=`<div class="box lb fr"><button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="${_t('Закрыть')}">✕</button>
@@ -1312,6 +1312,7 @@ function openFriends(){
     <div id="frQ"></div><div id="frL"></div></div>`;
   document.body.appendChild(d);frRender();
 }
+let frSel=''; // нажали на друга — под ним видна кнопка «Удалить из друзей»
 function frRender(){
   frBtnUpd();playerDraw();
   const d=document.getElementById('accov');if(!d||d.dataset.view!=='friends')return;
@@ -1327,10 +1328,9 @@ function frRender(){
   ids.sort((a,b)=>(PRES[b]?1:0)-(PRES[a]?1:0)||String(FNICK[a]||'').localeCompare(String(FNICK[b]||'')));
   const on=ids.filter(u=>PRES[u]).length;
   L.innerHTML=`<div class="nm frH">${_t('Онлайн: {0} из {1}',on,ids.length)}</div><div class="frList">${ids.map(u=>`<div class="frRow">
-    <span class="lbav">${avImg(u,'🙂')}</span><span class="frN">${esc(FNICK[u]||'…')}${ADMINS[u]?' '+DEVB:''}</span>
+    <button class="frWho" onclick="frSel=frSel==='${u}'?'':'${u}';frRender()" aria-expanded="${frSel===u}"><span class="lbav">${avImg(u,'🙂')}</span><span class="frN">${esc(FNICK[u]||'…')}${ADMINS[u]?' '+DEVB:''}</span></button>
     ${PRES[u]?`<button class="sbtn frInv" onclick="frInvite('${u}')" title="${_t('Позвать в игру')}">🎮 ${_t('Позвать')}</button>`:''}
-    <span class="frSt ${PRES[u]?'on':'off'}" title="${PRES[u]?_t('онлайн'):_t('не в сети')}">${ico(PRES[u]?'yes':'no')}<em>${PRES[u]?_t('онлайн'):_t('не в сети')}</em></span>
-    <button class="frDel" onclick="frDel('${u}')" title="${_t('Удалить из друзей')}" aria-label="${_t('Удалить')}">✕</button></div>`).join('')}</div>`;
+    <span class="frSt ${PRES[u]?'on':'off'}" title="${PRES[u]?_t('онлайн'):_t('не в сети')}">${ico(PRES[u]?'yes':'no')}</span></div>${frSel===u?`<button class="frRm" onclick="frDel('${u}')">${_t('Удалить из друзей')}</button>`:''}`).join('')}</div>`;
 }
 function frSay(t,ok){const m=document.getElementById('frMsg');if(m){m.textContent=t;m.style.color=ok?'#35d07f':'#ff8a80'}}
 async function frAdd(){
