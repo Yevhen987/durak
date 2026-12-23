@@ -114,6 +114,9 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .vipq{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;align-items:center;justify-content:center}.vipq .mic{width:36px;height:36px;filter:drop-shadow(0 1px 3px #0007)}.vipq.on .mic{filter:drop-shadow(0 0 6px #ffd54a)}
 .btn .mic{filter:drop-shadow(0 0 .8px #3a2600) drop-shadow(0 0 .8px #3a2600) drop-shadow(0 1px 1px #3a260088)}
 small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
+/* верхние кнопки без подложек: только значки; область нажатия прежняя */
+.hd .hr .mbtn{background:none!important;box-shadow:none!important;border:0!important;text-shadow:0 1px 3px #000c,0 0 6px #0008;transition:transform .12s}.hd .hr .mbtn:active{transform:scale(.9)}.hd .hr .mbtn:focus-visible{outline:2px solid #f5b301;outline-offset:2px;border-radius:10px}
+.hd .hr .mbtn.lbb{display:inline-flex;align-items:center;justify-content:center;padding:0}.hd .hr .mbtn.lbb .mic{width:32px;height:32px;filter:drop-shadow(0 1px 3px #0009)}[data-lay=p] .hd .hr .mbtn.lbb .mic,[data-lay=l] .hd .hr .mbtn.lbb .mic{width:40px;height:40px}
 .mic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.32em;pointer-events:none}.menu .mi span .mic{display:block;margin:auto;width:28px;height:28px}.menu .mi span{flex:none}
 .menu .mi small[hidden]{display:none}.menu .mp:has(small[hidden]){width:auto;min-width:230px}.menu .mp:has(small[hidden]) .mi{padding-right:22px}
 .menu .mp{max-height:calc(var(--vh,100dvh) - 24px);overflow-y:auto;box-sizing:border-box}[data-lay=l] .menu .mp{top:12px}@media(max-height:800px){[data-lay=l] .menu .mi{padding:7px 14px;font-size:17px}}@media(max-height:800px){html:not([data-lay]) .menu .mp,html[data-lay=""] .menu .mp{top:12px}}
