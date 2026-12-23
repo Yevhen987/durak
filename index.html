@@ -1469,7 +1469,7 @@ function menuItems(){
     [ico('mode'),'Режим',perev?'переводной':'подкидной','setMode();frToast(perev?\'Режим: переводной\':\'Режим: подкидной\')',1],[ico('hint'),'Подсказка','','showHint()',1],...common];
 }
 function menuHTML(){
-  return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small${menuLook?'':' hidden'}>${esc(sub)}</small></button>`).join('');
+  return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small hidden>${esc(sub)}</small></button>`).join('');
 }
 function openMenu(){
   const old=document.getElementById('menu');
