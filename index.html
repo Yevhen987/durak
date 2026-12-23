@@ -1544,13 +1544,13 @@ function menuItems(){
   if(menuLook)return [
     ['‹',_t('Назад'),'','menuLook=false',0],
     [ico('bg'),_t('Фон'),bgi<0?_t('без фона'):BGS[bgi][1],'setBg()',0],
-    [ico('card'),_t('Вид карт'),theme==='black'?_t('чёрные'):_t('белые'),'setCards()',0]];
+    [ico('card'),_t('Вид карт'),theme==='black'?_t('чёрные'):_t('белые'),'setCards()',0],
+    [ico('lang'),_t('Язык'),LANGS[LANG],'menuLang=true',0]];
   const common=[
     [ico('acc'),_t('Аккаунт'),ACC?ACC.nick:_t('гость'),'openAccount()',1],
     [ico('fr'),_t('Друзья'),ACC?(Object.keys(FRQ).length?(_t('заявок:')+' ')+Object.keys(FRQ).length:Object.keys(FR).filter(u=>PRES[u]).length+(' '+_t('онлайн'))):_t('нужен аккаунт'),'openFriends()',1],
     [ico('cup'),_t('Лидеры'),_t('по победам'),'openLeaders()',1],
     [ico('look'),_t('Оформление'),_t('фон, карты'),'menuLook=true',0],
-    [ico('lang'),_t('Язык'),LANGS[LANG],'menuLang=true',0],
     [ico(muted?'off':'snd'),_t('Звук'),muted?_t('выкл'):_t('вкл'),'setMute()',0]];
   if(!INSTALLED())common.push([ico('inst'),_t('Установить игру'),_t('на экран'),'openInstall()',1]);
   if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1]];
