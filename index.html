@@ -115,6 +115,7 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .btn .mic{filter:drop-shadow(0 0 .8px #3a2600) drop-shadow(0 0 .8px #3a2600) drop-shadow(0 1px 1px #3a260088)}
 small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 .mic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.32em;pointer-events:none}.menu .mi span .mic{display:block;margin:auto;width:28px;height:28px}.menu .mi span{flex:none}
+.menu .mi small[hidden]{display:none}.menu .mp:has(small[hidden]){width:auto;min-width:230px}.menu .mp:has(small[hidden]) .mi{padding-right:22px}
 .menu .mp{max-height:calc(var(--vh,100dvh) - 24px);overflow-y:auto;box-sizing:border-box}[data-lay=l] .menu .mp{top:12px}@media(max-height:800px){[data-lay=l] .menu .mi{padding:7px 14px;font-size:17px}}@media(max-height:800px){html:not([data-lay]) .menu .mp,html[data-lay=""] .menu .mp{top:12px}}
 .menu .mi{white-space:nowrap}
 .bgimg body{background:transparent}
@@ -1465,17 +1466,17 @@ function menuItems(){
   if(!INSTALLED())common.push(['📲','Установить игру','на экран','openInstall()',1]);
   if(G)return [...common,['✕','Выйти из онлайн-игры','','oExit()',1]];
   return [[ico('neu'),'Новая игра','','init()',1],[ico('net'),'Онлайн-игра','2–4 игрока','lobby()',1],[MM?'⏹':ico('bolt'),MM?'Остановить поиск':'Быстрая игра',MM?'':'с живым игроком',MM?'mmStop()':'mmStart()',1],
-    [ico('mode'),'Режим',perev?'переводной':'подкидной','setMode()',1],['💡','Подсказка','','showHint()',1],...common];
+    [ico('mode'),'Режим',perev?'переводной':'подкидной','setMode();frToast(perev?\'Режим: переводной\':\'Режим: подкидной\')',1],['💡','Подсказка','','showHint()',1],...common];
 }
 function menuHTML(){
-  return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small>${esc(sub)}</small></button>`).join('');
+  return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small${menuLook?'':' hidden'}>${esc(sub)}</small></button>`).join('');
 }
 function openMenu(){
   const old=document.getElementById('menu');
   if(old){
     // already open: update labels in place, without re-creating the window
     const mp=old.querySelector('.mp'),items=menuItems(),btns=mp.querySelectorAll('.mi');
-    if(btns.length===items.length)items.forEach(([ic,t,sub],k)=>{{const e=btns[k].querySelector('span');if(e.dataset.i!==ic){e.dataset.i=ic;e.innerHTML=ic}}btns[k].querySelector('small').textContent=sub});
+    if(btns.length===items.length)items.forEach(([ic,t,sub],k)=>{{const e=btns[k].querySelector('span');if(e.dataset.i!==ic){e.dataset.i=ic;e.innerHTML=ic}}btns[k].querySelector('small').textContent=sub;btns[k].setAttribute('aria-label',sub?t+', '+sub:t)});
     else{mp.innerHTML=menuHTML();mp.scrollTop=0}
     return;
   }
