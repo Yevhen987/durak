@@ -135,7 +135,7 @@ small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 .frSt.on i{background:#35d07f;box-shadow:0 0 6px #35d07f}.frSt.off i{background:#ff3b30;box-shadow:0 0 5px #ff3b3099}
 .frH{font-size:12px;opacity:.75;text-align:left;margin-top:4px}.frReq{background:#f5b3011a;border-radius:10px}.frOk,.frInv{width:auto;padding:6px 10px;font-size:12px;white-space:nowrap}
 .opp[role=button]{cursor:pointer}.lvl{display:flex;flex-direction:column;align-items:center;gap:5px}.lvl b{color:#f5b301;font-size:18px}.lvl small{font-size:12px;opacity:.75}.lvlb{width:200px;max-width:100%;height:10px;border-radius:5px;background:#0007;overflow:hidden}.lvlb i{display:block;height:100%;background:#f5b301;border-radius:5px}
-.pst{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pst div{background:#0005;border-radius:10px;padding:10px 4px;font-size:13px;text-align:center}.pst b{display:block;font-size:22px}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kztoast.ser{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(var(--vw,100vw)*0.86);box-sizing:border-box}.kztoast.ser small{flex-basis:100%;text-align:center;font-size:15px;color:#fff}.pst div{background:#0005;border-radius:10px;padding:10px 4px;font-size:13px;text-align:center}.pst b{display:block;font-size:22px}
 .gft{position:absolute;left:-18px;top:-16px;z-index:3;width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer;animation:gft 3s ease-in-out infinite}.gft img,.gfb img,.gfi img,.emop img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.gft img{filter:drop-shadow(0 2px 3px #000b)}.gft b{position:absolute;left:-5px;top:-3px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#e5534b;color:#fff;font:800 11px/17px system-ui,sans-serif;text-align:center;padding:0 3px;box-sizing:border-box}@keyframes gft{50%{transform:translateY(-3px) rotate(6deg)}}
 [data-lay=p] .gft,[data-lay=l] .gft{width:52px;height:52px;left:-26px;top:-22px}[data-lay=p] .gft b,[data-lay=l] .gft b{min-width:22px;height:22px;font-size:14px;line-height:22px;border-radius:11px}[data-lay=s] .gft{width:30px;height:30px;left:-10px;top:-8px}[data-lay=s] main .opp{padding-left:12px}
 .gfly{position:fixed;left:0;top:0;width:92px;height:92px;z-index:100;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 10px #0009)}.gfly img{width:100%;height:100%;object-fit:contain;display:block}.gspk{position:fixed;z-index:99;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 25%,#ffd54a 55%,#ffb00000 72%);box-shadow:0 0 8px #ffd54a}
@@ -752,7 +752,7 @@ function onAuth(user){
     if(v.nick){try{localStorage.setItem('oname',v.nick)}catch(e){}}
     authReadyRes();accRefresh()};
   ref.on('value',h,()=>{authReadyRes()});
-  const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0};accRefresh()}};
+  const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0,s:+v.s||0};accRefresh()}};
   sref.on('value',sh,()=>{});
   resLater(1500);
   const oref=firebase.database().ref('.info/serverTimeOffset'),oh=s=>{vipOff=+s.val()||0};oref.on('value',oh,()=>{});
@@ -808,13 +808,13 @@ async function resRun(){
         if(won&&(await db.ref('res/'+it.id+'/'+it.los+'/l').get()).val()!==true){resListen(it);wait=wait||20e3;continue}
         const cur=(await db.ref('stats/'+uid).get()).val()||{},left=RES_GAP-(vipNow()-(+cur.t||0));
         if(left>0){wait=Math.min(wait||left+500,left+500);continue}
-        const st={n:ACC.nick,g:(+cur.g||0)+1,w:(+cur.w||0)+(won?1:0),t:TS},up={['stats/'+uid]:st};
+        const st={n:ACC.nick,g:(+cur.g||0)+1,w:(+cur.w||0)+(won?1:0),s:won?(+cur.s||0)+1:it.los?0:+cur.s||0,t:TS},up={['stats/'+uid]:st};
         if(won){
           st.m=it.id;st.o=it.los;up[mine]={w:true};
-          up['users/'+uid+'/coins']=(+(await db.ref('users/'+uid+'/coins').get()).val()||0)+WIN_KZ;
+          up['users/'+uid+'/coins']=(+(await db.ref('users/'+uid+'/coins').get()).val()||0)+WIN_KZ+serBonus(st.s);
         }else if(it.los){up[mine]={l:true};it.win.slice(0,3).forEach((x,i)=>{up[mine]['abc'[i]]=x})}
         await db.ref().update(up);
-        resDone(it);if(won)toastKz('+'+WIN_KZ);
+        resDone(it);if(won){const b=serBonus(st.s);toastKz('+'+(WIN_KZ+b)+(b?'<small>'+st.s+' побед подряд! Награда +'+b+'</small>':''),b?4000:0)}
       }catch(e){console.warn('result pending',e);wait=wait||30e3}
     }
   }catch(e){}
@@ -964,7 +964,7 @@ function openAccount(view){
     <div id="averr" class="nm" style="color:#ffb3b3;min-height:0"></div>
     <div class="big">${esc(ACC.nick)}</div>${ACC.dev?'<div><span class="devb" style="font-size:14px;padding:4px 12px">🛠 Разработчик игры</span></div>':''}
     <div class="coin" style="align-self:center;font-size:20px;padding:6px 16px 6px 8px;cursor:default">${KZ.replace('class="kz"','class="kz" style="width:28px;height:28px"')}${fmtBal(ACC.coins)} козырей</div>
-    ${lvlHTML(ACC.st||{})}${statHTML(ACC.st||{})}
+    ${lvlHTML(ACC.st||{})}${statHTML(ACC.st||{})}${serHTML(ACC.st||{})}
     ${vipOn(VIP)?`<div class="vipt" style="align-self:center">VIP · ${plDay(vipLeft(VIP))}</div>`:''}
     <div class="nm">Козыри зарабатываются в игре.</div>
     <button class="btn" onclick="openLeaders()">Таблица лидеров</button>
@@ -1010,6 +1010,9 @@ function showCode(code,bonus){
 }
 /* ===== SHOP: frames + table skins ===== */
 const FRAME_KZ=1500,GLOW_KZ=3000,WIN_KZ=30;
+/* серия побед подряд: на 5-й +5 козырей, на 10-й +10, на 15-й +15 и так далее; проигрыш обнуляет, ничья не меняет. То же проверяют правила базы */
+const serBonus=n=>n>0&&n%5===0?n:0;
+const plWin=n=>n%10===1&&n%100!==11?'победа':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'победы':'побед';
 const FRAMES=[
   {id:'glow',n:'Сияние',img:1,kz:GLOW_KZ},{id:'wings',n:'Крылья',img:1,kz:GLOW_KZ},{id:'rose',n:'Роза',img:1,kz:GLOW_KZ},{id:'blaze',n:'Пламя',img:1,kz:GLOW_KZ},{id:'laurel',n:'Чемпион',img:1,kz:GLOW_KZ},{id:'club',n:'Клуб',img:1,kz:GLOW_KZ},{id:'star',n:'Звезда',img:1},{id:'jade',n:'Нефрит',img:1},{id:'ruby',n:'Рубин',img:1},{id:'moon',n:'Луна',img:1},{id:'blade',n:'Клинок',img:1},
   {id:'silver',n:'Серебро',kz:FRAME_KZ},{id:'gold',n:'Золото',kz:FRAME_KZ},{id:'neon',n:'Неон',kz:FRAME_KZ},{id:'ice',n:'Лёд',kz:FRAME_KZ},
@@ -1091,7 +1094,7 @@ function shopItem(kind,it){
   return `<div class="sitem${on?' on':''}">${prev}<div class="snm">${it.n}</div><div class="spr">${mine&&ACC&&ACC.dev?'🛠 доступно':(mine&&it.kz?'✓ куплено':price)}</div>${btn}</div>`;
 }
 const fmtKz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-function toastKz(t){const e=document.createElement('div');e.className='kztoast';e.innerHTML=KZ+t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function toastKz(t,ms){const e=document.createElement('div');e.className='kztoast';e.innerHTML=KZ+t;if(ms)e.classList.add('ser');document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2200)}
 async function buyKz(kind,id){
   const list=kind==='f'?FRAMES:kind==='b'?BACKS:SKINS,it=list.find(x=>x.id===id);
   if(!it||!it.kz||!ACC||owns(kind+'_'+id))return;
@@ -1550,7 +1553,8 @@ function lvlOf(st){const x=xpOf(st);let l=1;while(l<LVL_MAX&&x>=lvlXp(l+1))l++;r
 function lvlHTML(st){const v=lvlOf(st),mx=v.l>=LVL_MAX,pc=mx?100:Math.round((v.x-v.from)/(v.to-v.from)*100);
   return `<div class="lvl"><b>⭐ Уровень ${v.l}</b><div class="lvlb"><i style="width:${pc}%"></i></div><small>${mx?'Максимальный уровень':v.x+' из '+v.to+' опыта'}</small></div>`}
 function statHTML(st){const g=+st.g||0,w=+st.w||0;
-  return `<div class="pst"><div><b style="color:#5fe39a">${ico('cup')} ${w}</b>побед</div><div><b>🃏 ${g}</b>игр</div></div>`}
+  return `<div class="pst"><div><b style="color:#5fe39a">${ico('cup')} ${w}</b>побед</div><div><b>🃏 ${g}</b>игр</div><div><b>🔥 ${+st.s||0}</b>подряд</div></div>`}
+function serHTML(st){const n=+st.s||0,k=5-n%5;return `<div class="nm" style="font-size:13px">Ещё ${k} ${plWin(k)} подряд — награда +${n+k}</div>`}
 /* ===== ПОДАРКИ за козыри: картинки gifts/<id>.webp; лежат в комнате, g.gf[место] = список {g:id, f:от кого (место), t:время}, новый — последний ===== */
 const GIFTS=[{id:'cocktail',n:'коктейль',N:'Коктейль',kz:10},{id:'cake',n:'пирожное',N:'Пирожное',kz:15},{id:'rose',n:'розу',N:'Роза',kz:20},{id:'ruby',n:'рубин',N:'Рубин',kz:30},{id:'crown',n:'корону',N:'Корона',kz:50}],GIFT_CAP=30,GIFT_MS=10*60e3;
 let giftBusy=false;
