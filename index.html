@@ -76,9 +76,9 @@ button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 .c.fd{animation:fd .38s cubic-bezier(.2,.8,.3,1) backwards}
 @keyframes fd{from{transform:translateY(-240px) rotate(-10deg) scale(.85);opacity:0}}
 .opps{display:flex;gap:8px;justify-content:space-around;flex-wrap:wrap}
-.opp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:14px;background:#0003;min-width:92px;border:2px solid transparent}
-.opp.def,.av.def{border-color:#e5534bcc}.opp.att,.av.att{border-color:#f5b301cc}
-.opp .nm{text-align:center;line-height:1.25}.opp small{opacity:.75;font-size:11px}
+.opp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:14px;min-width:92px;border:2px solid transparent;text-shadow:0 1px 3px #000,0 0 6px #000a}
+.opp.def small,.stD{color:#ff8f86;font-weight:700;opacity:1}.opp.att small,.stA{color:#ffd54a;font-weight:700;opacity:1}
+.opp .nm{text-align:center;line-height:1.25}.opp em{text-shadow:none}html:not([data-lay]) .opps:has(.opp+.opp+.opp){flex-wrap:nowrap;gap:4px}html:not([data-lay]) .opps:has(.opp+.opp+.opp) .opp{padding:6px 0;min-width:0;flex:1 1 0}html:not([data-lay]) .opps:has(.opp+.opp+.opp) .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis}.opp small{opacity:.75;font-size:11px}
 .minis{display:flex;height:calc(40*var(--u,1px));padding-right:calc(14*var(--u,1px))}
 .c.b.mini{width:calc(28*var(--u,1px));height:calc(40*var(--u,1px));border-width:2px;margin-right:calc(-14*var(--u,1px));border-radius:4px}
 .seg{display:flex;gap:8px;justify-content:center}
@@ -110,7 +110,7 @@ small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 .bgimg body{background:transparent}
 .bgimg body::before{content:'';position:fixed;inset:-12px;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at center,rgba(0,0,0,var(--bgdim,.4)),rgba(0,0,0,calc(var(--bgdim,.4) + .3))),var(--bgimg) center/cover no-repeat;filter:blur(var(--bgblur,1px))}
-.bgimg .pill,.bgimg .opp{background:#000a}
+.bgimg .pill{background:#000a}
 .bgimg .hd b,.bgimg .nm,.bgimg .tl{text-shadow:0 1px 3px #000}
 .bgimg .av{background:#0007}
 .hr{display:flex;align-items:center;gap:8px}
@@ -133,7 +133,7 @@ small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 .gfl{display:flex;flex-direction:column;gap:8px;max-height:min(320px,calc(var(--vh,100vh)*.5));overflow-y:auto}.gfi{display:flex;align-items:center;gap:12px;background:#0005;border-radius:12px;padding:7px 12px;text-align:left;font-size:14px;flex:none}.gfi img{width:46px;height:46px;flex:none}.gfi div{flex:1;min-width:0;overflow-wrap:anywhere}.gfi b{display:block;font-size:16px}.gfi small{opacity:.7;white-space:nowrap}
 .rz{position:relative;height:min(170px,calc(var(--vh,100vh)*.25));display:flex;justify-content:center;flex:none}.rz img{height:100%;position:relative;filter:drop-shadow(0 6px 12px #0008)}.rz.nw img{animation:rzin .6s cubic-bezier(.3,1.6,.5,1) both}.rz.lose.nw img{animation:rzl .7s ease-out both}.rz i{position:absolute;left:50%;top:50%;width:250%;max-width:340px;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(#ffd54a55 0 12deg,#0000 12deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 25%,#0000);mask:radial-gradient(closest-side,#000 25%,#0000);animation:rzs 14s linear infinite}.big.gw{color:#ffd54a;text-shadow:0 2px 0 #7a4a00,0 4px 14px #000a}@keyframes rzin{from{transform:scale(.2) rotate(-14deg);opacity:0}}@keyframes rzl{0%{transform:translateY(-60px);opacity:0}55%{transform:none;opacity:1}70%{transform:rotate(-5deg)}85%{transform:rotate(4deg)}}@keyframes rzs{to{transform:translate(-50%,-50%) rotate(1turn)}}
 #rain{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}#rain span{position:absolute;top:-50px;width:var(--s);height:var(--s);animation:rain 3s linear both}#rain img{width:100%!important;height:100%!important;margin:0!important;display:block}#rain b{font:900 var(--s)/1 serif;color:#fff;text-shadow:0 2px 4px #0008}#rain b.r{color:#ff4d4d}@keyframes rain{0%{transform:none;opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),calc(var(--vh,100vh) + 90px)) rotate(var(--r));opacity:.2}}
-html:not([data-lay=s]) #accov>.box{max-height:calc(var(--vh,100dvh) - 16px);overflow-y:auto;overflow-x:hidden}html:not([data-lay=s]) #accov>.box>*{flex:none}.gfs{display:flex;flex-direction:column;gap:8px}.gfr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.gfb{border:2px solid transparent;background:#0005;color:var(--fg);border-radius:12px;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}.gfb img{width:42px;height:42px}.kztoast{animation:kzt .3s!important}@keyframes kzt{from{opacity:0}}.gfb.on{border-color:#f5b301;background:#f5b30126}
+html:not([data-lay=s]) #accov>.box:not(.lbx){max-height:calc(var(--vh,100dvh) - 16px);overflow-y:auto;overflow-x:hidden}html:not([data-lay=s]) #accov>.box:not(.lbx)>*{flex:none}.gfs{display:flex;flex-direction:column;gap:8px}.gfr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.gfb{border:2px solid transparent;background:#0005;color:var(--fg);border-radius:12px;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}.gfb img{width:42px;height:42px}.kztoast{animation:kzt .3s!important}@keyframes kzt{from{opacity:0}}.gfb.on{border-color:#f5b301;background:#f5b30126}
 .chatBtn,.newsBtn{position:relative}.lngs{align-self:center;font:600 15px system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #fff5;background:#0005;color:var(--fg)}.lngs option{color:#111;background:#fff}
 .nws .nwi{padding:12px 14px;text-align:left;border-top:1px solid #fff2;overflow-wrap:anywhere}.nws .nwi:first-child{border-top:0}.nws .nwi b{display:block;font-size:17px;line-height:1.25}.nws .nwi small{display:block;opacity:.7;font-size:12px;margin:3px 0 7px}.nws .nwi p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap}.nws .nwi.new b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:7px;vertical-align:1px}.nws .nwx{float:right;margin:-4px -6px 0 8px;background:#fff1;border:0;border-radius:8px;color:#ffb3b3;font:600 12px system-ui,sans-serif;padding:7px 10px;cursor:pointer}
 .nws .nwf{display:flex;flex-direction:column;gap:8px}.nws .nwf input,.nws .nwf textarea{font:500 16px system-ui,sans-serif;padding:10px 12px;border:0;border-radius:10px;width:100%;box-sizing:border-box;resize:none}.nws .nwf .btn{padding:11px 20px}.nws #nwE{color:#ffb3b3;font-size:13px}.nws #nwE:empty{display:none}
@@ -178,7 +178,7 @@ html:not([data-lay=s]) #accov>.box{max-height:calc(var(--vh,100dvh) - 16px);over
 [data-lay=l] #chatp{left:auto;transform:none;right:calc(50% - var(--mw)/2 + 14px);top:10px;bottom:calc(78*var(--u,1px) + 34px);width:max(calc(var(--sw) + 12px),300px)}[data-lay=l] #chatL{height:auto;flex:1 1 0;min-height:0}[data-lay=l] .menu .mp{top:10px}
 [data-lay=l] .opp{flex-direction:row;gap:12px}[data-lay=l] .opp .nm{text-align:left}[data-lay=l] main>.table{min-height:150px;padding:12px 18px}
 [data-lay=l] main>.pl:has(.bot){flex-wrap:nowrap}[data-lay=l] .row.bot{--u:1px}
-.rotb{margin-left:auto;width:46px;height:46px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb .mic{width:44px;height:44px;filter:drop-shadow(0 2px 4px #000a)}.lbx>.big .mic{width:58px;height:46px;object-fit:contain;vertical-align:-12px}.frSt{margin-left:4px;opacity:1}.frSt .mic{width:28px;height:28px;flex:none}.frWho{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.frRm{align-self:center;border:0;border-radius:10px;background:#d9443a;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 18px;margin:0 0 10px;cursor:pointer}[data-lay=s] .rotb .mic{width:40px;height:40px}.rotb{transition:transform .12s}.rotb:active{transform:scale(.9)}.rotb:focus-visible{outline:2px solid #f5b301;border-radius:12px}
+.rotb{margin-left:auto;width:46px;height:46px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}.rotb .mic{width:44px;height:44px;filter:drop-shadow(0 2px 4px #000a)}.lbx>.big .mic{width:58px;height:46px;object-fit:contain;vertical-align:-12px}.frSt{margin-left:4px;opacity:1}.frSt .mic{width:28px;height:28px;flex:none}.frWho{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.frRm{align-self:center;border:0;border-radius:10px;background:#d9443a;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 18px;margin:0 0 10px;cursor:pointer}.frAct{display:flex;gap:8px;justify-content:center}.frRm.frPr{background:#f5b301;color:#2b2200}[data-lay=s] .rotb .mic{width:40px;height:40px}.rotb{transition:transform .12s}.rotb:active{transform:scale(.9)}.rotb:focus-visible{outline:2px solid #f5b301;border-radius:12px}
 #onl{position:fixed;left:0;right:0;bottom:0;z-index:4;height:24px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;gap:5px;background:#000a;color:#fff;font:500 13px system-ui,sans-serif;pointer-events:none}#onl i{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 6px #35d07f;margin-right:2px}#onl i.off{background:#ff3b30;box-shadow:none}
 html:not([data-lay]) main{padding-bottom:30px}html:not([data-lay]) main>.opps~.table{min-height:clamp(140px,calc(100vh - 622px),214px);min-height:clamp(140px,calc(100dvh - 622px),214px)}[data-lay=p] main{padding-bottom:34px!important}[data-lay=p] #onl{height:28px;font-size:16px}[data-lay=l] #onl,[data-lay=s] #onl{display:none}
 /* игра развёрнута боком без поворота экрана */
@@ -214,7 +214,7 @@ html[data-rot] main{height:var(--vh)!important;box-sizing:border-box;overflow-y:
 .lbt{border-collapse:collapse;width:100%;font-size:14px}
 .lbt th{font-size:11px;opacity:.7;font-weight:600;padding:4px 6px;text-align:left}
 .lbt td{padding:7px 6px;border-top:1px solid #fff1;text-align:left;white-space:nowrap}
-.lbt td.lbn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.lbt tr{cursor:pointer}.lbt td.lbn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .lbt tr.me td{background:#f5b30133}
 .lbt tr.sep td{text-align:center;opacity:.5;border:0}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
@@ -969,13 +969,13 @@ async function openLeaders(){
     const rows=[];snap.forEach(c=>{const v=c.val()||{};rows.push({uid:c.key,n:v.n||'?',w:+v.w||0,g:+v.g||0})});
     rows.sort((a,b)=>b.w-a.w||a.g-b.g);
     const medal=i=>i<4?ico('md'+(i+1)):`<span class="lbn0">${i+1}</span>`; // медали за 1–4 место, дальше зелёные кружочки
-    const row=(r,i)=>`<tr class="${ACC&&r.uid===ACC.uid?'me':''}"><td>${medal(i)}</td><td class="lbn"><span class="lbav" data-u="${esc(r.uid)}">${AVC[r.uid]?`<img src="${AVC[r.uid]}" alt="">`:'🙂'}</span>${esc(r.n)}${ADMINS[r.uid]?' '+DEVB:''}</td><td><b>${r.w}</b></td></tr>`;
+    const row=(r,i)=>`<tr class="${ACC&&r.uid===ACC.uid?'me':''}" data-u="${esc(r.uid)}" data-n="${esc(r.n)}" onclick="openUser(this.dataset.u,this.dataset.n,'leaders')"><td>${medal(i)}</td><td class="lbn"><span class="lbav" data-u="${esc(r.uid)}">${AVC[r.uid]?`<img src="${AVC[r.uid]}" alt="">`:'🙂'}</span>${esc(r.n)}${ADMINS[r.uid]?' '+DEVB:''}</td><td><b>${r.w}</b></td></tr>`;
     let mine='';
     if(ACC&&ACC.st&&ACC.st.g&&!rows.some(r=>r.uid===ACC.uid)){
       let rank=0;try{const above=await firebase.database().ref('stats').orderByChild('w').startAt(ACC.st.w+1).get();rank=Math.max(above.numChildren(),rows.length)+1}catch(e){}
       mine=row({uid:ACC.uid,n:ACC.nick,w:ACC.st.w,g:ACC.st.g},9).replace('>10</span>','>'+(rank||'?')+'</span>');
     }
-    box.outerHTML=rows.length?`<div class="lbs"><table class="lbt"><tr><th>#</th><th>${_t('Игрок')}</th><th>${_t('Победы')}</th></tr>${rows.map(row).join('')}${mine}</table></div>
+    box.outerHTML=rows.length?`<div class="lbs"><table class="lbt">${rows.map(row).join('')}${mine}</table></div>
       <div class="nm" style="font-size:12px">${_t('Считаются только онлайн-игры, где все игроки за столом зарегистрированы. Игры с ботом и с гостями не учитываются.')}${ACC?'':(' '+_t('Зарегистрируйтесь, чтобы попасть в таблицу.'))}</div>`
       :`<div class="nm" style="font-size:15px">${_t('Пока никого нет. Сыграйте онлайн-партию с аккаунтом — и станьте первым!')} ${ico('cup')}</div>`;
     /* фото подгружаем только для тех строк, до которых долистали */
@@ -1400,7 +1400,7 @@ function frRender(){
   L.innerHTML=`<div class="nm frH">${_t('Онлайн: {0} из {1}',on,ids.length)}</div><div class="frList">${ids.map(u=>`<div class="frRow">
     <button class="frWho" onclick="frSel=frSel==='${u}'?'':'${u}';frRender()" aria-expanded="${frSel===u}"><span class="lbav">${avImg(u,'🙂')}</span><span class="frN">${esc(FNICK[u]||'…')}${ADMINS[u]?' '+DEVB:''}</span></button>
     ${PRES[u]?`<button class="sbtn frInv" onclick="frInvite('${u}')" title="${_t('Позвать в игру')}">${ico('bolt')} ${_t('Позвать')}</button>`:''}
-    <span class="frSt ${PRES[u]?'on':'off'}" title="${PRES[u]?_t('онлайн'):_t('не в сети')}">${ico(PRES[u]?'yes':'no')}</span></div>${frSel===u?`<button class="frRm" onclick="frDel('${u}')">${_t('Удалить из друзей')}</button>`:''}`).join('')}</div>`;
+    <span class="frSt ${PRES[u]?'on':'off'}" title="${PRES[u]?_t('онлайн'):_t('не в сети')}">${ico(PRES[u]?'yes':'no')}</span></div>${frSel===u?`<div class="frAct"><button class="frRm frPr" onclick="openUser('${u}',FNICK['${u}']||'…','friends')">${_t('Профиль')}</button><button class="frRm" onclick="frDel('${u}')">${_t('Удалить из друзей')}</button></div>`:''}`).join('')}</div>`;
 }
 function frSay(t,ok){const m=document.getElementById('frMsg');if(m){m.textContent=t;m.style.color=ok?'#35d07f':'#ff8a80'}}
 async function frAdd(){
@@ -1773,7 +1773,7 @@ function giftDraw(){
   const q=d.querySelector('.gfl');if(q)q.scrollTop=top;
 }
 function giftHTML(){
-  const p=PU;if(!G||p.seat===me)return '';
+  const p=PU;if(!G||p.seat<0||p.seat===me)return '';
   if(!ACC)return ('<div class="nm">'+ico('gift')+' '+_t('Чтобы дарить подарки, нужен аккаунт.')+'</div>');
   const x=GIFTS.find(y=>y.id===p.gsel);
   return `<div class="gfs"><div class="nm">${ico('gift')} ${_t('Подарить на 10 минут')} · <b style="white-space:nowrap">${KZ.replace('class="kz"','class="kz" style="width:20px;height:20px;vertical-align:-4px"')} ${fmtBal(ACC.coins)}</b></div><div class="gfr">${GIFTS.map(y=>`<button class="gfb${p.gsel===y.id?' on':''}" onclick="PU.gsel='${y.id}';PU.gerr='';playerDraw()" aria-label="${y.N}">${giftPic(y)}<b class="kzp">${KZ}${y.kz}</b></button>`).join('')}</div>
@@ -1845,6 +1845,19 @@ async function openPlayer(i){
   try{p.st=(await firebase.database().ref('stats/'+uid).get()).val()||{g:0,w:0}}catch(e){p.err=true}
   if(PU===p)playerDraw();
 }
+/* профиль игрока из таблицы лидеров или из друзей: крестик возвращает к списку */
+async function openUser(uid,nick,back){
+  if(!uid)return;if(ACC&&uid===ACC.uid)return openAccount('profile');
+  closeMenu();closeAccount();
+  const d=document.createElement('div');d.className='ov';d.id='accov';d.dataset.view='player';
+  PU={seat:-1,gsel:'',gerr:'',uid,nick,emo:'🙂',st:null,err:false,req:'',back};const p=PU;
+  d.onclick=e=>{if(e.target===d)closeAccount()};document.body.appendChild(d);playerDraw();
+  if(!window.firebase)return;presWatch(uid);
+  avGet(uid).then(()=>{if(PU===p)playerDraw()}).catch(()=>{});
+  try{p.st=(await firebase.database().ref('stats/'+uid).get()).val()||{g:0,w:0}}catch(e){p.err=true}
+  if(PU===p)playerDraw();
+}
+function playerX(){const b=PU&&PU.back;if(b==='leaders')openLeaders();else if(b==='friends')openFriends();else closeAccount()}
 function playerDraw(){
   const d=document.getElementById('accov');if(!d||d.dataset.view!=='player'||!PU)return;
   const {uid,nick,emo,st,err,req}=PU;
@@ -1853,7 +1866,7 @@ function playerDraw(){
     :req==='ok'?('<div class="nm" style="color:#5fe39a">'+_t('Заявка отправлена ✔')+'</div>')
     :`<button class="btn" onclick="playerFriend()"${req==='wait'?' disabled':''}>${_t('Добавить в друзья')}</button>${req==='err'?('<div class="nm" style="color:#ffb3b3">'+_t('Не получилось. Проверьте интернет.')+'</div>'):''}`;
   d.innerHTML=`<div class="box" style="position:relative;width:min(340px,calc(var(--vw,100vw) - 32px));box-sizing:border-box;gap:14px">
-    <button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="${_t('Закрыть')}">${ico('close')}</button>
+    <button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="playerX()" aria-label="${_t('Закрыть')}">${ico('close')}</button>
     <div class="av${frCls(uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}</div>
     <div class="big">${esc(nick)}${ADMINS[uid]?' '+DEVB:''}</div>
     ${giftHTML()}
@@ -2275,7 +2288,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
   ${pillHTML(onote||noE(m),[g.id,g.tt,st].join(),1)}<div class="acts">${acts}</div>
-  <div class="pl"><div class="avc"><div class="av${myCls}${frCls(g.u[me])}" data-seat="${me}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${giftImg(g,me)}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?' · '+status(me):''}</div>${ROTB()}</div>
+  <div class="pl"><div class="avc"><div class="av${frCls(g.u[me])}" data-seat="${me}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${giftImg(g,me)}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?` · <span class="${myCls===' def'?'stD':myCls===' att'?'stA':''}">${status(me)}</span>`:''}</div>${ROTB()}</div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
   $a().innerHTML=`<div class="hd"><b><img class="mic" src="${JOKER}" alt=""> Durak Online<small>${g.perev?_t('переводной'):_t('подкидной')} · ${g.np} ${plIgr(g.np)} · ${_t('код')} ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · '+ico('cup')+(' '+_t('рейтинговая')):''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="${_t('Чат')}" aria-label="${_t('Чат')}">${chatBtnIn()}</button><button class="mbtn lbb" onclick="openShop()" title="${_t('Магазин')}" aria-label="${_t('Магазин')}">${ico('shop')}</button><button class="mbtn lbb frBtn" onclick="openFriends()" title="${_t('Друзья')}" aria-label="${_t('Друзья')}">${ico('fr')}${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="${_t('Лидеры')}" aria-label="${_t('Таблица лидеров')}">${ico('cup')}</button><button class="mbtn lbb newsBtn" onclick="openNews()" title="${_t('Новости')}" aria-label="${_t('Новости')}">${newsBtnIn()}</button><button class="mbtn lbb" onclick="openMenu()" title="${_t('Меню')}" aria-label="${_t('Меню')}">${ico('menu')}</button></span></div>${body}`;
