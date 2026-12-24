@@ -266,7 +266,34 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .ic.clx,.ic.clx:hover,.ic.clx:active{background:none;border:0;box-shadow:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center}.ic.clx .mic{width:100%;height:100%;max-width:40px;max-height:40px;margin:0;display:block}.ic.clx:active .mic{transform:scale(.9)}
 .hd b small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
 </style></head>
-<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<body><!--SPL--><style>
+/* заставка при запуске: джокер, название и колода, которая раскрывается веером */
+#spl{position:fixed;inset:0;z-index:9999;container-type:size;background:#06110c url(fon/cosmos.jpg) center/cover;cursor:pointer;overflow:hidden;transition:opacity .4s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#spl.bye{opacity:0;pointer-events:none}
+#spl .sw{--s:min(calc(var(--vw,100vw)/400),calc(var(--vh,100vh)/720));position:absolute;inset:0;background:radial-gradient(#0004,#000b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(34*var(--s))}
+#spl .st{display:flex;flex-direction:column;align-items:center}
+#spl .sj{width:calc(200*var(--s));height:auto;opacity:0;filter:drop-shadow(0 8px 18px #000a)}
+#spl b{font:900 calc(72*var(--s))/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;background:linear-gradient(#fff3b8,#ffc72e 50%,#e58a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 8px #000b);opacity:0}
+#spl .sf{position:relative;width:calc(330*var(--s));height:calc(212*var(--s))}
+#spl .sf img{position:absolute;left:50%;top:calc(12*var(--s));width:calc(120*var(--s));height:calc(168*var(--s));margin-left:calc(-60*var(--s));transform-origin:50% 118%;opacity:0;filter:drop-shadow(0 5px 9px #0009)}
+#spl.go .sj{animation:spj .7s .1s cubic-bezier(.3,1.5,.5,1) both}#spl.go b{animation:spt .55s .45s cubic-bezier(.2,.9,.3,1) both}
+#spl.go .sf img{animation:spu .5s .3s cubic-bezier(.2,.9,.3,1) both,spf .75s calc(.95s + var(--i)*.05s) cubic-bezier(.3,1.45,.5,1) forwards}
+@keyframes spj{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes spt{from{opacity:0;transform:translateY(40%) scale(.8)}to{opacity:1;transform:none}}
+@keyframes spu{from{opacity:0;transform:translateY(90%)}to{opacity:1;transform:none}}
+@keyframes spf{from{opacity:1;transform:rotate(0)}to{opacity:1;transform:rotate(calc((var(--i) - 3)*15deg))}}
+@container (min-aspect-ratio:1/1){#spl .sw{--s:min(calc(var(--vw,100vw)/760),calc(var(--vh,100vh)/350));flex-direction:row;gap:calc(20*var(--s))}#spl .sj{width:calc(165*var(--s))}}
+@media(prefers-reduced-motion:reduce){#spl.go .sj,#spl.go b{animation:none;opacity:1}#spl.go .sf img{animation:none;opacity:1;transform:rotate(calc((var(--i) - 3)*15deg))}}
+</style><div id="spl" aria-hidden="true"><div class="sw"><div class="st"><img class="sj" src="spl/joker.webp" alt=""><b>DURAK</b></div><div class="sf"><img src="spl/1.webp" alt="" style="--i:0"><img src="spl/2.webp" alt="" style="--i:1"><img src="spl/3.webp" alt="" style="--i:2"><img src="spl/4.webp" alt="" style="--i:3"><img src="spl/5.webp" alt="" style="--i:4"><img src="spl/6.webp" alt="" style="--i:5"><img src="spl/7.webp" alt="" style="--i:6"></div></div></div><script>
+(()=>{const d=document.getElementById('spl');let on='';
+  try{on=localStorage.getItem('osess')}catch(e){}
+  if(on||window.NOSPL)return d.remove();   /* идёт онлайн-партия: сразу за стол */
+  let gone=false;const bye=()=>{if(gone)return;gone=true;d.classList.add('bye');setTimeout(()=>d.remove(),420)};
+  let went=false;const go=()=>{if(went)return;went=true;d.classList.add('go');setTimeout(bye,2900)};
+  Promise.all([...d.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(go);
+  setTimeout(go,1800);d.onclick=bye;
+})();
+</script><!--/SPL--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="p0" viewBox="0 0 24 24"><path d="M12 2C12 2 4 8 4 13.5a4.2 4.2 0 0 0 7.2 2.9C11 18.5 10.3 20.3 8.8 22h6.4c-1.5-1.7-2.2-3.5-2.4-5.6A4.2 4.2 0 0 0 20 13.5C20 8 12 2 12 2z"/></symbol>
 <symbol id="p1" viewBox="0 0 24 24"><path d="M12 21.5S4 16 4 10.3a4.3 4.3 0 0 1 8-2.2 4.3 4.3 0 0 1 8 2.2C20 16 12 21.5 12 21.5z"/></symbol>
 <symbol id="p2" viewBox="0 0 24 24"><path d="M12 2l7.5 10L12 22 4.5 12z"/></symbol>
