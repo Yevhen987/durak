@@ -255,7 +255,9 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .av img.frimg{position:absolute;left:50%;top:50%;width:calc(100% / var(--hf));height:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none;z-index:1;border-radius:0;object-fit:contain}
 .av:has(>.frgl){isolation:isolate}.av img.frgl{z-index:-1;filter:drop-shadow(0 0 calc(var(--avs,44px)*.05) var(--g1)) drop-shadow(0 0 calc(var(--avs,44px)*.13) var(--g2)) drop-shadow(0 0 calc(var(--avs,44px)*.2) var(--g2));animation:frgl 1.2s ease-in-out infinite alternate;will-change:opacity}
 @keyframes frgl{from{opacity:.12}to{opacity:1}}
-.av.fr-glow{--g1:#fff0b0;--g2:#ffb400}.av.fr-wings{--g1:#c4ecff;--g2:#1e9bff}.av.fr-rose{--g1:#ffb3e0;--g2:#ff2fa0}.av.fr-laurel{--g1:#ffe08a;--g2:#ff9d00}.av.fr-blaze{--g1:#ffb02e;--g2:#ff4a12}.av.fr-club{--g1:#ffc08a;--g2:#ff5a2a}
+.av.fr-storm{--hf:0.551;--fm:0.325;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm));--g1:#a8dcff;--g2:#1e78ff}.av.fr-mage{--hf:0.57;--fm:0.302;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm));--g1:#e3b0ff;--g2:#9a1eff}.av.fr-champ{--hf:0.565;--fm:0.307;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm));--g1:#ffe9a0;--g2:#ffae00}.av.fr-demon{--hf:0.561;--fm:0.313;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm));--g1:#ff9a5a;--g2:#ff2400}.av.fr-jade{--hf:0.584;--fm:0.285;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm));--g1:#a5ffc4;--g2:#12e05c}.av.fr-phoenix{--hf:0.612;--fm:0.253;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
+/* Феникс: радужное сияние медленно вращается */
+.av:has(>.frrb){isolation:isolate}.av .frrb{position:absolute;left:50%;top:50%;width:calc(126% / var(--hf));aspect-ratio:1;margin:calc(-63% / var(--hf)) 0 0 calc(-63% / var(--hf));z-index:-1;pointer-events:none;animation:frgl 1.6s ease-in-out infinite alternate}.av .frrb i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff2d55,#ff9d00,#ffe600,#2dff6a,#00d5ff,#4a5cff,#c02bff,#ff2d55);-webkit-mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);animation:frrb 5s linear infinite;will-change:transform}@keyframes frrb{to{transform:rotate(1turn)}}
 .av em{z-index:2}
 .hd b small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
 </style></head>
@@ -1023,7 +1025,7 @@ function openAccount(view){
     <input id="a2" ${IN} type="password" placeholder="${_t('Новый пароль')}" autocomplete="new-password">
     <input id="a3" ${IN} type="password" placeholder="${_t('Повторите пароль')}" autocomplete="new-password">
     ${err}<button class="btn" id="ago">${_t('Сменить пароль')}</button>${link(_t('Назад ко входу'),'login')}`;
-  else if(view==='profile'&&ACC)h=`<div class="av${frCls(ACC.uid)}" style="--avs:88px;margin:0 auto;width:88px;height:88px;font-size:46px;cursor:pointer" onclick="document.getElementById('avf').click()" title="${_t('Сменить фото')}">${avImg(ACC.uid,'🙂')}${frImg(frameOf(ACC.uid))}<em style="right:-8px;bottom:-6px;font-size:15px;padding:3px 6px">📷</em></div>
+  else if(view==='profile'&&ACC)h=`<div class="av${frCls(ACC.uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px;cursor:pointer" onclick="document.getElementById('avf').click()" title="${_t('Сменить фото')}">${avImg(ACC.uid,'🙂')}${frImg(frameOf(ACC.uid))}<em style="right:-8px;bottom:-6px;font-size:15px;padding:3px 6px">📷</em></div>
     <input type="file" id="avf" accept="image/*" style="display:none">
     <div style="display:flex;gap:14px;justify-content:center">${link(_t('Сменить фото'),'#avf')}${AVC[ACC.uid]?`<button onclick="avRemove()" style="background:none;border:0;color:#ffb3b3;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:underline">${_t('Удалить фото')}</button>`:''}</div>
     <div id="averr" class="nm" style="color:#ffb3b3;min-height:0"></div>
@@ -1073,11 +1075,12 @@ function showCode(code,bonus){
   done.onclick=()=>closeAccount();
 }
 /* ===== SHOP: frames + table skins ===== */
-const FRAME_KZ=1500,WIN_KZ=30;
+const FRAME_KZ=1500,GLOW_KZ=3000,WIN_KZ=30;
 /* серия побед подряд: на 5-й +5 козырей, на 10-й +10, на 15-й +15 и так далее; проигрыш обнуляет, ничья не меняет. То же проверяют правила базы */
 const serBonus=n=>n>0&&n%5===0?n:0;
 const plWin=n=>_n(n,'победа|победы|побед');
 const FRAMES=[
+  {id:'storm',n:_t('Молния'),img:1,kz:GLOW_KZ},{id:'mage',n:_t('Чародей'),img:1,kz:GLOW_KZ},{id:'champ',n:_t('Чемпион'),img:1,kz:GLOW_KZ},{id:'demon',n:_t('Демон'),img:1,kz:GLOW_KZ},{id:'jade',n:_t('Нефрит'),img:1,kz:GLOW_KZ},{id:'phoenix',n:_t('Феникс'),img:1,kz:GLOW_KZ},
   {id:'silver',n:_t('Серебро'),kz:FRAME_KZ},{id:'gold',n:_t('Золото'),kz:FRAME_KZ},{id:'neon',n:_t('Неон'),kz:FRAME_KZ},{id:'ice',n:_t('Лёд'),kz:FRAME_KZ},
   {id:'emerald',n:_t('Изумруд'),kz:FRAME_KZ},{id:'fire',n:_t('Огонь'),kz:FRAME_KZ},{id:'royal',n:_t('Королевская'),kz:FRAME_KZ},{id:'rainbow',n:_t('Радуга'),kz:FRAME_KZ}];
 const SKIN_KZ=1000;
@@ -1107,8 +1110,8 @@ const LKC={},LKB={},LKW={};
 let myFrame='',mySkin='',myBack='',shopTab='f';
 try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||'';myBack=localStorage.getItem('cback')||''}catch(e){}
 /* рамки с мигающим свечением; задержка по часам, чтобы мигание не сбивалось при перерисовке */
-const FRGLOW=new Set();
-const frImg=id=>{const f=FRAMES.find(x=>x.id===id);return f&&f.img?(FRGLOW.has(id)?`<img class="frimg frgl" src="frames/${id}.webp" alt="" style="animation-delay:-${Date.now()%2400}ms">`:'')+`<img class="frimg" src="frames/${id}.webp" alt="">`:''};
+const FRGLOW=new Set(['storm','mage','champ','demon','jade']);
+const frImg=id=>{const f=FRAMES.find(x=>x.id===id);return f&&f.img?(id==='phoenix'?`<span class="frrb" style="animation-delay:-${Date.now()%3200}ms"><i style="animation-delay:-${Date.now()%5000}ms"></i></span>`:'')+(FRGLOW.has(id)?`<img class="frimg frgl" src="frames/${id}.webp" alt="" style="animation-delay:-${Date.now()%2400}ms">`:'')+`<img class="frimg" src="frames/${id}.webp" alt="">`:''};
 const owns=key=>!!(ACC&&(ACC.dev||(ACC.inv&&ACC.inv[key])));
 function applySkin(){document.documentElement.dataset.skin=mySkin&&owns('s_'+mySkin)?mySkin:''}
 function lkLoad(uid){
@@ -1739,7 +1742,7 @@ function playerDraw(){
     :`<button class="btn" onclick="playerFriend()"${req==='wait'?' disabled':''}>${_t('Добавить в друзья')}</button>${req==='err'?('<div class="nm" style="color:#ffb3b3">'+_t('Не получилось. Проверьте интернет.')+'</div>'):''}`;
   d.innerHTML=`<div class="box" style="position:relative;width:min(340px,calc(var(--vw,100vw) - 32px));box-sizing:border-box;gap:14px">
     <button class="ic" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="${_t('Закрыть')}">✕</button>
-    <div class="av${frCls(uid)}" style="--avs:88px;margin:0 auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}</div>
+    <div class="av${frCls(uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}</div>
     <div class="big">${esc(nick)}${ADMINS[uid]?' '+DEVB:''}</div>
     ${giftHTML()}
     ${!uid?('<div class="nm" style="font-size:15px">'+_t('Играет как гость, поэтому статистики нет.')+'</div>')
