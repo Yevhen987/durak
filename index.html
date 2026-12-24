@@ -263,6 +263,11 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .av:has(>.frrb){isolation:isolate}.av .frrb{position:absolute;left:50%;top:50%;width:calc(126% / var(--hf));aspect-ratio:1;margin:calc(-63% / var(--hf)) 0 0 calc(-63% / var(--hf));z-index:-1;pointer-events:none;animation:frgl 1.6s ease-in-out infinite alternate}.av .frrb i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--cg,#ff2d55,#ff9d00,#ffe600,#2dff6a,#00d5ff,#4a5cff,#c02bff,#ff2d55));-webkit-mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);animation:frrb 5s linear infinite;will-change:transform}@keyframes frrb{to{transform:rotate(1turn)}}
 .av em{z-index:2}
 #mmb.two{flex-wrap:wrap;gap:0 8px;border-radius:14px;padding:5px 6px 4px}#mmb.two i{display:none}#mmb.two span{flex:1 0 100%;text-align:center;min-width:0}
+.tut{position:fixed;z-index:44;transform:translate(-50%,-100%);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 8px;border-radius:18px;border:2px solid transparent;background:linear-gradient(#26262b,#0b0b0d) padding-box,linear-gradient(#fff0a8,#e59a10 45%,#8a4a00 60%,#ffd75a) border-box;box-shadow:0 8px 24px #000b;color:#fff;animation:pop .3s ease-out}
+.tut img{width:60px;height:60px;object-fit:contain;flex:none}.tut p{margin:0 0 7px;font-size:14.5px;line-height:1.32}.tut span{display:flex;align-items:center;gap:14px}.tut .btn{padding:7px 18px;font-size:15px}.tutS{background:none;border:0;color:#ffd54a;font:600 13.5px system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
+.tutR{position:fixed;z-index:43;box-sizing:border-box;border:3px solid #ffd54a;border-radius:14px;pointer-events:none;animation:tutR .8s ease-in-out infinite alternate}@keyframes tutR{from{box-shadow:0 0 4px #ffd54a55}to{box-shadow:0 0 20px #ffd54acc}}
+.tutR i{position:absolute;border:13px solid transparent}.tutR.d i{left:50%;bottom:100%;margin-left:-13px;border-top:17px solid #ffd54a;border-bottom:0;animation:tutD .6s ease-in-out infinite alternate}.tutR.l i{top:50%;left:100%;margin-top:-13px;border-right:17px solid #ffd54a;border-left:0;animation:tutL .6s ease-in-out infinite alternate}@keyframes tutD{from{transform:translateY(-12px)}to{transform:translateY(-3px)}}@keyframes tutL{from{transform:translateX(12px)}to{transform:translateX(3px)}}
+[data-lay=s] .tut{padding:6px 12px 6px 6px}[data-lay=s] .tut img{width:46px;height:46px}[data-lay=s] .tut p{font-size:13px;line-height:1.25;margin-bottom:4px}[data-lay=s] .tut .btn{padding:5px 14px;font-size:14px}
 .plq{position:fixed;z-index:45;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;padding:11px 26px 11px 17px;border-radius:44px;border:4px solid transparent;font:900 32px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:0 2px 3px #0009;white-space:nowrap;pointer-events:none;box-shadow:0 10px 26px #000b,inset 0 2px 0 #fff5;animation:plq 2.1s both}
 .plq.take{background:linear-gradient(#ff4a3c,#b00d12) padding-box,linear-gradient(#fff0a8,#e59a10 45%,#8a4a00 60%,#ffd75a) border-box}.plq.bito{background:linear-gradient(#34c95c,#0a7a30) padding-box,linear-gradient(#fff0a8,#e59a10 45%,#8a4a00 60%,#ffd75a) border-box}
 .plq svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 3px #000a)}[data-lay=s] .plq{font-size:26px;padding:8px 20px 8px 13px}[data-lay=s] .plq svg{width:36px;height:36px}
@@ -1620,7 +1625,7 @@ function menuItems(){
   if(!INSTALLED())common.push([ico('inst'),_t('Установить игру'),_t('на экран'),'openInstall()',1]);
   if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1]];
   return [[ico('neu'),_t('Новая игра'),'','init()',1],[ico('net'),_t('Онлайн-игра'),('2–4 '+_t('игрока')),'lobby()',1],[MM?'⏹':ico('bolt'),MM?_t('Остановить поиск'):_t('Быстрая игра'),MM?'':_t('с живым игроком'),MM?'mmStop()':'mmStart()',1],
-    [ico('mode'),_t('Режим'),perev?_t('переводной'):_t('подкидной'),'setMode();modeToast()',1],[ico('hint'),_t('Подсказка'),'','showHint()',1],...common,[ico('exit'),_t('Выйти из игры'),'','exitGame()',1]];
+    [ico('mode'),_t('Режим'),perev?_t('переводной'):_t('подкидной'),'setMode();modeToast()',1],[ico('hint'),_t('Подсказка'),'','showHint()',1],[ico('ask'),_t('Обучение'),'','tutStart()',1],...common,[ico('exit'),_t('Выйти из игры'),'','exitGame()',1]];
 }
 function menuHTML(){
   return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small hidden>${esc(sub)}</small></button>`).join('');
@@ -2297,6 +2302,54 @@ document.addEventListener('touchmove',e=>{
       if(!document.documentElement.dataset.rot)for(let n=e.target;n&&n.nodeType===1&&n!==document.body;n=n.parentElement)if(n.scrollTop>0){st=2;break}}}
   if(st===3&&e.cancelable)e.preventDefault();
 },{passive:false})}
+/* ===== ОБУЧЕНИЕ: джокер объясняет правила по ходу первой партии с ботом. Каждая подсказка показывается один раз =====
+   в памяти устройства tut = пройденные подсказки через запятую */
+const TUT={
+  goal:[()=>_t('Избавьтесь от всех карт первым: кто остался с картами, тот дурак. Вот козырь, он бьёт любую другую масть.'),'.deckbox','l'],
+  atk:[()=>_t('Ваш ход! Нажмите на карту внизу или смахните её вверх.'),'.hand','d'],
+  def:[()=>_t('Вас атакуют! Побейте старшей картой той же масти или козырем. Нечем? Нажмите «Беру».'),'.hand','d'],
+  add:[()=>_t('Бот отбился. Можно подкинуть карту, если такая же уже есть на столе: шестёрку к шестёрке. Нечего? Нажмите «Бито».'),'.acts .btn','d'],
+  xfer:[()=>_t('Можно и перевести: положите такую же карту, и отбиваться будет бот.'),'.hand','d']};
+let tutSeen=null,tutCur='',tutAt=0,tutWait='',tutWaitAt=0;
+const tutSave=()=>{try{localStorage.setItem('tut',[...tutSeen].join())}catch(e){}};
+function tutLoad(){let v=null;try{v=localStorage.getItem('tut')}catch(e){}tutSeen=new Set(v?v.split(','):[]);
+  if(v===null&&wins+losses>0){Object.keys(TUT).forEach(k=>tutSeen.add(k));tutSave()}}   // уже играл раньше: не учим
+function tutStart(){tutHide();tutSeen=new Set(['on']);tutSave();init()}
+function tutHide(){tutCur='';document.querySelectorAll('.tut,.tutR').forEach(e=>e.remove())}
+function tutDone(k){tutHide();if(!k)return;tutSeen.add(k);tutSave();
+  if(k!=='xfer'&&['goal','atk','def','add'].every(x=>tutSeen.has(x))&&!tutSeen.has('fin')){tutSeen.add('fin');tutSave();frToast(_t('Обучение пройдено. Удачи!'))}}
+function tutSkip(){tutHide();Object.keys(TUT).forEach(k=>tutSeen.add(k));tutSeen.add('fin');tutSave()}
+function tutNow(){
+  if(G||(mode!=='pAtk'&&mode!=='pDef'))return '';
+  if(!tutSeen.has('goal'))return 'goal';
+  if(mode==='pAtk')return table.length?(tutSeen.has('add')?'':'add'):tutSeen.has('atk')?'':'atk';
+  if(!tutSeen.has('def'))return 'def';
+  return !tutSeen.has('xfer')&&P.some(c=>canXfer(c,B.length))?'xfer':'';
+}
+function tutTick(){
+  if(!tutSeen)tutLoad();
+  if(!tutCur&&Object.keys(TUT).every(k=>tutSeen.has(k)))return;
+  if(document.querySelector('.ov,.menu,#spl,#byeov,#chatp'))return tutHide();   // открыто окно: подсказка подождёт
+  if(ACC&&ACC.st&&ACC.st.g>0&&!tutSeen.has('on')&&!tutSeen.has('fin'))return tutSkip();   // опытный игрок на новом телефоне
+  const k=tutNow();
+  if(tutCur&&k!==tutCur)return tutDone(Date.now()-tutAt>900?tutCur:'');   // сходил сам, значит понял
+  if(!k){tutWait='';return}
+  if(!tutCur){
+    if(tutWait!==k){tutWait=k;tutWaitAt=Date.now();return}
+    if(Date.now()-tutWaitAt<800)return;
+    const e=document.createElement('div');e.className='tut';e.setAttribute('role','status');
+    e.innerHTML=`<img src="${JOKER}" alt=""><div><p>${TUT[k][0]()}</p><span><button class="btn" onclick="tutDone('${k}')">${_t('Понятно')}</button><button class="tutS" onclick="tutSkip()">${_t('Пропустить')}</button></span></div>`;
+    const q=document.createElement('div');q.className='tutR '+TUT[k][2];q.innerHTML='<i></i>';document.body.append(q,e);tutCur=k;tutAt=Date.now();
+  }
+  const e=document.querySelector('.tut'),q=document.querySelector('.tutR'),T=document.querySelector('main .table'),x=document.querySelector('main '+TUT[k][1]);if(!e||!T)return;
+  const t=lrect(T.getBoundingClientRect());e.style.left=t.left+t.width/2+'px';const lay=document.documentElement.dataset.lay||'',ac=document.querySelector('main .acts'),low=t.top+t.height-8;
+  e.style.top=(ac&&lay!=='s'&&lay!=='l'?Math.max(low,Math.min(low+50,lrect(ac.getBoundingClientRect()).top-34)):low)+'px';e.style.width=Math.min(t.width-20,430)+'px';
+  q.style.display=x?'':'none';if(!x)return;
+  let b=lrect(x.getBoundingClientRect());
+  if(TUT[k][1]==='.hand'){const c=[...x.querySelectorAll('.c')].map(v=>lrect(v.getBoundingClientRect()));if(c.length){const l=Math.min(...c.map(v=>v.left)),w=Math.max(...c.map(v=>v.left+v.width)),y=Math.min(...c.map(v=>v.top)),h=Math.max(...c.map(v=>v.top+v.height));b={left:l,top:y,width:w-l,height:h-y}}}
+  q.style.cssText=`left:${b.left-6}px;top:${b.top-6}px;width:${b.width+12}px;height:${b.height+12}px`;
+}
+setInterval(tutTick,250);
 init();oResume();if(INVLINK)openInstall(true);
 applySkin();getAuth();onlStart();authReady.then(()=>{try{if(!ACC&&!localStorage.getItem('oname')){if(document.getElementById('instov'))instDone=()=>openAccount('welcome');else openAccount('welcome')}}catch(e){}});setTimeout(()=>authReadyRes(),8000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
