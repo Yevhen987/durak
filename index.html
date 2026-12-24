@@ -627,7 +627,7 @@ function botDefend(){
       auto=!P.length||table.length>=limit;
     }else{plate('take');plqDone=true;mode='bTake';msg=_t('Бот берёт карты. Можете подкинуть, затем «Готово».')}
     render();
-    if(auto)later(()=>endRound(false),800);
+    if(auto)later(()=>endRound(false),2000);
   },700);
 }
 function botAdd(){
@@ -638,7 +638,7 @@ function botAdd(){
     if(ok.length&&table.length<limit){
       B.splice(B.indexOf(ok[0]),1);table.push({a:ok[0]});mode='pDef';
       msg=(perev?_t('Бот подкинул. Отбейтесь, переведите или возьмите.'):_t('Бот подкинул. Отбейтесь или возьмите.'));render();
-    }else endRound(false);
+    }else later(()=>endRound(false),1000); // дать рассмотреть карты перед отбоем
   },700);
 }
 function take(){
@@ -2023,7 +2023,7 @@ function txDoc(r,fn){
   return (async()=>{const s=await r.get();if(!s.exists)return;const v=fn(s.data());if(v!==undefined&&v!==null)await r.set(v)})();
 }
 async function oAct(fn,quiet){
-  if(!G||!oref)return;
+  if(!G||!oref||HOLD)return;
   const e=fn(structuredClone(G));if(e)return oSay(e);
   try{
     await txDoc(oref,raw=>{if(!raw)return raw;const g=norm(raw);if(fn(g))return;settle(g);g.tt=mmNow();return clean(g)});
@@ -2098,9 +2098,29 @@ function oWatch(code){
   if(MM)mmStop();
   chatReset();
   ocode=normCode(code);try{localStorage.setItem('osess',ocode+me)}catch(e){}if(ounsub)ounsub();
-  ounsub=oref.onSnapshot(s=>{
-    if(!s.exists)return;
-    const g=norm(s.data()),prev=G;
+  const un=oref.onSnapshot(s=>{
+    if(!s.exists)return;const g=norm(s.data());
+    if(HOLD)return void HOLD.push(g);
+    const h=holdBeat(G,g);if(!h)return oState1(g);
+    /* последней картой отбились, и стол сразу ушёл в отбой: показываем её две секунды, потом играем дальше */
+    if(g.end===String(me)&&ACC&&g.u[me]===ACC.uid)resAdd(g,me); // проигрыш записываем сразу, чтобы победа соперника не ждала
+    HOLD=[g];G=h;onote=_t('Бито.');oRender();
+    holdT=setTimeout(()=>{const q=HOLD;HOLD=null;q.forEach(oState1)},HOLD_MS);
+  },()=>{$a().textContent=_t('Ошибка связи с игрой.')});
+  ounsub=()=>{un();clearTimeout(holdT);HOLD=null};
+}
+const HOLD_MS=2000;let HOLD=null,holdT=0;
+/* было: одна непобитая карта на столе; стало: стол пуст, и у отбивающегося одна карта ушла не в руки и не в колоду, значит ею и побили */
+function holdBeat(a,b){
+  if(!a||a.id!==b.id||!a.ready||a.end||a.take||!a.table.length||b.table.length||b.to||b.kk.some((v,i)=>v!==a.kk[i]))return null;
+  const o=a.table.filter(t=>!t.d);if(o.length!==1)return null;
+  const has=new Set([...b.deck,...b.h.flat()].map(ck)),d=a.h[a.def].filter(c=>!has.has(ck(c)));
+  if(d.length!==1||!oB(a,o[0].a,d[0]))return null;
+  const h=structuredClone(a);h.table.find(t=>!t.d).d=d[0];h.h[h.def]=h.h[h.def].filter(c=>ck(c)!==ck(d[0]));h.pass[me]=true;return h;
+}
+/* пришло новое состояние стола */
+function oState1(g){
+    const prev=G;
     if(prev&&JSON.stringify({...prev,c:0})===JSON.stringify({...g,c:0})&&JSON.stringify(prev.c)!==JSON.stringify(g.c)){G=g;chatOn(g);return}
     onote='';
     if(prev&&prev.table.length&&!g.table.length){const k0=ck(prev.table[0].a),tk=prev.take||(g.h[prev.def]||[]).some(c=>ck(c)===k0); // взял сразу, если подкинуть нечего
@@ -2112,7 +2132,6 @@ function oWatch(code){
     if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np&&!(g.to&&+g.end===me&&!toFair(prev)))resAdd(g,me);
     if(prev&&prev.id===g.id&&!prev.end)g.kk.forEach((v,i)=>{if(v!==1||prev.kk[i])return;if(i===me){if(!g.end&&toFair(prev))resLost(g,me)}else if(!g.end)frToast(_t('{0} выбыл. Играем дальше без него.',pn(g,i)))});
     G=g;oRender();giftOn(prev,g);chatOn(g);
-  },()=>{$a().textContent=_t('Ошибка связи с игрой.')});
 }
 function oPlay(i){oAct(g=>mvPlay(g,me,i))}
 function oTake(){oAct(g=>mvTake(g,me))}
@@ -2165,7 +2184,7 @@ function kick(g,i){
 }
 function turnTick(){
   const e=document.querySelector('.tmr'),g=G,w=turnOf(g);
-  if(!w||!oref){if(e)e.textContent='';return}
+  if(!w||!oref||HOLD){if(e)e.textContent='';return}
   const k=g.id+'|'+g.tt+'|'+w.i;if(turnSeen.k!==k)turnSeen={k,i:w.i,t:Date.now()};
   const left=g.tt+w.ms-mmNow(),mineT=w.L?w.L.includes(me):w.i===me;
   if(e){const s=Math.max(0,Math.ceil(left/1000));e.textContent=g.tt&&left<=w.ms+5e3?(s/60|0)+':'+String(s%60).padStart(2,'0'):'';e.classList.toggle('hot',s<=15)}
