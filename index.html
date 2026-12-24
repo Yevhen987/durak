@@ -725,13 +725,12 @@ try{localStorage.removeItem('table')}catch(e){}
 try{perev=localStorage.getItem('perev')==='1';muted=localStorage.getItem('muted')==='1'}catch(e){}
 try{const s=(localStorage.getItem('score')||'0:0').split(':');wins=+s[0]||0;losses=+s[1]||0}catch(e){}
 /* ===== BACKGROUND ===== */
-const BGS=[['waves',_t('серые волны'),.35,1.5],['gears',_t('шестерёнки'),.15,0],['honey',_t('розовые соты'),.25,0],['teal',_t('бирюзовые волны'),.25,1.5],
-  ['leather',_t('зелёная кожа'),.3,0],['silk',_t('сиреневый шёлк'),.5,0],['neon',_t('неон'),.3,1],['redhex',_t('красные соты'),.2,1]];
+const BGS=[['cosmos',_t('звёзды'),.05,0],['nebula',_t('ночные огни'),.05,0],['mosaic',_t('зелёная мозаика'),.42,0],['lotus',_t('золотой лотос'),.5,0],['ice',_t('светлый лёд'),.52,0]];
 let bgi=0;
 try{const v=localStorage.getItem('bgn');if(v==='off'||(!v&&localStorage.getItem('bg')==='off'))bgi=-1;else{const k=BGS.findIndex(b=>b[0]===v);if(k>=0)bgi=k}}catch(e){}
 function applyBg(){
   const r=document.documentElement;r.classList.toggle('bgimg',bgi>=0);
-  if(bgi>=0){const b=BGS[bgi];r.style.setProperty('--bgimg',`url(bg/${b[0]}.jpg)`);r.style.setProperty('--bgdim',b[2]);r.style.setProperty('--bgblur',b[3]+'px')}
+  if(bgi>=0){const b=BGS[bgi];r.style.setProperty('--bgimg',`url(fon/${b[0]}.jpg)`);r.style.setProperty('--bgdim',b[2]);r.style.setProperty('--bgblur',b[3]+'px')}
 }
 applyBg();
 function setBg(){bgi=bgi+1>=BGS.length?-1:bgi+1;applyBg();try{localStorage.setItem('bgn',bgi<0?'off':BGS[bgi][0])}catch(e){}}
