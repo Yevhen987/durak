@@ -263,10 +263,10 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .av:has(>.frrb){isolation:isolate}.av .frrb{position:absolute;left:50%;top:50%;width:calc(126% / var(--hf));aspect-ratio:1;margin:calc(-63% / var(--hf)) 0 0 calc(-63% / var(--hf));z-index:-1;pointer-events:none;animation:frgl 1.6s ease-in-out infinite alternate}.av .frrb i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--cg,#ff2d55,#ff9d00,#ffe600,#2dff6a,#00d5ff,#4a5cff,#c02bff,#ff2d55));-webkit-mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);animation:frrb 5s linear infinite;will-change:transform}@keyframes frrb{to{transform:rotate(1turn)}}
 .av em{z-index:2}
 #mmb.two{flex-wrap:wrap;gap:0 8px;border-radius:14px;padding:5px 6px 4px}#mmb.two i{display:none}#mmb.two span{flex:1 0 100%;text-align:center;min-width:0}
-.plq{position:fixed;z-index:45;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;padding:11px 26px 11px 17px;border-radius:44px;border:4px solid transparent;font:900 32px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:0 2px 3px #0009;white-space:nowrap;pointer-events:none;box-shadow:0 10px 26px #000b,inset 0 2px 0 #fff5;animation:plq 1.25s both}
+.plq{position:fixed;z-index:45;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;padding:11px 26px 11px 17px;border-radius:44px;border:4px solid transparent;font:900 32px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:0 2px 3px #0009;white-space:nowrap;pointer-events:none;box-shadow:0 10px 26px #000b,inset 0 2px 0 #fff5;animation:plq 2.1s both}
 .plq.take{background:linear-gradient(#ff4a3c,#b00d12) padding-box,linear-gradient(#fff0a8,#e59a10 45%,#8a4a00 60%,#ffd75a) border-box}.plq.bito{background:linear-gradient(#34c95c,#0a7a30) padding-box,linear-gradient(#fff0a8,#e59a10 45%,#8a4a00 60%,#ffd75a) border-box}
 .plq svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 3px #000a)}[data-lay=s] .plq{font-size:26px;padding:8px 20px 8px 13px}[data-lay=s] .plq svg{width:36px;height:36px}
-@keyframes plq{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}26%,76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+@keyframes plq{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}11%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}18%,84%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.plq{animation:none}}
 #byeov{position:fixed;inset:0;z-index:90;background:radial-gradient(#0004,#000b),#06110c url(fon/cosmos.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;animation:pop .3s ease-out}#byeov img{height:min(200px,calc(var(--vh,100vh)*.36));filter:drop-shadow(0 8px 18px #000a)}#byeov b{font-size:34px;font-weight:900;color:#ffc72e;text-shadow:0 3px 8px #000b}#byeov span{font-size:17px;opacity:.85}#byeov .btn{margin-top:8px}
 .awr{display:flex;justify-content:center;gap:10px}.awr>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;opacity:.55}.awr img{width:48px;height:48px;object-fit:contain;filter:grayscale(1) brightness(.45)}.awr .got{opacity:1}.awr .got img{filter:drop-shadow(0 2px 4px #0008)}.awr small{font-size:12px}.awb{gap:12px;min-width:240px}.awb img{width:min(190px,calc(var(--vh,100vh)*.36));margin:0 auto;animation:rzin .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 6px 14px #0009)}.awb .nm{font-size:20px;font-weight:800;color:#ffd54a}
@@ -442,7 +442,7 @@ function say(m){msg=m;render()}
 let pillK='',pillT0=0,pillTm=0;
 function pillHTML(t,k,tm){
   const key=t+'|'+k,now=Date.now();if(key!==pillK){pillK=key;pillT0=now}
-  const left=(t.length>45?4500:2600)-(now-pillT0);clearTimeout(pillTm);
+  const left=(t.length>45?5500:3600)-(now-pillT0);clearTimeout(pillTm);
   if(left>0)pillTm=setTimeout(()=>document.querySelector('.pill')?.classList.add('gone'),left);
   return `<div class="pill${left>0?'':' gone'}"><span class="pt">${t}</span>${tm?'<b class="tmr"></b>':''}</div>`;
 }
@@ -689,7 +689,7 @@ function plate(kind){setTimeout(()=>{
   const q=lrect(t.getBoundingClientRect()),e=document.createElement('div');e.className='plq '+kind;e.setAttribute('aria-hidden','true');
   e.innerHTML=PLQ[kind]+'<b>'+(kind==='take'?_t('Беру'):_t('Бито'))+'</b>';
   e.style.left=q.left+q.width/2+'px';e.style.top=q.top+q.height/2+'px';
-  document.body.appendChild(e);setTimeout(()=>e.remove(),1250);
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2100);
 },0)}
 function sweepFX(kind){
   const box=document.querySelector('.tcards');if(!box)return;
