@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14452c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon2-apple-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon2-192.png"><title>Durak</title>
+<meta name="theme-color" content="#14452c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon3-apple-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon3-192.png"><title>Durak</title>
 <meta name="description" content="Карточная игра «Дурак»: с друзьями онлайн или с ботом. Бесплатно, без скачивания из магазина.">
-<meta property="og:type" content="website"><meta property="og:title" content="Дурак — карточная игра"><meta property="og:description" content="Играйте с друзьями онлайн или с ботом. Можно установить на телефон."><meta property="og:url" content="https://yevhen987.github.io/durak/"><meta property="og:image" content="https://yevhen987.github.io/durak/icon2-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:type" content="website"><meta property="og:title" content="Дурак — карточная игра"><meta property="og:description" content="Играйте с друзьями онлайн или с ботом. Можно установить на телефон."><meta property="og:url" content="https://yevhen987.github.io/durak/"><meta property="og:image" content="https://yevhen987.github.io/durak/icon3-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <style>
 :root{--bg:#14452c;--fg:#fff;--felt1:#2f8f5d;--felt2:#1a5a39;--wood:#5a3a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2f1f}}
@@ -1471,7 +1471,7 @@ function instDraw(){
     :navigator.maxTouchPoints>0?[_t('Нажмите меню браузера — три точки вверху.'),_t('Выберите «Установить приложение» или «Добавить на главный экран».'),_t('Подтвердите установку.')]
     :[_t('Откройте игру в Chrome или Edge.'),_t('Нажмите значок установки справа в адресной строке.'),_t('Подтвердите установку.')];
   d.innerHTML=`<div class="box inst"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="instClose()" aria-label="${_t('Закрыть')}">${ico('close')}</button>
-    <img class="ico" src="icon2-192.png" alt=""><div class="big">${instInv?_t('Вас зовут в «Дурака»!'):_t('Установить игру')}</div>
+    <img class="ico" src="icon3-192.png" alt=""><div class="big">${instInv?_t('Вас зовут в «Дурака»!'):_t('Установить игру')}</div>
     ${instHow?`<ol>${how.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<div class="nm" style="font-size:16px">${_t('Игра появится на экране, как обычное приложение. Это бесплатно и почти не занимает места.')}</div><button class="btn" id="instB" onclick="instGo()">${ico('inst')} ${_t('Установить')}</button>`}
     ${instInv?`<button class="btn${instHow?'':' sec'}" onclick="instClose()">${_t('Играть сразу')}</button>`:''}</div>`;
 }
