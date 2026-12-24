@@ -252,17 +252,6 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .vipq{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #f5b301;background:#0006;color:#f5b301;font:800 18px system-ui,sans-serif;cursor:pointer;padding:0}.vipq.on{background:#f5b301;color:#2b2200}.vipi{background:#0007;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35}.vipc{position:relative;grid-column:1/-1;background:linear-gradient(160deg,#3a2c05,#15120a);border:2px solid #f5b301;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.vipt{background:#f5b301;color:#2b2200;font:900 16px system-ui,sans-serif;letter-spacing:2px;border-radius:10px;padding:3px 14px}
 .skinpv{width:100%}
 .skinpv .table{min-height:0;height:62px;padding:0;border-width:3px;border-radius:10px;position:relative;display:block}
-.av.fr-glow{--hf:0.66;--fm:0.206;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-wings{--hf:0.648;--fm:0.217;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-rose{--hf:0.573;--fm:0.298;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-blaze{--hf:0.715;--fm:0.159;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-laurel{--hf:0.585;--fm:0.284;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-club{--hf:0.553;--fm:0.323;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-star{--hf:0.559;--fm:0.316;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-jade{--hf:0.759;--fm:0.127;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-ruby{--hf:0.673;--fm:0.194;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-moon{--hf:0.527;--fm:0.359;border:0;border-radius:50%;margin:calc(var(--avs,44px) * var(--fm))}
-.av.fr-blade{--hf:0.717;--fm:0.158;border:0;border-radius:14%;margin:calc(var(--avs,44px) * var(--fm))}
 .av img.frimg{position:absolute;left:50%;top:50%;width:calc(100% / var(--hf));height:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none;z-index:1;border-radius:0;object-fit:contain}
 .av:has(>.frgl){isolation:isolate}.av img.frgl{z-index:-1;filter:drop-shadow(0 0 calc(var(--avs,44px)*.05) var(--g1)) drop-shadow(0 0 calc(var(--avs,44px)*.13) var(--g2)) drop-shadow(0 0 calc(var(--avs,44px)*.2) var(--g2));animation:frgl 1.2s ease-in-out infinite alternate;will-change:opacity}
 @keyframes frgl{from{opacity:.12}to{opacity:1}}
@@ -1084,12 +1073,11 @@ function showCode(code,bonus){
   done.onclick=()=>closeAccount();
 }
 /* ===== SHOP: frames + table skins ===== */
-const FRAME_KZ=1500,GLOW_KZ=3000,WIN_KZ=30;
+const FRAME_KZ=1500,WIN_KZ=30;
 /* серия побед подряд: на 5-й +5 козырей, на 10-й +10, на 15-й +15 и так далее; проигрыш обнуляет, ничья не меняет. То же проверяют правила базы */
 const serBonus=n=>n>0&&n%5===0?n:0;
 const plWin=n=>_n(n,'победа|победы|побед');
 const FRAMES=[
-  {id:'glow',n:_t('Сияние'),img:1,kz:GLOW_KZ},{id:'wings',n:_t('Крылья'),img:1,kz:GLOW_KZ},{id:'rose',n:_t('Роза'),img:1,kz:GLOW_KZ},{id:'blaze',n:_t('Пламя'),img:1,kz:GLOW_KZ},{id:'laurel',n:_t('Чемпион'),img:1,kz:GLOW_KZ},{id:'club',n:_t('Клуб'),img:1,kz:GLOW_KZ},{id:'star',n:_t('Звезда'),img:1},{id:'jade',n:_t('Нефрит'),img:1},{id:'ruby',n:_t('Рубин'),img:1},{id:'moon',n:_t('Луна'),img:1},{id:'blade',n:_t('Клинок'),img:1},
   {id:'silver',n:_t('Серебро'),kz:FRAME_KZ},{id:'gold',n:_t('Золото'),kz:FRAME_KZ},{id:'neon',n:_t('Неон'),kz:FRAME_KZ},{id:'ice',n:_t('Лёд'),kz:FRAME_KZ},
   {id:'emerald',n:_t('Изумруд'),kz:FRAME_KZ},{id:'fire',n:_t('Огонь'),kz:FRAME_KZ},{id:'royal',n:_t('Королевская'),kz:FRAME_KZ},{id:'rainbow',n:_t('Радуга'),kz:FRAME_KZ}];
 const SKIN_KZ=1000;
@@ -1119,7 +1107,7 @@ const LKC={},LKB={},LKW={};
 let myFrame='',mySkin='',myBack='',shopTab='f';
 try{myFrame=localStorage.getItem('frame')||'';mySkin=localStorage.getItem('skin')||'';myBack=localStorage.getItem('cback')||''}catch(e){}
 /* рамки с мигающим свечением; задержка по часам, чтобы мигание не сбивалось при перерисовке */
-const FRGLOW=new Set(['glow','wings','rose','laurel','blaze','club']);
+const FRGLOW=new Set();
 const frImg=id=>{const f=FRAMES.find(x=>x.id===id);return f&&f.img?(FRGLOW.has(id)?`<img class="frimg frgl" src="frames/${id}.webp" alt="" style="animation-delay:-${Date.now()%2400}ms">`:'')+`<img class="frimg" src="frames/${id}.webp" alt="">`:''};
 const owns=key=>!!(ACC&&(ACC.dev||(ACC.inv&&ACC.inv[key])));
 function applySkin(){document.documentElement.dataset.skin=mySkin&&owns('s_'+mySkin)?mySkin:''}
@@ -1128,7 +1116,7 @@ function lkLoad(uid){
   firebase.database().ref('looks/'+uid).on('value',s=>{const v=s.val()||{},f=FRAMES.some(x=>x.id===v.f)?v.f:'',b=BACKS.some(x=>x.id===v.b)?v.b:'';if(LKC[uid]===f&&LKB[uid]===b)return;LKC[uid]=f;LKB[uid]=b;if(G)oRender()},()=>{});
 }
 function frameOf(uid){
-  if(ACC&&uid===ACC.uid)return myFrame&&owns('f_'+myFrame)?myFrame:'';
+  if(ACC&&uid===ACC.uid)return myFrame&&FRAMES.some(x=>x.id===myFrame)&&owns('f_'+myFrame)?myFrame:'';
   if(!uid)return '';lkLoad(uid);return LKC[uid]||'';
 }
 const frCls=uid=>{const f=frameOf(uid);return f?' fr-'+f:''};
@@ -1201,7 +1189,7 @@ function openShop(){
     <div class="big">${ico('shop')} ${_t('Магазин')}</div>
     <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">${_t('Рамки')}</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">${_t('Колоды')}</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">${_t('Столы')}</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">${_t('Козыри')}</button><button class="segb wide${shopTab==='v'?' on':''}" onclick="shopTab='v';openShop()">VIP</button></div>
     <div class="shopgrid">${shopTab==='v'?vipCard():list.map(it=>shopItem(shopTab,it)).join('')}</div>
-    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?_t('Аккаунт разработчика: все товары доступны для проверки.'):shopTab==='v'?('VIP — '+_t('за реальные деньги, скоро.')):shopTab==='b'?_t('Рубашки — за козыри (+{0} за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.',WIN_KZ):shopTab==='s'?_t('Столы — за козыри (+{0} за победу над живыми игроками). Обычный зелёный стол бесплатный.',WIN_KZ):_t('Рамки с ценой — за козыри (+{0} за победу над живыми игроками). Остальные — за реальные деньги, скоро.',WIN_KZ)}${!ACC?(' '+_t('Для покупок нужен аккаунт.')):''}</div></div>`;
+    <div class="nm" style="font-size:12px">${ACC&&ACC.dev?_t('Аккаунт разработчика: все товары доступны для проверки.'):shopTab==='v'?('VIP — '+_t('за реальные деньги, скоро.')):shopTab==='b'?_t('Рубашки — за козыри (+{0} за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.',WIN_KZ):shopTab==='s'?_t('Столы — за козыри (+{0} за победу над живыми игроками). Обычный зелёный стол бесплатный.',WIN_KZ):_t('Рамки — за козыри (+{0} за победу над живыми игроками).',WIN_KZ)}${!ACC?(' '+_t('Для покупок нужен аккаунт.')):''}</div></div>`;
   const g=d.querySelector('.shopgrid');if(g&&keep)g.scrollTop=keep;
 }
 /* ===== VIP: 50 козырей в день, 30 дней =====
