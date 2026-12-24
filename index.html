@@ -1027,6 +1027,24 @@ async function accRecover(nick,code,pw,pw2){
   try{await firebase.database().ref('accounts/'+nickId(nick)).update(await sealCode(code,pw))}catch(e){return _t('Не удалось сохранить новый пароль.')}
   return '';
 }
+/* показать код ещё раз: он хранится зашифрованным, открыть его может только пароль игрока */
+async function accMyCode(pw){
+  if(!ACC)return {err:_t('Войдите в аккаунт.')};
+  if(!pw)return {err:_t('Введите пароль.')};
+  let v;try{v=(await firebase.database().ref('accounts/'+nickId(ACC.nick)).get()).val()}catch(e){}
+  if(!v||v.uid!==ACC.uid)return {err:_t('Нет связи с сервером игры.')};
+  try{return {code:await openCode(v,pw)}}catch(e){return {err:_t('Неверный пароль.')}}
+}
+const codeBox=c=>`<div style="font:700 17px ui-monospace,monospace;letter-spacing:.5px;white-space:nowrap;background:#0006;border:2px dashed #ffd54a;border-radius:12px;padding:12px;user-select:all">${c}</div>`;
+const codeCopy=code=>async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent=_t('Скопировано ✔')}catch(x){e.target.textContent=_t('Выделите код и скопируйте')}};
+function myCodeShow(d,code){
+  d.querySelector('.box').innerHTML=`<button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAccount()" aria-label="${_t('Закрыть')}">${ico('close')}</button>
+    <div class="big" style="font-size:23px;padding:0 34px">${_t('Мой код восстановления')}</div>${codeBox(code)}
+    <button class="btn" id="acopy">${_t('Скопировать код')}</button>
+    <div class="nm" style="font-size:15px;max-width:290px;margin:0 auto">${_t('Сохраните его и никому не показывайте: с ним можно войти в ваш аккаунт.')}</div>
+    <button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="closeAccount()">${_t('Готово')}</button>`;
+  d.querySelector('#acopy').onclick=codeCopy(code);
+}
 async function accLogout(){try{const a=await getAuth();if(a)await a.signOut()}catch(e){}closeAccount()}
 function closeAccount(){document.getElementById('accov')?.remove()}
 const IN='style="font:600 18px system-ui,sans-serif;text-align:center;padding:10px;border-radius:10px;border:0;width:240px;margin:0 auto;box-sizing:border-box"';
@@ -1068,10 +1086,15 @@ function openAccount(view){
     ${lvlHTML(ACC.st||{})}${statHTML(ACC.st||{})}${awHTML(ACC.st||{})}
     ${vipOn(VIP)?`<div class="vipt" style="align-self:center">VIP · ${plDay(vipLeft(VIP))}</div>`:''}
     <button class="btn" onclick="openLeaders()">${_t('Таблица лидеров')}</button>
-    <button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="accLogout()">${_t('Выйти из аккаунта')}</button>`;
+    <button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" onclick="accLogout()">${_t('Выйти из аккаунта')}</button>
+    ${link(_t('Мой код восстановления'),'mycode')}`;
+  else if(view==='mycode'&&ACC)h=`<div class="big" style="font-size:23px;padding:0 34px">${_t('Мой код восстановления')}</div>
+    <div class="nm" style="font-size:15px;max-width:290px;margin:0 auto">${_t('По нему можно вернуть аккаунт, если забудете пароль или смените телефон. Введите свой пароль, чтобы увидеть код.')}</div>
+    <input id="a2" ${IN} type="password" placeholder="${_t('Пароль')}" autocomplete="current-password">
+    ${err}<button class="btn" id="ago">${_t('Показать код')}</button>${link(_t('Назад'),'profile')}`;
   else if(view==='guest'){closeAccount();askName(true);return}
   else if(view.startsWith('code:'))h='';
-  if(view==='profile'&&!ACC)return openAccount('welcome');
+  if((view==='profile'||view==='mycode')&&!ACC)return openAccount('welcome');
   d.innerHTML=`<div class="box" style="position:relative;min-width:270px;max-width:calc(var(--vw,100vw) - 40px);box-sizing:border-box;gap:14px">${view==='code'?'':x}${h}</div>`;
   document.body.appendChild(d);
   d.onclick=e=>{if(e.target===d&&view!=='code')closeAccount()};
@@ -1085,6 +1108,7 @@ function openAccount(view){
     go.disabled=true;const t=go.textContent;go.textContent=_t('Подождите…');say('');
     try{
       if(view==='register'){const r=await accRegister(v('#a1'),v('#a2'),v('#a3'));if(r.err)say(r.err);else return showCode(r.code,r.bonus)}
+      else if(view==='mycode'){const r=await accMyCode(v('#a2'));if(document.getElementById('accov')!==d)return;if(r.err)say(r.err);else return myCodeShow(d,r.code)}
       else if(view==='login'){const e=await accLogin(v('#a1'),v('#a2'));if(e)say(e);else return closeAccount()}
       else if(view==='recover'){const e=await accRecover(v('#a1'),v('#a4'),v('#a2'),v('#a3'));if(e)say(e);else{closeAccount();return openAccount('profile')}}
     }catch(e){say(_t('Что-то пошло не так. Попробуйте ещё раз.'))}
@@ -1097,15 +1121,15 @@ function showCode(code,bonus){
   d.innerHTML=`<div class="box" style="min-width:270px;max-width:calc(var(--vw,100vw) - 40px);box-sizing:border-box;gap:14px">
     <div class="big">${noE(_t('Аккаунт создан! 🎉'))}</div>
     ${bonus?`<div class="nm" style="font-size:15px">${_t('Вам начислено')} <b>${_t('{0} козырей',bonus)}</b></div>`:''}
-    <div class="nm" style="font-size:15px">${_t('Ваш <b>код восстановления</b>. Он нужен, если забудете пароль.<br>Сохраните его или сделайте скриншот — показан <b>только один раз</b>.')}</div>
-    <div style="font:700 20px ui-monospace,monospace;letter-spacing:1px;background:#0006;border:2px dashed #ffd54a;border-radius:12px;padding:12px;user-select:all">${code}</div>
+    <div class="nm" style="font-size:15px">${_t('Ваш <b>код восстановления</b>. Он нужен, если забудете пароль.<br>Сохраните его или сделайте скриншот. Посмотреть код снова можно в профиле, введя пароль.')}</div>
+    ${codeBox(code)}
     <button class="btn" style="background:#fff2;color:var(--fg);box-shadow:none" id="acopy">${_t('Скопировать код')}</button>
     <label class="nm" style="font-size:15px;display:flex;gap:10px;align-items:center;justify-content:center;cursor:pointer"><input type="checkbox" id="asaved" style="width:20px;height:20px">${_t('Я сохранил код')}</label>
     <button class="btn" id="adone" disabled style="opacity:.5">${_t('Готово')}</button></div>`;
   document.body.appendChild(d);
   const done=d.querySelector('#adone');
   d.querySelector('#asaved').onchange=e=>{done.disabled=!e.target.checked;done.style.opacity=e.target.checked?1:.5};
-  d.querySelector('#acopy').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent=_t('Скопировано ✔')}catch(x){e.target.textContent=_t('Выделите код и скопируйте')}};
+  d.querySelector('#acopy').onclick=codeCopy(code);
   done.onclick=()=>closeAccount();
 }
 /* ===== SHOP: frames + table skins ===== */
