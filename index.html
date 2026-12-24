@@ -262,6 +262,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .av.fr-mage{--cg:#4410ff,#8a1eff,#d42bff,#ff8cff,#d42bff,#8a1eff,#4410ff,#8a1eff,#d42bff,#ff8cff,#d42bff,#8a1eff,#4410ff}.av.fr-champ{--cg:#ff6a00,#ff9d00,#ffd000,#fff07a,#ffd000,#ff9d00,#ff6a00,#ff9d00,#ffd000,#fff07a,#ffd000,#ff9d00,#ff6a00}.av.fr-king{--cg:#ff3c00,#ff8000,#ffb800,#ffee60,#ffb800,#ff8000,#ff3c00,#ff8000,#ffb800,#ffee60,#ffb800,#ff8000,#ff3c00}.av.fr-elf{--cg:#00a878,#00d45a,#5cff2e,#d2ff4a,#5cff2e,#00d45a,#00a878,#00d45a,#5cff2e,#d2ff4a,#5cff2e,#00d45a,#00a878}.av.fr-mystic{--cg:#2a4bff,#7a2bff,#d42bff,#ff5cc8,#d42bff,#7a2bff,#2a4bff,#7a2bff,#d42bff,#ff5cc8,#d42bff,#7a2bff,#2a4bff}
 .av:has(>.frrb){isolation:isolate}.av .frrb{position:absolute;left:50%;top:50%;width:calc(126% / var(--hf));aspect-ratio:1;margin:calc(-63% / var(--hf)) 0 0 calc(-63% / var(--hf));z-index:-1;pointer-events:none;animation:frgl 1.6s ease-in-out infinite alternate}.av .frrb i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--cg,#ff2d55,#ff9d00,#ffe600,#2dff6a,#00d5ff,#4a5cff,#c02bff,#ff2d55));-webkit-mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);mask:radial-gradient(closest-side,#0000 44%,#000 58%,#000 68%,#0008 80%,#0000 100%);animation:frrb 5s linear infinite;will-change:transform}@keyframes frrb{to{transform:rotate(1turn)}}
 .av em{z-index:2}
+#mmb.two{flex-wrap:wrap;gap:0 8px;border-radius:14px;padding:5px 6px 4px}#mmb.two i{display:none}#mmb.two span{flex:1 0 100%;text-align:center;min-width:0}
 #byeov{position:fixed;inset:0;z-index:90;background:radial-gradient(#0004,#000b),#06110c url(fon/cosmos.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;animation:pop .3s ease-out}#byeov img{height:min(200px,calc(var(--vh,100vh)*.36));filter:drop-shadow(0 8px 18px #000a)}#byeov b{font-size:34px;font-weight:900;color:#ffc72e;text-shadow:0 3px 8px #000b}#byeov span{font-size:17px;opacity:.85}#byeov .btn{margin-top:8px}
 .awr{display:flex;justify-content:center;gap:10px}.awr>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;opacity:.55}.awr img{width:48px;height:48px;object-fit:contain;filter:grayscale(1) brightness(.45)}.awr .got{opacity:1}.awr .got img{filter:drop-shadow(0 2px 4px #0008)}.awr small{font-size:12px}.awb{gap:12px;min-width:240px}.awb img{width:min(190px,calc(var(--vh,100vh)*.36));margin:0 auto;animation:rzin .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 6px 14px #0009)}.awb .nm{font-size:20px;font-weight:800;color:#ffd54a}
 .ic.clx,.ic.clx:hover,.ic.clx:active{background:none;border:0;box-shadow:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center}.ic.clx .mic{width:100%;height:100%;max-width:40px;max-height:40px;margin:0;display:block}.ic.clx:active .mic{transform:scale(.9)}
@@ -1567,11 +1568,12 @@ async function mmStop(){
 document.addEventListener('visibilitychange',()=>{const S=MM;if(!S||!S.code)return;if(document.hidden)mmDb(S.code).remove().catch(()=>{});else{S.beat=0;mmStep()}});
 function mmBar(){
   let e=document.getElementById('mmb');if(!MM){if(e)e.remove();return}
-  if(!e){e=document.createElement('div');e.id='mmb';e.innerHTML=('<i></i><span>'+_t('Ищу соперника')+'</span><b></b><button onclick="mmStop()" aria-label="'+_t('Остановить поиск')+'">✕</button>');document.body.appendChild(e)}
+  if(!e){e=document.createElement('div');e.id='mmb';e.innerHTML=('<i></i><span>'+_t('Поиск игроков')+'</span><b></b><button onclick="mmStop()" aria-label="'+_t('Остановить поиск')+'">✕</button>');document.body.appendChild(e)}
   const s=(Date.now()-MM.t0)/1000|0;e.querySelector('b').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');
   const l=document.documentElement.dataset.lay||'',h=document.querySelector('main .hd');
-  e.querySelector('span').textContent=l==='s'||(!l&&VW()<370)?_t('Поиск'):_t('Ищу соперника');
-  if((l==='l'||l==='s')&&h){const q=lrect(h.getBoundingClientRect());e.style.cssText=`left:${q.left}px;top:${q.top+q.height+8}px;width:${q.width}px;right:auto;transform:none`}else e.style.cssText='';
+  const sp=e.querySelector('span'),full=_t('Поиск игроков'),two=(l==='l'||l==='s')&&h&&lrect(h.getBoundingClientRect()).width<230;
+  e.classList.toggle('two',!!two);sp.textContent=!l&&VW()<370?_t('Поиск'):full;
+  if((l==='l'||l==='s')&&h){const q=lrect(h.getBoundingClientRect());e.style.cssText=`left:${q.left}px;top:${q.top+q.height+8}px;width:${q.width}px;right:auto;transform:none`;if(two&&sp.scrollWidth>sp.clientWidth+1)sp.textContent=_t('Поиск')}else e.style.cssText='';
 }
 /* ===== MENU ===== */
 /* свои картинки вместо стандартных значков */
