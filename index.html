@@ -1668,7 +1668,7 @@ function giftHTML(){
   const p=PU;if(!G||p.seat===me)return '';
   if(!ACC)return ('<div class="nm">'+ico('gift')+' '+_t('Чтобы дарить подарки, нужен аккаунт.')+'</div>');
   const x=GIFTS.find(y=>y.id===p.gsel);
-  return `<div class="gfs"><div class="nm">${ico('gift')} ${_t('Подарить на 10 минут · у вас {0} козырей',fmtBal(ACC.coins))}</div><div class="gfr">${GIFTS.map(y=>`<button class="gfb${p.gsel===y.id?' on':''}" onclick="PU.gsel='${y.id}';PU.gerr='';playerDraw()" aria-label="${y.N}">${giftPic(y)}<b class="kzp">${KZ}${y.kz}</b></button>`).join('')}</div>
+  return `<div class="gfs"><div class="nm">${ico('gift')} ${_t('Подарить на 10 минут')} · <b style="white-space:nowrap">${KZ.replace('class="kz"','class="kz" style="width:20px;height:20px;vertical-align:-4px"')} ${fmtBal(ACC.coins)}</b></div><div class="gfr">${GIFTS.map(y=>`<button class="gfb${p.gsel===y.id?' on':''}" onclick="PU.gsel='${y.id}';PU.gerr='';playerDraw()" aria-label="${y.N}">${giftPic(y)}<b class="kzp">${KZ}${y.kz}</b></button>`).join('')}</div>
     ${x?`<button class="btn" onclick="giftSend()"${giftBusy||ACC.coins<x.kz?' disabled style="opacity:.5"':''}>${ACC.coins<x.kz?_t('Не хватает козырей: {0}',x.kz-ACC.coins):_t('Подарить {0} за {1}',x.n,x.kz)}</button>`:''}${p.gerr?`<div class="nm" style="color:#ffb3b3">${p.gerr}</div>`:''}</div>`;
 }
 async function giftSend(){
