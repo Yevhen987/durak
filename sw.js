@@ -1,4 +1,4 @@
-const C='durak-v144',F=['./','index.html','lang.js','manifest.webmanifest','icon3-192.png','icon3-512.png','icon3-maskable-512.png','fon/cosmos.jpg','spl/joker.webp','spl/1.webp','spl/2.webp','spl/3.webp','spl/4.webp','spl/5.webp','spl/6.webp','spl/7.webp'];
+const C='durak-v145',F=['./','index.html','lang.js','manifest.webmanifest','icon3-192.png','icon3-512.png','icon3-maskable-512.png','fon/cosmos.jpg','spl/joker.webp','spl/1.webp','spl/2.webp','spl/3.webp','spl/4.webp','spl/5.webp','spl/6.webp','spl/7.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Сначала сеть (чтобы обновления приходили сразу), без интернета — из кэша

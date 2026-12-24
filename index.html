@@ -277,6 +277,22 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .awr{display:flex;justify-content:center;gap:10px}.awr>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;opacity:.55}.awr img{width:48px;height:48px;object-fit:contain;filter:grayscale(1) brightness(.45)}.awr .got{opacity:1}.awr .got img{filter:drop-shadow(0 2px 4px #0008)}.awr small{font-size:12px}.awb{gap:12px;min-width:240px}.awb img{width:min(190px,calc(var(--vh,100vh)*.36));margin:0 auto;animation:rzin .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 6px 14px #0009)}.awb .nm{font-size:20px;font-weight:800;color:#ffd54a}
 .ic.clx,.ic.clx:hover,.ic.clx:active{background:none;border:0;box-shadow:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center}.ic.clx .mic{width:100%;height:100%;max-width:40px;max-height:40px;margin:0;display:block}.ic.clx:active .mic{transform:scale(.9)}
 .hd b small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
+/* ===== ОВАЛЬНЫЙ СТОЛ: сразу за последним правилом стола ===== */
+.skinpv .table{border-radius:99px}
+main>.table{--tu:var(--u,1px);position:relative;border-width:9px;padding:14px 12px 14px 16px;align-items:center;border-radius:999px!important;box-sizing:border-box;min-height:254px}
+main>.table::before{content:"";position:absolute;inset:7px;border:1.5px solid #ffffff2b;border-radius:inherit;pointer-events:none}
+main>.table .deckbox{--u:calc(var(--tu)*.9);margin-top:0;align-self:center}
+main>.table .tcards{align-content:center!important;align-self:center!important;gap:calc(9*var(--tu))!important}
+html:not([data-lay]) main>.table .tcards{gap:6px!important}
+html:not([data-lay]) main>.table .tcards:has(.pair:nth-child(3)){--u:min(.9px,calc((100vw - 186px)/210))}
+html:not([data-lay]) main>.table .tcards:has(.pair:nth-child(4)){--u:min(.78px,calc((100vw - 208px)/210));padding-right:22px}
+html:not([data-lay]) main>.opps~.table{min-height:clamp(176px,calc(100vh - 582px),254px);min-height:clamp(176px,calc(100dvh - 582px),254px)}
+html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(212px,calc(100vh - 582px),254px);min-height:clamp(212px,calc(100dvh - 582px),254px)}
+[data-lay=p] main>.table{padding:22px 26px 22px 34px}
+[data-lay=l] main>.table{padding:12px 24px 12px 30px}
+:is([data-lay=p],[data-lay=l]) main>.table .tcards:has(.pair:nth-child(4)){--u:calc(var(--tu)*.86)}
+[data-lay=s] main>.table{min-height:0;padding:8px 20px 30px 24px;border-width:7px}
+[data-lay=s] main>.table .tcards:has(.pair:nth-child(5)){--u:calc(var(--tu)*.88)}
 </style></head>
 <body><!--SPL--><style>
 /* заставка при запуске: джокер, название и колода, которая раскрывается веером */
@@ -1269,7 +1285,7 @@ function shopItem(kind,it){
   const prev=kind==='f'
     ?`<div class="av fr-${it.id}" style="--avs:56px;width:56px;height:56px;font-size:30px;margin:calc(56px * var(--fm,0) * 1.25 + 4px) auto">${ACC?avImg(ACC.uid,'🙂'):'🙂'}${frImg(it.id)}</div>`
     :kind==='b'?`<div class="c b bk bk-${it.id}" style="width:76px;height:108px;margin:4px auto"></div>`
-    :`<div class="skinpv" data-skin="${it.id}"><div class="table"><div class="c f s1" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:10px;top:8px"><i class="ix"><b>${N[14]}</b></i></div><div class="c f s0" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:34px;top:14px"><i class="ix"><b>${N[13]}</b></i></div></div></div>`;
+    :`<div class="skinpv" data-skin="${it.id}"><div class="table"><div class="c f s1" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:24px;top:8px"><i class="ix"><b>${N[14]}</b></i></div><div class="c f s0" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:48px;top:14px"><i class="ix"><b>${N[13]}</b></i></div></div></div>`;
   const btn=mine
     ?(on?`<button class="sbtn on" onclick="wear('${kind}','')">✓ ${_t('Надето')}</button>`:`<button class="sbtn" onclick="wear('${kind}','${it.id}')">${_t('Надеть')}</button>`)
     :it.kz?(!ACC?`<button class="sbtn" disabled>${_t('Нужен аккаунт')}</button>`
