@@ -145,7 +145,7 @@ html:not([data-lay=s]) :is(#accov,[data-gid=accov])>.box:not(.lbx){max-height:ca
 .emop{position:fixed;z-index:48;width:104px;height:104px;margin:-52px 0 0 -52px;display:flex;align-items:center;justify-content:center;font-size:72px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 10px #000a);animation:emop 2.6s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes emop{0%{transform:scale(0) rotate(-25deg);opacity:0}12%{transform:scale(1.25) rotate(8deg);opacity:1}22%{transform:scale(1) rotate(0)}40%{transform:scale(1.08) rotate(-6deg)}55%{transform:scale(1) rotate(5deg)}75%{transform:scale(1);opacity:1}100%{transform:translateY(-18px) scale(.8);opacity:0}}
 .chatF{display:flex;gap:8px}.chatF input{flex:1;min-width:0;font:500 16px system-ui,sans-serif;padding:9px 12px;border:0;border-radius:10px}.chatF .sbtn{width:48px;font-size:18px}#chatE{color:#ffb3b3;font-size:13px}#chatE:empty{display:none}
-#chatt{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:49;max-width:min(420px,calc(var(--vw,100vw) - 24px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:14px;padding:9px 14px;font:500 15px/1.3 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;animation:pop .3s}#chatt b{color:#f5b301}
+:is(#chatt,[data-gid=chatt]){position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:49;max-width:min(420px,calc(var(--vw,100vw) - 24px));box-sizing:border-box;background:#1b2127f7;color:#fff;border:2px solid #f5b301;border-radius:14px;padding:9px 14px;font:500 15px/1.3 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;animation:pop .3s}:is(#chatt,[data-gid=chatt]) b{color:#f5b301}
 .frBtn{position:relative}.frBdg{position:absolute;right:-5px;top:-5px;background:#ff3b30;color:#fff;font:800 11px system-ui,sans-serif;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px;box-sizing:border-box}
 /* ===== ПЛАНШЕТ: html[data-lay=p] стоя, [data-lay=l] лёжа; --u — масштаб карт (ставит layout()) ===== */
 .shop{--u:1px}
@@ -303,6 +303,11 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 [data-lay=s] main>.table .tcards:has(.pair:nth-child(5)){--u:calc(var(--tu)*.88)}
 /* золотая рамка вокруг всех окон и меню (ui/ram.webp): уголки не искажаются, тянутся только стороны */
 .box,.menu .mp,:is(#chatp,[data-gid=chatp]){border:8px solid #b87a08;border-radius:23px;border-image:url(ui/ram.webp) 80/26px stretch}.ov>.box{margin:0 8px}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+/* плавное появление: таблички, подсказки, конец партии, страница онлайн-игры */
+@keyframes wfade{from{opacity:0}}@keyframes wtoast{from{opacity:0;translate:0 -16px;scale:.92}}@keyframes wrise{from{opacity:0;translate:0 26px;scale:.9}}
+.ov,#byeov{animation:wfade .4s ease-out}#app .ov>.box,.box.wrise{animation:wrise .5s cubic-bezier(.22,.8,.24,1) backwards}
+:is(#chatt,[data-gid=chatt],.ginv,.tut){animation:wtoast .42s cubic-bezier(.22,.8,.24,1)}.kztoast{animation:wtoast .42s cubic-bezier(.22,.8,.24,1)!important}#mmb{animation:wfade .4s ease-out}
+@media(prefers-reduced-motion:reduce){.ov,#byeov,#app .ov>.box,.box.wrise,#chatt,.ginv,.tut,#mmb{animation:none}.kztoast{animation:none!important}}
 </style></head>
 <body><!--SPL--><style>
 /* заставка при запуске: джокер, название и колода, которая раскрывается веером */
@@ -1353,7 +1358,9 @@ function openShop(){
     <div class="seg"><button class="segb wide${shopTab==='f'?' on':''}" onclick="shopTab='f';openShop()">${_t('Рамки')}</button><button class="segb wide${shopTab==='b'?' on':''}" onclick="shopTab='b';openShop()">${_t('Колоды')}</button><button class="segb wide${shopTab==='s'?' on':''}" onclick="shopTab='s';openShop()">${_t('Столы')}</button><button class="segb wide${shopTab==='k'?' on':''}" onclick="shopTab='k';openShop()">${_t('Козыри')}</button><button class="segb wide${shopTab==='v'?' on':''}" onclick="shopTab='v';openShop()">VIP</button></div>
     <div class="shopgrid">${shopTab==='v'?vipCard():list.map(it=>shopItem(shopTab,it)).join('')}</div>
     <div class="nm" style="font-size:12px">${ACC&&ACC.dev?_t('Аккаунт разработчика: все товары доступны для проверки.'):shopTab==='v'?('VIP — '+_t('за реальные деньги, скоро.')):shopTab==='b'?_t('Рубашки — за козыри (+{0} за победу над живыми игроками). «Ночное небо» и «Козыри» — за реальные деньги, скоро. Вашу рубашку видят соперники.',WIN_KZ):shopTab==='s'?_t('Столы — за козыри (+{0} за победу над живыми игроками). Обычный зелёный стол бесплатный.',WIN_KZ):_t('Рамки — за козыри (+{0} за победу над живыми игроками).',WIN_KZ)}${!ACC?(' '+_t('Для покупок нужен аккаунт.')):''}</div></div>`;
-  const g=d.querySelector('.shopgrid');if(g&&keep)g.scrollTop=keep;
+  const g=d.querySelector('.shopgrid'),tb=d.dataset.tab;d.dataset.tab=shopTab;
+  if(g&&tb&&tb!==shopTab){if(g.animate&&!window.NOANIM&&!matchMedia('(prefers-reduced-motion: reduce)').matches)g.animate([{opacity:0,translate:'0px 16px'},{opacity:1,translate:'0px 0px'}],{duration:380,easing:'cubic-bezier(.22,.8,.24,1)'})}
+  else if(g&&keep)g.scrollTop=keep;
 }
 /* ===== VIP: 50 козырей в день, 30 дней =====
    vip/<uid> = {start, total, paid}: start и total ставит только разработчик (после оплаты),
@@ -1703,13 +1710,35 @@ function menuItems(){
 function menuHTML(){
   return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span>${t}<small hidden>${esc(sub)}</small></button>`).join('');
 }
+/* раздел внутри меню («Оформление», «Язык») плавно вырастает из нажатой строки, а «Назад» убирает его обратно в неё */
+let menuFrom=[];   // откуда вырос каждый раздел и как было пролистано меню под ним
+function menuSwap(d,mp){
+  const lv=menuLang?2:menuLook?1:0,was=+mp.dataset.lv||0,fwd=lv>was,b=window.event&&window.event.target&&window.event.target.closest?window.event.target.closest('.mi'):null;
+  const move=!window.NOANIM&&mp.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  d.querySelectorAll('.mpg').forEach(e=>e.remove());mp.getAnimations&&mp.getAnimations().forEach(a=>a.cancel());
+  const mid=e=>{const q=lrect(e.getBoundingClientRect());return {x:q.left+q.width/2,y:q.top+q.height/2}};
+  if(fwd)menuFrom[lv]={p:b?mid(b):mid(mp),s:mp.scrollTop};
+  const from=menuFrom[fwd?lv:was],st=mp.scrollTop;let g=null;
+  if(move){g=mp.cloneNode(true);g.classList.add('mpg');g.inert=true;g.setAttribute('aria-hidden','true');g.style.animation='none';g.style.pointerEvents='none';g.style.zIndex=fwd?-1:1;d.append(g);g.scrollTop=st}
+  mp.innerHTML=menuHTML();mp.dataset.lv=lv;mp.scrollTop=fwd||!from?0:from.s;
+  if(!move||!from)return g&&g.remove();
+  const far=e=>{const c=mid(e);return {translate:`${from.p.x-c.x}px ${from.p.y-c.y}px`,scale:'.14',opacity:0}},home={translate:'0px 0px',scale:'1',opacity:1},end=()=>g.remove();
+  if(fwd){
+    mp.animate([far(mp),{opacity:1,offset:.32},home],{duration:580,easing:'cubic-bezier(.32,.72,0,1)'});
+    g.animate([{opacity:1,scale:'1'},{opacity:0,scale:'.96'}],{duration:340,easing:'ease-out',fill:'forwards'}).onfinish=end;
+  }else{
+    mp.animate([{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],{duration:340,easing:'ease-out'});
+    g.animate([home,{opacity:.95,offset:.55},far(g)],{duration:420,easing:'cubic-bezier(.45,.05,.7,.5)',fill:'forwards'}).onfinish=end;
+  }
+  setTimeout(end,800);
+}
 function openMenu(){
   const old=document.getElementById('menu');
   if(old){
     // already open: update labels in place, without re-creating the window
     const mp=old.querySelector('.mp'),items=menuItems(),btns=mp.querySelectorAll('.mi');
     if(btns.length===items.length)items.forEach(([ic,t,sub],k)=>{{const e=btns[k].querySelector('span');if(e.dataset.i!==ic){e.dataset.i=ic;e.innerHTML=ic}}btns[k].querySelector('small').textContent=sub;btns[k].setAttribute('aria-label',sub?t+', '+sub:t)});
-    else{mp.innerHTML=menuHTML();mp.scrollTop=0}
+    else menuSwap(old,mp);
     return;
   }
   const d=document.createElement('div');d.className='menu';d.id='menu';
@@ -2144,7 +2173,7 @@ async function lobby(){
   oQuit();chatReset();
   gen++;if(ounsub){ounsub();ounsub=null}G=null;oHandSeen.clear();oOppSeen={};oShown.clear();
   $a().innerHTML=`<div class="hd"><b><img class="mic" src="${JOKER}" alt=""> Durak Online<small>${_t('онлайн на 2–4 игроков')}</small></b><button class="ic clx" onclick="init()" title="${_t('Назад')}">${ico('close')}</button></div>
-  <div class="box" style="margin-top:16px"><button class="btn mmgo" onclick="mmStart()">${ico('bolt')} ${_t('Найти соперника')}<small>${_t('игра сама найдёт живого игрока')}</small></button><div class="nm">${_t('Ваше имя:')}</div><input id="on" maxlength="12" autocomplete="off" placeholder="${_t('Игрок')}" style="font:700 20px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:200px;margin:0 auto">
+  <div class="box wrise" style="margin-top:16px"><button class="btn mmgo" onclick="mmStart()">${ico('bolt')} ${_t('Найти соперника')}<small>${_t('игра сама найдёт живого игрока')}</small></button><div class="nm">${_t('Ваше имя:')}</div><input id="on" maxlength="12" autocomplete="off" placeholder="${_t('Игрок')}" style="font:700 20px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:200px;margin:0 auto">
   <div class="nm">${_t('Игроков в новой игре:')}</div><div class="seg">${[2,3,4].map(k=>`<button class="segb${k===onp?' on':''}" data-k="${k}" onclick="setNp(${k})">${k}</button>`).join('')}</div>
   <button class="btn" onclick="oCreate()">${_t('Создать игру')}</button><div class="nm">${_t('или введите код друга:')}</div><input id="oc" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off" style="font:700 26px system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;border:0;width:150px;margin:0 auto"><button class="btn" onclick="oJoin()">${_t('Войти')}</button><div id="om" class="nm">${_t('Подключение…')}</div></div>`;
   try{const n=localStorage.getItem('oname');if(n)document.getElementById('on').value=n}catch(e){}
@@ -2504,7 +2533,7 @@ document.addEventListener('touchmove',e=>{
    возвращается «призраком» в отдельный слой вне страницы, уменьшается и исчезает. */
 (()=>{
   const still=()=>window.NOANIM||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const IN=420,OUT=300,OV={},SC=new WeakMap();let tap=null;
+  const IN=540,OUT=360,OV={},SC=new WeakMap();let tap=null;
   const isOv=n=>n.nodeType===1&&(n.classList.contains('ov')||n.classList.contains('menu')||n.id==='chatp');
   const boxOf=n=>n.classList.contains('ov')?n.querySelector('.box'):n.classList.contains('menu')?n.querySelector('.mp'):n;
   addEventListener('click',e=>{
@@ -2516,11 +2545,21 @@ document.addEventListener('touchmove',e=>{
   const far=(b,o,k)=>{const q=lrect(b.getBoundingClientRect());return o?{translate:`${o.x-q.left-q.width/2}px ${o.y-q.top-q.height/2}px`,scale:String(Math.max(.06,Math.min(.3,44/Math.max(1,q.width)))),opacity:0}:{translate:'0px 18px',scale:String(k),opacity:0}};
   function grow(n,o,at){
     n.style.animation='none';const b=boxOf(n);if(!b)return;
-    const a=[b.animate([far(b,o,.82),{opacity:1,offset:.32},{translate:'0px 0px',scale:'1',opacity:1}],{duration:IN,easing:'cubic-bezier(.2,.85,.25,1.03)'})];
+    const a=[b.animate([far(b,o,.82),{opacity:1,offset:.32},{translate:'0px 0px',scale:'1',opacity:1}],{duration:IN,easing:'cubic-bezier(.32,.72,0,1)'})];
     if(b!==n)a.push(n.animate([{backgroundColor:'#0000'},{}],{duration:IN,easing:'ease-out'}));
     if(at)a.forEach(x=>{x.currentTime=at});
   }
-  function soft(n){n.style.animation='none';const b=boxOf(n);if(b)b.animate([{opacity:.25,scale:'.95'},{opacity:1,scale:'1'}],{duration:200,easing:'ease-out'})}
+  function soft(n){n.style.animation='none';const b=boxOf(n);if(b)b.animate([{opacity:0,scale:'.94',translate:'0px 12px'},{opacity:1,scale:'1',translate:'0px 0px'}],{duration:380,easing:'cubic-bezier(.22,.8,.24,1)'})}
+  const TOAST='.kztoast,.ginv,.tut,#chatt';
+  /* табличка или прежний вид окна тихо растворяется */
+  function fade(n,ms){
+    let W=document.querySelector('.ghoW');if(!W){W=document.createElement('div');W.className='ghoW';document.documentElement.append(W)}
+    const st=[...n.querySelectorAll('*')].filter(e=>SC.has(e));
+    if(n.id){n.dataset.gid=n.id;n.removeAttribute('id')}n.inert=true;n.setAttribute('aria-hidden','true');n.style.pointerEvents='none';n.style.setProperty('animation','none','important');
+    if(n.classList.contains('ov'))n.style.background='none';
+    W.append(n);st.forEach(e=>{e.scrollTop=SC.get(e)});
+    const end=()=>n.remove();n.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=end;setTimeout(end,ms+250);
+  }
   function shrink(n,o){
     let W=document.querySelector('.ghoW');if(!W){W=document.createElement('div');W.className='ghoW';document.documentElement.append(W)}
     n.dataset.gid=n.id;n.removeAttribute('id');n.inert=true;n.setAttribute('aria-hidden','true');n.style.pointerEvents='none';n.style.animation='none';W.append(n);
@@ -2533,12 +2572,13 @@ document.addEventListener('touchmove',e=>{
   new MutationObserver(ms=>{
     if(still())return;
     const add=new Set(),rem=new Set(),now=performance.now();
+    ms.forEach(m=>m.removedNodes.forEach(n=>{if(n.nodeType===1&&!n.isConnected&&n.matches(TOAST))fade(n,320)}));
     ms.forEach(m=>{m.addedNodes.forEach(n=>isOv(n)&&add.add(n));m.removedNodes.forEach(n=>isOv(n)&&rem.add(n))});
     const A=[...add].filter(n=>n.isConnected&&n.parentNode===document.body),D=[...rem].filter(n=>!n.isConnected&&n.id);
     A.forEach(n=>{
       const w=D.findIndex(x=>x.id===n.id),was=w>=0?D.splice(w,1)[0]:null,st=OV[n.id],T=tap&&now-tap.t<700?tap:null;
       if(was&&was.dataset.view===n.dataset.view){n.style.animation='none';if(st&&now-st.t<IN)grow(n,st.g,now-st.t);return} // то же окно обновилось
-      if(was||(T&&T.w&&T.w!=='menu')){OV[n.id]={o:was&&st?st.o:OV[T.w]?OV[T.w].o:null,t:0};return soft(n)}               // переход внутри окна
+      if(was||(T&&T.w&&T.w!=='menu')){OV[n.id]={o:was&&st?st.o:OV[T.w]?OV[T.w].o:null,t:0};if(was)fade(was,240);return soft(n)}               // переход внутри окна
       const o=T?{x:T.x,y:T.y}:null;OV[n.id]={o:T&&T.w==='menu'&&OV.menu?OV.menu.o:o,g:o,t:now};grow(n,o,0);
     });
     D.forEach(n=>shrink(n,OV[n.id]?OV[n.id].o:null));
