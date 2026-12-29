@@ -64,7 +64,7 @@ button.c:active{transform:translateY(-12px)}
 .btn.red{background:#e5534b;color:#fff;box-shadow:0 3px 0 #9c2b25}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:5;animation:pop .3s ease-out}
-.box{background:var(--felt2);border:4px solid var(--wood);border-radius:20px;padding:28px 34px;text-align:center;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 30px #000a}
+.box{background:var(--felt2);border:4px solid var(--wood);border-radius:20px;padding:24px 30px;text-align:center;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 30px #000a}
 .big{font-size:26px;font-weight:700}
 button.c.deal,.c.deal{animation:deal .42s cubic-bezier(.2,.8,.3,1) backwards}
 @keyframes deal{from{transform:translate(-140px,-320px) rotate(-25deg) scale(.6);opacity:0}}
@@ -301,6 +301,8 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 :is([data-lay=p],[data-lay=l]) main>.table .tcards:has(.pair:nth-child(4)){--u:calc(var(--tu)*.86)}
 [data-lay=s] main>.table{min-height:0;padding:8px 20px 30px 24px;border-width:7px}
 [data-lay=s] main>.table .tcards:has(.pair:nth-child(5)){--u:calc(var(--tu)*.88)}
+/* золотая рамка вокруг всех окон и меню (ui/ram.webp): уголки не искажаются, тянутся только стороны */
+.box,.menu .mp,:is(#chatp,[data-gid=chatp]){border:8px solid #b87a08;border-radius:23px;border-image:url(ui/ram.webp) 80/26px stretch}.ov>.box{margin:0 8px}
 </style></head>
 <body><!--SPL--><style>
 /* заставка при запуске: джокер, название и колода, которая раскрывается веером */
