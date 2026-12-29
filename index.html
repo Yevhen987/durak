@@ -308,6 +308,7 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 .ov,#byeov{animation:wfade .4s ease-out}#app .ov>.box,.box.wrise{animation:wrise .5s cubic-bezier(.22,.8,.24,1) backwards}
 :is(#chatt,[data-gid=chatt],.ginv,.tut){animation:wtoast .42s cubic-bezier(.22,.8,.24,1)}.kztoast{animation:wtoast .42s cubic-bezier(.22,.8,.24,1)!important}#mmb{animation:wfade .4s ease-out}
 @media(prefers-reduced-motion:reduce){.ov,#byeov,#app .ov>.box,.box.wrise,#chatt,.ginv,.tut,#mmb{animation:none}.kztoast{animation:none!important}}
+.askb{width:min(330px,calc(var(--vw,100vw) - 40px));box-sizing:border-box;padding:22px 20px;gap:16px}#askov,[data-gid=askov]{z-index:80}.askt{font:700 19px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.askr{display:flex;gap:10px}.askr .btn{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px}.askr .askn{background:#fff2;color:var(--fg);box-shadow:none}.askb .c.b.bk{width:110px!important;height:156px!important}
 </style></head>
 <body><!--SPL--><style>
 /* заставка при запуске: джокер, название и колода, которая раскрывается веером */
@@ -999,7 +1000,7 @@ function newsForm(){
 async function newsSend(){
   const T=document.getElementById('nwT'),B=document.getElementById('nwB'),E=document.getElementById('nwE'),S=document.getElementById('nwS');if(!T||!ACC||!ACC.dev)return;
   const t=T.value.trim(),b=B.value.trim();if(!t||!b){E.textContent=_t('Напишите заголовок и текст.');return}
-  if(!confirm(_t('Отправить эту новость всем игрокам?')))return;
+  if(!await ask(_t('Отправить эту новость всем игрокам?'),_t('Отправить')))return;
   S.disabled=true;E.textContent='';
   try{
     await firebase.database().ref('news/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0')).set({t,b,d:firebase.database.ServerValue.TIMESTAMP});
@@ -1008,7 +1009,7 @@ async function newsSend(){
   }catch(e){E.textContent=_t('Не отправилось. Проверьте интернет и попробуйте ещё раз.');S.disabled=false}
 }
 async function newsDel(id){
-  if(!ACC||!ACC.dev||!confirm(_t('Удалить эту новость у всех игроков?')))return;
+  if(!ACC||!ACC.dev||!await ask(_t('Удалить эту новость у всех игроков?'),_t('Удалить'),{red:1}))return;
   try{await firebase.database().ref('news/'+id).remove()}catch(e){frToast(_t('Не удалилось. Проверьте интернет.'))}
 }
 const LB_MAX=100; // сколько мест показываем в таблице лидеров
@@ -1316,13 +1317,16 @@ function setSkin(id){
   applySkin();openShop();
 }
 const KZPACKS=[{id:'k10',amt:10000}];
-function shopItem(kind,it){
-  if(kind==='k')return `<div class="sitem kzpack"><div class="kzbig">${KZ}</div><div class="snm">${fmtBal(it.amt)}</div><div class="spr">${_t('Скоро в продаже')}</div><button class="sbtn" disabled>${_t('Купить')}</button></div>`;
-  const key=kind+'_'+it.id,mine=owns(key),on=mine&&(kind==='f'?myFrame:kind==='b'?myBack:mySkin)===it.id;
-  const prev=kind==='f'
+function shopPrev(kind,it){
+  return kind==='f'
     ?`<div class="av fr-${it.id}" style="--avs:56px;width:56px;height:56px;font-size:30px;margin:calc(56px * var(--fm,0) * 1.25 + 4px) auto">${ACC?avImg(ACC.uid,'🙂'):'🙂'}${frImg(it.id)}</div>`
     :kind==='b'?`<div class="c b bk bk-${it.id}" style="width:76px;height:108px;margin:4px auto"></div>`
     :`<div class="skinpv" data-skin="${it.id}"><div class="table"><div class="c f s1" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:24px;top:8px"><i class="ix"><b>${N[14]}</b></i></div><div class="c f s0" style="transform:scale(.42);transform-origin:0 0;position:absolute;left:48px;top:14px"><i class="ix"><b>${N[13]}</b></i></div></div></div>`;
+}
+function shopItem(kind,it){
+  if(kind==='k')return `<div class="sitem kzpack"><div class="kzbig">${KZ}</div><div class="snm">${fmtBal(it.amt)}</div><div class="spr">${_t('Скоро в продаже')}</div><button class="sbtn" disabled>${_t('Купить')}</button></div>`;
+  const key=kind+'_'+it.id,mine=owns(key),on=mine&&(kind==='f'?myFrame:kind==='b'?myBack:mySkin)===it.id;
+  const prev=shopPrev(kind,it);
   const btn=mine
     ?(on?`<button class="sbtn on" onclick="wear('${kind}','')">✓ ${_t('Надето')}</button>`:`<button class="sbtn" onclick="wear('${kind}','${it.id}')">${_t('Надеть')}</button>`)
     :it.kz?(!ACC?`<button class="sbtn" disabled>${_t('Нужен аккаунт')}</button>`
@@ -1338,7 +1342,7 @@ async function buyKz(kind,id){
   const list=kind==='f'?FRAMES:kind==='b'?BACKS:SKINS,it=list.find(x=>x.id===id);
   if(!it||!it.kz||!ACC||owns(kind+'_'+id))return;
   if(ACC.coins<it.kz)return;
-  if(!confirmBuy(it))return;
+  if(!await confirmBuy(kind,it)||!ACC||owns(kind+'_'+id)||ACC.coins<it.kz)return;
   const key=kind+'_'+id;let ok=false;
   try{
     const ref=firebase.database().ref('users/'+ACC.uid),c=+(await ref.child('coins').get()).val()||0;
@@ -1347,7 +1351,20 @@ async function buyKz(kind,id){
   if(ok){ACC.inv=Object.assign({},ACC.inv,{[key]:true});wear(kind,id)}
   else{openShop();toastKz(_t('Покупка не прошла, козыри не списаны'))}
 }
-function confirmBuy(it){return window.confirm(_t('Купить «{0}» за {1} козырей?',it.n,fmtKz(it.kz)))}
+const confirmBuy=(kind,it)=>ask(_t('Купить «{0}» за {1} козырей?',it.n,fmtKz(it.kz)),_t('Купить'),{pic:shopPrev(kind,it)});
+/* свой вопрос вместо окна браузера: ask(текст, кнопка «да», {pic, red}) → true или false */
+let askEnd=null;
+function ask(text,yes,o){
+  if(askEnd)askEnd(false);
+  return new Promise(ok=>{
+    const d=document.createElement('div');d.className='ov';d.id='askov';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',text);
+    d.innerHTML=`<div class="box askb">${o&&o.pic||''}<div class="askt">${esc(text)}</div><div class="askr"><button class="btn askn">${_t('Отмена')}</button><button class="btn asky${o&&o.red?' red':''}">${yes}</button></div></div>`;
+    const key=e=>{if(e.key==='Escape'){e.stopPropagation();end(false)}},end=v=>{if(askEnd!==end)return;askEnd=null;document.removeEventListener('keydown',key,true);d.remove();ok(v)};askEnd=end;
+    d.onclick=e=>{if(e.target===d||e.target.closest('.askn'))end(false);else if(e.target.closest('.asky'))end(true)};
+    document.addEventListener('keydown',key,true);document.body.appendChild(d);
+    if(!navigator.maxTouchPoints)d.querySelector('.asky').focus();
+  });
+}
 function openShop(){
   closeMenu();
   let d=document.getElementById('shopov');const keep=d?d.querySelector('.shopgrid')?.scrollTop:0;
@@ -1390,7 +1407,7 @@ async function vipGrant(){
   try{
     const db=firebase.database(),a=(await db.ref('accounts/'+nickId(nick)).get()).val();
     if(!a||!a.uid)vipMsg=_t('Игрок «')+nick+('» '+_t('не найден'));
-    else if(window.confirm((_t('Включить VIP на')+' ')+VIP_DAYS+(' '+_t('дней игроку «'))+nick+'»?')){
+    else if(await ask((_t('Включить VIP на')+' ')+VIP_DAYS+(' '+_t('дней игроку «'))+nick+'»?','OK')){
       const o=(await db.ref('vip/'+a.uid).get()).val(),v=o?vipRow(o):null;
       const nv=vipOn(v)?{start:v.start,total:v.total+VIP_DAYS,paid:v.paid}
         :{start:firebase.database.ServerValue.TIMESTAMP,total:VIP_DAYS,paid:v?v.paid-v.total:0};
@@ -1505,7 +1522,7 @@ async function frAccept(uid){
 }
 async function frDecline(uid){if(ACC)try{await firebase.database().ref('freq/'+ACC.uid+'/'+uid).remove()}catch(e){}}
 async function frDel(uid){
-  if(!ACC||!window.confirm(_t('Удалить {0} из друзей?',FNICK[uid]||_t('игрока'))))return;
+  if(!ACC||!await ask(_t('Удалить {0} из друзей?',FNICK[uid]||_t('игрока')),_t('Удалить'),{red:1}))return;
   try{await firebase.database().ref().update({['friends/'+ACC.uid+'/'+uid]:null,['friends/'+uid+'/'+ACC.uid]:null})}
   catch(e){try{await firebase.database().ref('friends/'+ACC.uid+'/'+uid).remove()}catch(e2){}}
 }
@@ -1514,7 +1531,7 @@ async function frInvite(uid){
   if(!ACC)return;closeAccount();
   const hosting=G&&!G.ready&&!G.end&&G.u[me]===ACC.uid&&ocode;
   if(!hosting){
-    if(G&&!G.end&&!window.confirm(_t('Выйти из текущей игры и позвать друга в новую?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):'')))return;
+    if(G&&!G.end&&!await ask(_t('Выйти из текущей игры и позвать друга в новую?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):''),_t('Выйти'),{red:oActive()}))return;
     onp=2;ocode='';await lobby();await oCreate();
   }
   if(!ocode)return frToast(_t('Не удалось создать игру.'));
@@ -1534,7 +1551,7 @@ function ginvHide(from){document.getElementById('ginv_'+from)?.remove()}
 async function ginvDecline(from){ginvHide(from);if(ACC)try{await firebase.database().ref('ginv/'+ACC.uid+'/'+from).remove()}catch(e){}}
 async function ginvAccept(from,code){
   await ginvDecline(from);
-  if(G&&!G.end&&!window.confirm(_t('Выйти из текущей игры и перейти к другу?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):'')))return;
+  if(G&&!G.end&&!await ask(_t('Выйти из текущей игры и перейти к другу?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):''),_t('Выйти'),{red:oActive()}))return;
   await lobby();const c=document.getElementById('oc');if(c){c.value=code;await oJoin()}
 }
 function ginvOnValue(s){
@@ -1594,7 +1611,8 @@ const mmNow=()=>Date.now()+mmOff,mmDb=c=>firebase.database().ref('mm'+(c?'/'+c:'
 async function mmStart(){
   closeMenu();if(MM)return;
   const fail=t=>{const m=document.getElementById('om');if(m)m.textContent=t;else frToast(t)};
-  if(G&&!G.end&&!window.confirm(_t('Выйти из текущей игры и искать соперника?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):'')))return;
+  if(G&&!G.end&&!await ask(_t('Выйти из текущей игры и искать соперника?')+(oActive()?(' '+_t('Партия засчитается как проигрыш.')):''),_t('Выйти'),{red:oActive()}))return;
+  if(MM)return;
   const nm=myName(),S=MM={t0:Date.now(),code:'',p:perev,nm,v:{},busy:true};
   odb=odb||await getDb();if(MM!==S)return;
   if(!odb||!window.firebase){MM=null;return fail(_t('Нет связи с сервером игры. Проверьте интернет.'))}
@@ -2333,7 +2351,7 @@ function oQuit(){
   const id=G.id,seat=me,r=oref;let fin=null;
   Promise.resolve(txDoc(r,raw=>{fin=null;if(!raw)return raw;const g=norm(raw);if(g.id!==id||g.end||g.out[seat])return;kick(g,seat);g.tt=mmNow();fin=g;return clean(g)})).then(()=>{if(fin)resLost(fin,seat)}).catch(()=>{});
 }
-function oExit(){if(oActive()&&!window.confirm(_t('Выйти? Эта партия засчитается как проигрыш.')))return;oLeave()}
+async function oExit(){if(oActive()&&!await ask(_t('Выйти? Эта партия засчитается как проигрыш.'),_t('Выйти'),{red:1}))return;if(G)oLeave()}
 function oState(){
   const g=G;if(!g)return 'wait';
   if(!g.ready)return 'lobby';
@@ -2578,7 +2596,7 @@ document.addEventListener('touchmove',e=>{
     A.forEach(n=>{
       const w=D.findIndex(x=>x.id===n.id),was=w>=0?D.splice(w,1)[0]:null,st=OV[n.id],T=tap&&now-tap.t<700?tap:null;
       if(was&&was.dataset.view===n.dataset.view){n.style.animation='none';if(st&&now-st.t<IN)grow(n,st.g,now-st.t);return} // то же окно обновилось
-      if(was||(T&&T.w&&T.w!=='menu')){OV[n.id]={o:was&&st?st.o:OV[T.w]?OV[T.w].o:null,t:0};if(was)fade(was,240);return soft(n)}               // переход внутри окна
+      if(was||(T&&T.w&&T.w!=='menu'&&n.id!=='askov')){OV[n.id]={o:was&&st?st.o:OV[T.w]?OV[T.w].o:null,t:0};if(was)fade(was,240);return soft(n)}               // переход внутри окна
       const o=T?{x:T.x,y:T.y}:null;OV[n.id]={o:T&&T.w==='menu'&&OV.menu?OV.menu.o:o,g:o,t:now};grow(n,o,0);
     });
     D.forEach(n=>shrink(n,OV[n.id]?OV[n.id].o:null));
