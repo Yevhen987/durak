@@ -110,6 +110,8 @@ small .mic{width:1.25em!important;height:1.25em!important;vertical-align:-.25em}
 .bgimg body{background:transparent}
 .bgimg body::before{content:'';position:fixed;inset:-12px;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at center,rgba(0,0,0,var(--bgdim,.4)),rgba(0,0,0,calc(var(--bgdim,.4) + .3))),var(--bgimg) center/cover no-repeat;filter:blur(var(--bgblur,1px))}
+.bgtile body::before{background:radial-gradient(ellipse at center,rgba(0,0,0,var(--bgdim,.4)),rgba(0,0,0,calc(var(--bgdim,.4) + .2))),var(--bgimg) center/auto 100% repeat-x}
+@media(orientation:landscape){.bgtile body::before{background-size:auto,auto 180%}}
 .bgimg .pill{background:#000a}
 .bgimg .hd b,.bgimg .nm,.bgimg .tl{text-shadow:0 1px 3px #000}
 .bgimg .av{background:#0007}
@@ -820,11 +822,12 @@ try{localStorage.removeItem('table')}catch(e){}
 try{perev=localStorage.getItem('perev')==='1';muted=localStorage.getItem('muted')==='1'}catch(e){}
 try{const s=(localStorage.getItem('score')||'0:0').split(':');wins=+s[0]||0;losses=+s[1]||0}catch(e){}
 /* ===== BACKGROUND ===== */
-const BGS=[['cosmos',_t('звёзды'),.05,0],['nebula',_t('ночные огни'),.05,0],['mosaic',_t('зелёная мозаика'),.42,0],['lotus',_t('золотой лотос'),.5,0],['ice',_t('светлый лёд'),.52,0]];
+const BGS=[['cosmos',_t('звёзды'),.05,0],['nebula',_t('ночные огни'),.05,0],['mosaic',_t('зелёная мозаика'),.42,0],['lotus',_t('золотой лотос'),.5,0],['ice',_t('светлый лёд'),.52,0],
+  ['gold',_t('чёрное золото'),.06,0,1],['damask',_t('зелёный узор'),.05,0,1],['silk',_t('синий шёлк'),.06,0,1]];   // пятое поле: узор повторяется вбок без швов
 let bgi=0;
 try{const v=localStorage.getItem('bgn');if(v==='off'||(!v&&localStorage.getItem('bg')==='off'))bgi=-1;else{const k=BGS.findIndex(b=>b[0]===v);if(k>=0)bgi=k}}catch(e){}
 function applyBg(){
-  const r=document.documentElement;r.classList.toggle('bgimg',bgi>=0);
+  const r=document.documentElement;r.classList.toggle('bgimg',bgi>=0);r.classList.toggle('bgtile',bgi>=0&&!!BGS[bgi][4]);
   if(bgi>=0){const b=BGS[bgi];r.style.setProperty('--bgimg',`url(fon/${b[0]}.jpg)`);r.style.setProperty('--bgdim',b[2]);r.style.setProperty('--bgblur',b[3]+'px')}
 }
 applyBg();
