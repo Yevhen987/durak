@@ -318,6 +318,8 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 .logt{font-style:normal}.menu .mi .lbl{font-size:1.06em}
 .logt,.menu .mi .lbl,.big:not(.gw):not(:has(.devb)){background:linear-gradient(180deg,#fff 12%,#e6edfb 40%,#a9bade 56%,#f4f7ff 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#eef3ff;text-shadow:none!important;filter:drop-shadow(0 1px 1px #000b)}
 .sbtn{font-family:var(--sv);font-size:13px}.shop .segb.wide{letter-spacing:0}@media(max-width:400px){.shop .segb.wide{font-size:11.5px!important}}@media(max-width:345px){.shop .segb.wide{font-size:10px!important}}
+/* крестик всегда поверх заголовка: у заголовка есть filter, он ложится выше соседей */
+.box>.ic.clx,#chatp .ic.clx{z-index:3}#accov>.box:not(.lbx){max-height:calc(var(--vh,100vh) - 16px);overflow-y:auto;box-sizing:border-box}#accov>.box:not(.lbx)>*{flex-shrink:0}.box>.big{pointer-events:none}.box>.big :is(button,a,[onclick]){pointer-events:auto}
 @media(forced-colors:active){.logt,.menu .mi .lbl,.big{background:none;-webkit-text-fill-color:currentColor}}
 </style></head>
 <body><!--SPL--><style>
