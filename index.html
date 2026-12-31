@@ -321,6 +321,19 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 /* крестик всегда поверх заголовка: у заголовка есть filter, он ложится выше соседей */
 .box>.ic.clx,#chatp .ic.clx{z-index:3}#accov>.box:not(.lbx){max-height:calc(var(--vh,100vh) - 16px);overflow-y:auto;box-sizing:border-box}#accov>.box:not(.lbx)>*{flex-shrink:0}.box>.big{pointer-events:none}.box>.big :is(button,a,[onclick]){pointer-events:auto}
 @media(forced-colors:active){.logt,.menu .mi .lbl,.big{background:none;-webkit-text-fill-color:currentColor}}
+/* подарок-цепочка: концы уходят под рамку, кулон висит ниже; --fm — вылет рамки */
+.av:has(.gch){isolation:isolate;margin-bottom:calc(var(--avs,44px)*(var(--fm,0) + .72))}
+.gch{position:absolute;z-index:-1;left:50%;top:calc(100% + var(--avs,44px)*(var(--fm,0) - .2));width:calc(var(--avs,44px)*(1.16 + var(--fm,0)*.5));aspect-ratio:320/264;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;animation:gchin .9s cubic-bezier(.3,1.5,.5,1)}
+.gch img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 0 4px #ffb80099) drop-shadow(0 2px 2px #000a)}
+@keyframes gchin{from{opacity:0;transform:translate(-50%,-35%) scale(.85)}}
+.gch i{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;animation:gchst 3.6s linear infinite;background:radial-gradient(circle,#fff 0 9%,#ffe27acc 15%,#ffb80055 30%,transparent 52%),linear-gradient(90deg,transparent,#fff3b0 50%,transparent) center/100% 5% no-repeat,linear-gradient(transparent,#fff3b0 50%,transparent) center/5% 100% no-repeat}
+@keyframes gchst{0%,58%,100%{opacity:0;transform:scale(.1)}70%{opacity:1;transform:scale(1.25)}76%{opacity:.75;transform:scale(.85)}82%{opacity:1;transform:scale(1.1)}94%{opacity:0;transform:scale(.2)}}
+/* узкий телефон: цепочка не должна сдвигать карты вниз — козыри, имя и карты соперника встают сбоку */
+html:not([data-lay]) .avc:has(.gch){position:relative}html:not([data-lay]) .avc:has(.gch) .coin{position:absolute;left:calc(100% + 10px + var(--avs,44px)*var(--fm,0));bottom:0}
+html:not([data-lay]) .opps:not(:has(.opp+.opp)) .opp:has(.gch){display:grid;grid-template-columns:auto auto;column-gap:18px;align-content:center;padding-top:2px;padding-bottom:0}
+html:not([data-lay]) .opps:not(:has(.opp+.opp)) .opp:has(.gch) .av{grid-row:1/3}html:not([data-lay]) .opps:not(:has(.opp+.opp)) .opp:has(.gch) .nm{align-self:end}html:not([data-lay]) .opps:not(:has(.opp+.opp)) .opp:has(.gch) .minis{align-self:start}
+html:not([data-lay]) .opps:has(.opp+.opp):has(.gch) .minis{max-height:18px;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.gch,.gch i{animation:none}.gch i:nth-of-type(-n+2){opacity:.9}}
 </style></head>
 <body><!--SPL--><style>
 /* заставка при запуске: джокер, название и колода, которая раскрывается веером */
@@ -1877,19 +1890,31 @@ function awShow(n){
   document.body.appendChild(d);
 }
 /* ===== ПОДАРКИ за козыри: картинки gifts/<id>.webp; лежат в комнате, g.gf[место] = список {g:id, f:от кого (место), t:время}, новый — последний ===== */
-const GIFTS=[{id:'coffee',n:_t('кофе'),N:_t('Кофе'),kz:10},{id:'cocktail',n:_t('лимонный коктейль'),N:_t('Лимонный коктейль'),kz:10},{id:'orange',n:_t('апельсиновый коктейль'),N:_t('Апельсиновый коктейль'),kz:10},{id:'cherry',n:_t('вишнёвый коктейль'),N:_t('Вишнёвый коктейль'),kz:10},{id:'cake',n:_t('пирожное'),N:_t('Пирожное'),kz:15},{id:'tort',n:_t('тортик'),N:_t('Тортик'),kz:15},{id:'rose',n:_t('розу'),N:_t('Роза'),kz:20},{id:'ruby',n:_t('рубин'),N:_t('Рубин'),kz:30},{id:'queen',n:_t('корону'),N:_t('Корона королевы'),kz:50},{id:'king',n:_t('корону короля'),N:_t('Корона короля'),kz:50}],GIFT_CAP=30,GIFT_MS=10*60e3;
+const GIFTS=[{id:'coffee',n:_t('кофе'),N:_t('Кофе'),kz:10},{id:'cocktail',n:_t('лимонный коктейль'),N:_t('Лимонный коктейль'),kz:10},{id:'orange',n:_t('апельсиновый коктейль'),N:_t('Апельсиновый коктейль'),kz:10},{id:'cherry',n:_t('вишнёвый коктейль'),N:_t('Вишнёвый коктейль'),kz:10},{id:'cake',n:_t('пирожное'),N:_t('Пирожное'),kz:15},{id:'tort',n:_t('тортик'),N:_t('Тортик'),kz:15},{id:'rose',n:_t('розу'),N:_t('Роза'),kz:20},{id:'ruby',n:_t('рубин'),N:_t('Рубин'),kz:30},{id:'queen',n:_t('корону'),N:_t('Корона королевы'),kz:50},{id:'king',n:_t('корону короля'),N:_t('Корона короля'),kz:50},
+  /* цепочки: висят под рамкой, ms — сколько держатся, st — где вспыхивают звёздочки (x%, y%, размер) */
+  {id:'chspade',n:_t('цепочку с пикой'),N:_t('Цепочка с пикой'),kz:70,ch:1,ms:20*60e3,st:[[31,56,36],[72,58,42],[13,25,26],[60,88,28],[88,14,22]]},
+  {id:'chheart',n:_t('цепочку с сердцем'),N:_t('Цепочка с сердцем'),kz:70,ch:1,ms:20*60e3,st:[[71,49,44],[26,57,34],[27,40,24],[66,82,28],[12,16,22]]},
+  {id:'chclub',n:_t('цепочку с трефой'),N:_t('Цепочка с трефой'),kz:70,ch:1,ms:20*60e3,st:[[71,62,44],[30,63,34],[31,52,26],[12,25,26],[62,90,24]]},
+  {id:'chdia',n:_t('цепочку с бубной'),N:_t('Цепочка с бубной'),kz:70,ch:1,ms:20*60e3,st:[[70,63,46],[31,63,32],[29,46,26],[30,82,24],[88,13,22]]}],GIFT_CAP=30,GIFT_MS=10*60e3;
 let giftBusy=false;
 const giftNorm=v=>v&&GIFTS.some(x=>x.id===v.g)?{g:v.g,f:Math.min(3,Math.max(0,+v.f||0)),t:+v.t||0}:null;
 const giftList=v=>(v&&typeof v==='object'?Object.values(v):[]).map(giftNorm).filter(x=>x).sort((a,b)=>a.t-b.t).slice(-GIFT_CAP);
 const giftX=v=>GIFTS.find(x=>x.id===v.g),giftPic=x=>`<img src="gifts/${x.id}.webp" alt="${x.N}" draggable="false">`;
-const giftLive=l=>l.filter(v=>vipNow()-v.t<GIFT_MS);
-const giftImg=(g,i)=>{const l=giftLive(g.gf[i]).filter(v=>!GFLY.has(gKey(i,v)));if(!l.length)return '';return `<button class="gft" data-n="${l.length}" onclick="event.stopPropagation();openGifts(${i})" aria-label="${_t('Подарки:')} ${l.length}">${giftPic(giftX(l[l.length-1]))}${l.length>1?`<b>${l.length}</b>`:''}</button>`};
+const giftMs=v=>(giftX(v)||{}).ms||GIFT_MS;
+const giftLive=l=>l.filter(v=>vipNow()-v.t<giftMs(v));
+const giftSeen=(g,i)=>{const l=giftLive(g.gf[i]||[]).filter(v=>!GFLY.has(gKey(i,v)));return {l:l.filter(v=>!giftX(v).ch),c:l.filter(v=>giftX(v).ch).pop()}};
+const giftKey=q=>q.l.length+(q.c?'c'+q.c.t:'');
+const chainStars=x=>x.st.map(([a,b,c],k)=>`<i style="left:${a}%;top:${b}%;width:${c}%;animation-delay:-${(Date.now()+k*730)%3600}ms"></i>`).join('');
+const giftImg=(g,i)=>{const q=giftSeen(g,i),l=q.l,x=q.c&&giftX(q.c);
+  return (l.length?`<button class="gft" onclick="event.stopPropagation();openGifts(${i})" aria-label="${_t('Подарки:')} ${l.length}">${giftPic(giftX(l[l.length-1]))}${l.length>1?`<b>${l.length}</b>`:''}</button>`:'')
+    +(x?`<button class="gch" onclick="event.stopPropagation();openGifts(${i})" aria-label="${x.N}">${giftPic(x)}${chainStars(x)}</button>`:'')};
+const giftPut=(a,i)=>{a.querySelectorAll('.gft,.gch').forEach(e=>e.remove());a.insertAdjacentHTML('beforeend',giftImg(G,i));a.dataset.gk=giftKey(giftSeen(G,i))};
 setInterval(()=>{ // подарок простоял 10 минут — обновить значки
-  if(!G)return;let ch=false;
-  document.querySelectorAll('main .av[data-seat]').forEach(a=>{const b=a.querySelector('.gft'),l=giftLive(G.gf[+a.dataset.seat]||[]).filter(v=>!GFLY.has(gKey(+a.dataset.seat,v)));if((b?+b.dataset.n:0)!==l.length)ch=true});
-  if(ch&&!DR)oRender();giftDraw();
+  if(!G)return;
+  document.querySelectorAll('main .av[data-seat]').forEach(a=>{const i=+a.dataset.seat,k=giftKey(giftSeen(G,i)),was=a.dataset.gk||'';if(was!==k)giftPut(a,i)});
+  giftDraw();
 },5000);
-const giftAgo=v=>{const m=Math.ceil((v.t+GIFT_MS-vipNow())/60e3);return _t('ещё {0} мин',Math.max(1,m))};
+const giftAgo=v=>{const m=Math.ceil((v.t+giftMs(v)-vipNow())/60e3);return _t('ещё {0} мин',Math.max(1,m))};
 function openGifts(i){
   if(!G)return;closeMenu();closeAccount();
   const d=document.createElement('div');d.className='ov';d.id='accov';d.dataset.view='gifts';d.dataset.seat=i;
@@ -1909,7 +1934,7 @@ function giftHTML(){
   const p=PU;if(!G||p.seat<0||p.seat===me)return '';
   if(!ACC)return ('<div class="nm">'+ico('gift')+' '+_t('Чтобы дарить подарки, нужен аккаунт.')+'</div>');
   const x=GIFTS.find(y=>y.id===p.gsel);
-  return `<div class="gfs"><div class="nm">${ico('gift')} ${_t('Подарить на 10 минут')} · <b style="white-space:nowrap">${KZ.replace('class="kz"','class="kz" style="width:20px;height:20px;vertical-align:-4px"')} ${fmtBal(ACC.coins)}</b></div><div class="gfr">${GIFTS.map(y=>`<button class="gfb${p.gsel===y.id?' on':''}" onclick="PU.gsel='${y.id}';PU.gerr='';playerDraw()" aria-label="${y.N}">${giftPic(y)}<b class="kzp">${KZ}${y.kz}</b></button>`).join('')}</div>
+  return `<div class="gfs"><div class="nm">${ico('gift')} ${x&&x.ms?_t('Подарить на 20 минут'):_t('Подарить на 10 минут')} · <b style="white-space:nowrap">${KZ.replace('class="kz"','class="kz" style="width:20px;height:20px;vertical-align:-4px"')} ${fmtBal(ACC.coins)}</b></div><div class="gfr">${GIFTS.map(y=>`<button class="gfb${p.gsel===y.id?' on':''}" onclick="PU.gsel='${y.id}';PU.gerr='';playerDraw()" aria-label="${y.N}">${giftPic(y)}<b class="kzp">${KZ}${y.kz}</b></button>`).join('')}</div>
     ${x?`<button class="btn" onclick="giftSend()"${giftBusy||ACC.coins<x.kz?' disabled style="opacity:.5"':''}>${ACC.coins<x.kz?_t('Не хватает козырей: {0}',x.kz-ACC.coins):_t('Подарить {0} за {1}',x.n,x.kz)}</button>`:''}${p.gerr?`<div class="nm" style="color:#ffb3b3">${p.gerr}</div>`:''}</div>`;
 }
 async function giftSend(){
@@ -1928,7 +1953,7 @@ async function giftSend(){
 const GFLY=new Set(),gKey=(i,v)=>i+'_'+v.f+'_'+v.t;
 function giftBadge(i){
   const a=document.querySelector(`main .av[data-seat="${i}"]`);if(!a||!G)return;
-  a.querySelector('.gft')?.remove();a.insertAdjacentHTML('beforeend',giftImg(G,i));
+  giftPut(a,i);
 }
 function giftSpark(x,y,dx,dy,ms,sz){
   const e=document.createElement('div');e.className='gspk';e.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;
@@ -1950,7 +1975,7 @@ function giftFly(i,v){
   const T=2700,F=[],q=(o,p,s,rot,op=1)=>F.push({offset:o,opacity:op,transform:`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%) scale(${s}) rotate(${rot}deg)`});
   q(0,a,.1,-30,0);q(.09,a,.95,8);q(.13,a,.8,0);
   for(let n=1;n<=26;n++){const t=n/26;q(.13+.45*t,P(E(t)),.8+.25*Math.sin(Math.PI*t),Math.sin(t*Math.PI*2)*12)}
-  q(.63,b,1.3,-6);q(.69,b,1.05,4);q(.75,b,1.12,0);q(.88,b,1.08,0);q(1,{x:b.x-22,y:b.y-20},.36,0);
+  q(.63,b,1.3,-6);q(.69,b,1.05,4);q(.75,b,1.12,0);q(.88,b,1.08,0);x.ch?q(1,{x:b.x,y:b.y+B.offsetHeight*.95},.8,0):q(1,{x:b.x-22,y:b.y-20},.36,0);
   e.animate(F,{duration:T,easing:'linear',fill:'forwards'});
   for(let n=0;n<18;n++)setTimeout(()=>{const p=P(E(n/18));giftSpark(p.x+(Math.random()*26-13),p.y+(Math.random()*26-13),Math.random()*30-15,18+Math.random()*26,750,5+Math.random()*7)},T*(.13+.45*n/18));
   setTimeout(()=>{for(let n=0;n<14;n++){const u=n/14*Math.PI*2;giftSpark(b.x,b.y,Math.cos(u)*(62+n%3*14),Math.sin(u)*(62+n%3*14),700,7+n%3*3)}snd('card')},T*.59);
@@ -2385,7 +2410,7 @@ function oRender(){
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;if(g.ready&&!tookNow('up'))DEALN=Math.max(DEALN,show-prev);
     const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70+DOFF*1000}ms"`:''}></div>`).join('');
     const cls=g.ready&&!g.end&&!g.out[i]?(i===g.def?' def':i===g.att?' att':''):'';
-    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="${_t('Профиль: {0}',esc(pn(g,i)))}"`:''}><div class="av${frCls(g.u[i])}" data-seat="${i}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}${giftImg(g,i)}${vcBdg(g.u[i])}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
+    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="${_t('Профиль: {0}',esc(pn(g,i)))}"`:''}><div class="av${frCls(g.u[i])}" data-seat="${i}" data-gk="${giftKey(giftSeen(g,i))}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}${giftImg(g,i)}${vcBdg(g.u[i])}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
   }).join('');
   let body;
   if(!g.ready){
@@ -2421,7 +2446,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
   ${pillHTML(onote||noE(m),[g.id,g.tt,st].join(),1)}<div class="acts">${acts}</div>
-  <div class="pl"><div class="avc"><div class="av${frCls(g.u[me])}" data-seat="${me}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${giftImg(g,me)}${vcBdg(g.u[me])}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?` · <span class="${myCls===' def'?'stD':myCls===' att'?'stA':''}">${status(me)}</span>`:''}</div>${ROTB()}</div>
+  <div class="pl"><div class="avc"><div class="av${frCls(g.u[me])}" data-seat="${me}" data-gk="${giftKey(giftSeen(g,me))}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${giftImg(g,me)}${vcBdg(g.u[me])}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?` · <span class="${myCls===' def'?'stD':myCls===' att'?'stA':''}">${status(me)}</span>`:''}</div>${ROTB()}</div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
   $a().innerHTML=`<div class="hd"><b><img class="mic" src="${JOKER}" alt=""> <i class="logt">Durak Online</i><small>${g.perev?_t('переводной'):_t('подкидной')} · ${g.np} ${plIgr(g.np)} · ${_t('код')} ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · '+ico('cup')+(' '+_t('рейтинговая')):''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="${_t('Чат')}" aria-label="${_t('Чат')}">${chatBtnIn()}</button><span id="vcW">${vcBtn()}</span><button class="mbtn lbb" onclick="openShop()" title="${_t('Магазин')}" aria-label="${_t('Магазин')}">${ico('shop')}</button><button class="mbtn lbb frBtn" onclick="openFriends()" title="${_t('Друзья')}" aria-label="${_t('Друзья')}">${ico('fr')}${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="${_t('Лидеры')}" aria-label="${_t('Таблица лидеров')}">${ico('cup')}</button><button class="mbtn lbb newsBtn" onclick="openNews()" title="${_t('Новости')}" aria-label="${_t('Новости')}">${newsBtnIn()}</button><button class="mbtn lbb" onclick="openMenu()" title="${_t('Меню')}" aria-label="${_t('Меню')}">${ico('menu')}</button></span></div>${body}`;
