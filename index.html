@@ -1437,8 +1437,15 @@ const vipOn=v=>!!v&&vipNow()<v.start+v.total*VIP_DAY;
 const vipDue=v=>v?Math.max(0,Math.min(v.total,Math.floor((vipNow()-v.start)/VIP_DAY)+1)-v.paid):0;
 const vipLeft=v=>Math.max(0,Math.ceil((v.start+v.total*VIP_DAY-vipNow())/VIP_DAY));
 const plDay=n=>n+' '+_n(n,'день|дня|дней');
-/* корона на фото: своя — по своей записи vip, у соперников — по отметке за столом (g.vp) */
-const VPC={},vipCr=u=>u&&(ACC&&u===ACC.uid?vipOn(VIP):VPC[u])?'<img class="vcr" src="ui/vip.webp" alt="VIP" title="VIP" draggable="false">':'';
+/* значок VIP на фото: свой — по своей записи vip; у других — по их записи vip (если правила базы разрешают её читать), иначе по отметке за столом (g.vp) */
+const VPC={},VPX={},VPW={};
+function vipLoad(u){
+  if(!ACC||!window.firebase||!firebase.apps.length)return;const k=ACC.uid+'/'+u;if(VPW[k])return;VPW[k]=1;
+  firebase.database().ref('vip/'+u).get().then(s=>{const v=s.val();VPX[u]=v?vipRow(v):null;if(!vipOn(VPX[u]))return;
+    if(G)oRender();if(PU&&PU.uid===u)playerDraw()}).catch(()=>{});
+}
+const vipHas=u=>{if(!u)return false;if(ACC&&u===ACC.uid)return vipOn(VIP);vipLoad(u);return u in VPX?vipOn(VPX[u]):!!VPC[u]};
+const vipCr=u=>vipHas(u)?'<img class="vcr" src="ui/vip.webp" alt="VIP" title="VIP" draggable="false">':'';
 const vipRow=x=>({start:+x.start||0,total:+x.total||0,paid:+x.paid||0});
 async function vipClaim(){
   const n=vipDue(VIP);if(!n||!ACC||vipBusy)return;
