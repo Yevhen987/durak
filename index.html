@@ -1442,8 +1442,9 @@ const VPC={},VPX={},VPW={};
 function vipLoad(u){
   if(!ACC||!window.firebase||!firebase.apps.length)return;const k=ACC.uid+'/'+u;if(VPW[k])return;VPW[k]=1;
   /* vip/<uid>/on пустой: правила дают его прочитать, только пока VIP активен. Дни и даты другим игрокам не видны. */
-  firebase.database().ref('vip/'+u+'/on').get().then(()=>{VPX[u]=true;if(G)oRender();if(PU&&PU.uid===u)playerDraw()})
-    .catch(e=>{if(/permission/i.test(String(e)))VPX[u]=false});
+  const db=firebase.database(),no=e=>/permission/i.test(String(e)),set=on=>{VPX[u]=on;if(!on)return;if(G)oRender();if(PU&&PU.uid===u)playerDraw()};
+  db.ref('vip/'+u).get().then(s=>{const v=s.val();set(v?vipOn(vipRow(v)):false)}, // разработчику открыта вся запись
+    e=>{if(no(e))return db.ref('vip/'+u+'/on').get().then(()=>set(true),e=>{if(no(e))set(false)})}).catch(()=>{});
 }
 const vipHas=u=>{if(!u)return false;if(ACC&&u===ACC.uid)return vipOn(VIP);vipLoad(u);return u in VPX?VPX[u]:!!VPC[u]};
 const vipCr=u=>vipHas(u)?'<img class="vcr" src="ui/vip.webp" alt="VIP" title="VIP" draggable="false">':'';
