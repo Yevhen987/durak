@@ -1362,7 +1362,7 @@ function setSkin(id){
   mySkin=id;try{localStorage.setItem('skin',id)}catch(e){}
   applySkin();openShop();
 }
-const KZPACKS=[{id:'k10',amt:10000,pic:3}];
+const KZPACKS=[{id:'k2',amt:2500,pic:1},{id:'k5',amt:5000,pic:2},{id:'k10',amt:10000,pic:3}];
 function shopPrev(kind,it){
   return kind==='f'
     ?`<div class="av fr-${it.id}" style="--avs:56px;width:56px;height:56px;font-size:30px;margin:calc(56px * var(--fm,0) * 1.25 + 4px) auto">${ACC?avImg(ACC.uid,'🙂'):'🙂'}${frImg(it.id)}</div>`
