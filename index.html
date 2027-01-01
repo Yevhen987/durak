@@ -929,6 +929,7 @@ function onAuth(user){
   accUnsub=()=>{VIP=null;VML=null;newsBtnUpd();vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
 }
 function accRefresh(){
+  try{fbInit()}catch(e){}
   try{applySkin()}catch(e){}
   if(document.getElementById('shopov'))openShop();
   if(G)oRender();else if(mode)render();
@@ -1001,7 +1002,7 @@ function resListen(it){
    Прочитанное помним на устройстве: newsSeen = время последней открытой новости. */
 const NEWS_MAX=30;let NEWS=[],newsOn=false,newsSeen=null;
 try{const v=localStorage.getItem('newsSeen');newsSeen=v===null?null:+v||0}catch(e){}
-const newsNew=()=>{const s=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;return NEWS.filter(x=>x.d>s).length+(VML&&!VML.seen?1:0)}; // новичку показываем как новую только последнюю
+const newsNew=()=>{const s=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;return NEWS.filter(x=>x.d>s).length+(VML&&!VML.seen?1:0)+fbNew()}; // новичку показываем как новую только последнюю
 const newsBtnIn=()=>{const n=newsNew();return ico('mail')+(n?`<span class="frBdg">${n>9?'9+':n}</span>`:'')};
 /* Личное письмо о подаренном VIP. В базе его нет: собираем из своей записи vip/<uid>, поэтому видит его только сам игрок.
    Прочитано или нет, помним на устройстве (vipMail_<uid>). VIP выдаёт только разработчик, он и есть даритель. */
@@ -1046,7 +1047,7 @@ async function openNews(){
   newsMark=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;vmNew=!!VML&&!VML.seen;
   const d=document.createElement('div');d.className='ov';d.id='newsov';d.onclick=e=>{if(e.target===d&&!document.getElementById('nwT')?.value&&!document.getElementById('nwB')?.value)closeNews()};
   d.innerHTML=`<div class="box lb lbx nws"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeNews()" aria-label="${_t('Закрыть')}">${ico('close')}</button><div class="big">${ico('mail')} ${_t('Новости')}</div>
-    ${ACC&&ACC.dev?('<div id="nwA"><button class="btn" style="width:100%" onclick="newsForm()">✏️ '+_t('Написать всем игрокам')+'</button></div>'):''}
+    ${ACC&&ACC.dev?('<div id="nwA"><button class="btn" style="width:100%" onclick="newsForm()">✏️ '+_t('Написать всем игрокам')+'</button></div><button class="btn" style="width:100%;background:#fff2;color:var(--fg);box-shadow:none" onclick="openFb()">'+_t('Сообщения игроков')+(fbNew()?' · '+fbNew():'')+'</button>'):''}
     <div class="lbs" id="nwL"></div></div>`;
   document.body.appendChild(d);newsDraw();
 }
@@ -1069,6 +1070,58 @@ async function newsSend(){
 async function newsDel(id){
   if(!ACC||!ACC.dev||!await ask(_t('Удалить эту новость у всех игроков?'),_t('Удалить'),{red:1}))return;
   try{await firebase.database().ref('news/'+id).remove()}catch(e){frToast(_t('Не удалилось. Проверьте интернет.'))}
+}
+/* ===== НАПИСАТЬ РАЗРАБОТЧИКУ =====
+   fb/<id> = {u: uid, n: ник, t: текст, v: версия и устройство, d: время}. Пишет игрок с аккаунтом, не чаще раза в минуту (fbl/<uid> = время последнего),
+   читает и удаляет только разработчик (проверяют правила базы). Прочитанное помним на устройстве: fbSeen. */
+const FB_LEN=1000,FB_MAX=100;let FB=[],fbRef=null,fbSeen=0,fbMark=0,fbSending=false;
+try{fbSeen=+localStorage.getItem('fbSeen')||0}catch(e){}
+const fbNew=()=>ACC&&ACC.dev?FB.filter(x=>x.d>fbSeen).length:0;
+const fbInfo=()=>{const u=navigator.userAgent,m=u.match(/Android [\d.]+|iPhone OS [\d_]+|iPad[^;)]*|Windows NT [\d.]+|Mac OS X [\d_]+|Linux/),b=u.match(/SamsungBrowser\/[\d]+|Firefox\/[\d]+|Edg\/[\d]+|OPR\/[\d]+|Chrome\/[\d]+|Version\/[\d]+/);
+  return [m&&m[0].replace(/_/g,'.'),b&&b[0].replace('Version','Safari'),innerWidth+'×'+innerHeight,LANG].filter(Boolean).join(' · ').slice(0,200)};
+function fbInit(){ // только разработчику: слушаем письма игроков
+  const on=!!(ACC&&ACC.dev&&window.firebase);
+  if(!on){if(fbRef){fbRef.off();fbRef=null}FB=[];return}
+  if(fbRef)return;let first=true;
+  fbRef=firebase.database().ref('fb').orderByChild('d').limitToLast(FB_MAX);
+  fbRef.on('value',q=>{const had=new Set(FB.map(x=>x.id)),v=q.val()||{};
+    FB=Object.keys(v).map(id=>({id,u:String(v[id].u||''),n:String(v[id].n||''),t:String(v[id].t||''),v:String(v[id].v||''),d:+v[id].d||0})).sort((a,b)=>b.d-a.d);
+    const f=FB.find(x=>!had.has(x.id)&&x.d>fbSeen);if(document.getElementById('fbL'))fbDraw();else if(f&&!first||f&&fbNew())frToast(_t('Сообщение от игрока {0}',f.n));
+    first=false;newsBtnUpd()},()=>{fbRef=null});
+}
+function closeFb(){document.getElementById('fbov')?.remove()}
+function openFb(){
+  closeMenu();closeAccount();closeNews();closeFb();
+  if(!ACC)return openAccount('welcome');
+  const d=document.createElement('div');d.className='ov';d.id='fbov';d.onclick=e=>{if(e.target===d&&!document.getElementById('fbT')?.value)closeFb()};
+  d.innerHTML=`<div class="box lb lbx nws"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeFb()" aria-label="${_t('Закрыть')}">${ico('close')}</button>`+(ACC.dev
+    ?`<div class="big" style="padding:0 40px">${_t('Сообщения игроков')}</div><div class="lbs" id="fbL"></div>`
+    :`<div class="big" style="padding:0 40px;line-height:1.1">${_t('Написать разработчику')}</div><div class="nwf" id="fbF"><div class="nm" style="font-size:15px">${_t('Нашли ошибку или есть идея? Напишите, что случилось.')}</div><textarea id="fbT" rows="5" maxlength="${FB_LEN}" placeholder="${_t('Ваше сообщение…')}"></textarea><div class="nm" id="fbE" style="color:#ffb3b3"></div><button class="btn" id="fbS" onclick="fbSend()">${_t('Отправить')}</button><div class="nm" style="font-size:12px">${_t('Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.')}</div></div>`)+'</div>';
+  document.body.appendChild(d);if(ACC.dev){fbMark=fbSeen;fbDraw()}
+}
+function fbDraw(){
+  const L=document.getElementById('fbL');if(!L)return;
+  L.innerHTML=FB.map(x=>`<div class="nwi${x.d>fbMark?' new':''}"><button class="nwx" onclick="fbDel('${esc(x.id)}')">${_t('Удалить')}</button><b style="cursor:pointer" data-u="${esc(x.u)}" data-n="${esc(x.n)}" onclick="closeFb();openUser(this.dataset.u,this.dataset.n)">${esc(x.n)}</b><small>${new Date(x.d).toLocaleString(LANG,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</small><p>${esc(x.t)}</p><small style="margin:6px 0 0">${esc(x.v)}</small></div>`).join('')||`<div class="nwi" style="text-align:center">${_t('Пока никто не писал.')}</div>`;
+  if(FB[0]&&FB[0].d>fbSeen){fbSeen=FB[0].d;try{localStorage.setItem('fbSeen',fbSeen)}catch(e){}}
+  newsBtnUpd();
+}
+async function fbSend(){
+  const T=document.getElementById('fbT'),E=document.getElementById('fbE'),S=document.getElementById('fbS');if(!T||!ACC||fbSending)return;
+  const t=T.value.trim();if(t.length<3){E.textContent=_t('Напишите хотя бы пару слов.');return}
+  let last=0;try{last=+localStorage.getItem('fbLast')||0}catch(e){}
+  if(Date.now()-last<60000){E.textContent=_t('Можно отправить одно сообщение в минуту. Подождите немного.');return}
+  fbSending=true;S.disabled=true;E.textContent='';
+  const now=firebase.database.ServerValue.TIMESTAMP,id=Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');
+  try{
+    await firebase.database().ref().update({['fb/'+id]:{u:ACC.uid,n:ACC.nick,t,v:fbInfo(),d:now},['fbl/'+ACC.uid]:now});
+    try{localStorage.setItem('fbLast',Date.now())}catch(e){}
+    const F=document.getElementById('fbF');if(F)F.innerHTML=`<div class="nm" style="font-size:17px;padding:14px 0">${_t('Спасибо! Сообщение отправлено.')}</div><button class="btn" onclick="closeFb()">${_t('Закрыть')}</button>`;
+  }catch(e){E.textContent=_t('Не отправилось. Проверьте интернет и попробуйте ещё раз.');S.disabled=false}
+  fbSending=false;
+}
+async function fbDel(id){
+  if(!ACC||!ACC.dev||!await ask(_t('Удалить это сообщение?'),_t('Удалить'),{red:1}))return;
+  try{await firebase.database().ref('fb/'+id).remove()}catch(e){frToast(_t('Не удалилось. Проверьте интернет.'))}
 }
 const LB_MAX=100; // сколько мест показываем в таблице лидеров
 async function openLeaders(){
@@ -1789,7 +1842,8 @@ function menuItems(){
     [ico('acc'),_t('Аккаунт'),ACC?ACC.nick:_t('гость'),'openAccount()',1],
     [ico('fr'),_t('Друзья'),ACC?(Object.keys(FRQ).length?(_t('заявок:')+' ')+Object.keys(FRQ).length:Object.keys(FR).filter(u=>PRES[u]).length+(' '+_t('онлайн'))):_t('нужен аккаунт'),'openFriends()',1],
     [ico('cup'),_t('Лидеры'),_t('по победам'),'openLeaders()',1],
-    [ico('look'),_t('Оформление'),_t('фон, звук, язык'),'menuLook=true',0]];
+    [ico('look'),_t('Оформление'),_t('фон, звук, язык'),'menuLook=true',0],
+    [ico('msg'),ACC&&ACC.dev?_t('Сообщения игроков'):_t('Написать разработчику'),ACC?'':_t('нужен аккаунт'),'openFb()',1]];
   if(!INSTALLED())common.push([ico('inst'),_t('Установить игру'),_t('на экран'),'openInstall()',1]);
   if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1]];
   return [[ico('neu'),_t('Новая игра'),'','init()',1],[ico('net'),_t('Онлайн-игра'),('2–4 '+_t('игрока')),'lobby()',1],[MM?'⏹':ico('bolt'),MM?_t('Остановить поиск'):_t('Быстрая игра'),MM?'':_t('с живым игроком'),MM?'mmStop()':'mmStart()',1],
