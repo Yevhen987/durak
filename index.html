@@ -910,9 +910,9 @@ function onAuth(user){
   sref.on('value',sh,()=>{});
   resLater(1500);
   const oref=firebase.database().ref('.info/serverTimeOffset'),oh=s=>{vipOff=+s.val()||0};oref.on('value',oh,()=>{});
-  const vref=firebase.database().ref('vip/'+user.uid),vh=s=>{const v=s.val();VIP=v?vipRow(v):null;accRefresh();vipClaim()};
+  const vref=firebase.database().ref('vip/'+user.uid),vh=s=>{const v=s.val();VIP=v?vipRow(v):null;accRefresh();vipClaim();vipMail()};
   vref.on('value',vh,()=>{});
-  accUnsub=()=>{VIP=null;vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
+  accUnsub=()=>{VIP=null;VML=null;newsBtnUpd();vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
 }
 function accRefresh(){
   try{applySkin()}catch(e){}
@@ -987,8 +987,25 @@ function resListen(it){
    Прочитанное помним на устройстве: newsSeen = время последней открытой новости. */
 const NEWS_MAX=30;let NEWS=[],newsOn=false,newsSeen=null;
 try{const v=localStorage.getItem('newsSeen');newsSeen=v===null?null:+v||0}catch(e){}
-const newsNew=()=>{const s=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;return NEWS.filter(x=>x.d>s).length}; // новичку показываем как новую только последнюю
+const newsNew=()=>{const s=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;return NEWS.filter(x=>x.d>s).length+(VML&&!VML.seen?1:0)}; // новичку показываем как новую только последнюю
 const newsBtnIn=()=>{const n=newsNew();return ico('mail')+(n?`<span class="frBdg">${n>9?'9+':n}</span>`:'')};
+/* Личное письмо о подаренном VIP. В базе его нет: собираем из своей записи vip/<uid>, поэтому видит его только сам игрок.
+   Прочитано или нет, помним на устройстве (vipMail_<uid>). VIP выдаёт только разработчик, он и есть даритель. */
+const VIP_FROM='ZanuDa69';let VML=null,vmNew=false;
+const vmSave=()=>{try{localStorage.setItem('vipMail_'+VML.uid,JSON.stringify({k:VML.k,d:VML.d,seen:VML.seen}))}catch(e){}};
+function vipMail(){
+  if(!VIP||!ACC||ACC.dev){VML=null;return newsBtnUpd()}
+  const k=VIP.start+'_'+VIP.total;if(VML&&VML.uid===ACC.uid&&VML.k===k)return;
+  let o=null;try{o=JSON.parse(localStorage.getItem('vipMail_'+ACC.uid))}catch(e){}
+  const same=o&&o.k===k,ext=VIP.total>VIP_DAYS;
+  VML={id:'vip',uid:ACC.uid,k,d:same?o.d:ext&&o?vipNow():VIP.start,seen:!!(same&&o.seen),
+    t:ext?_t('Вам продлили VIP!'):_t('Вам подарили VIP!'),
+    b:(ext?_t('{0} продлил ваш VIP. Теперь он действует {1}.',VIP_FROM,plDay(VIP.total)):_t('{0} подарил вам VIP на {1}.',VIP_FROM,plDay(VIP.total)))
+      +'\n'+_t('Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.',VIP_KZ)};
+  vmSave();newsBtnUpd();
+  if(document.getElementById('newsov')){vmNew=!VML.seen;newsDraw()}
+  else if(!VML.seen){const m=VML;setTimeout(()=>{if(VML===m&&!m.seen)frToast((_t('Новое письмо:')+' ')+m.t)},2500)} // после «+50 VIP»
+}
 function newsBtnUpd(){document.querySelectorAll('.newsBtn').forEach(b=>{b.innerHTML=newsBtnIn()})}
 function newsInit(){
   if(newsOn||!window.firebase)return;newsOn=true;let first=true;
@@ -1004,14 +1021,15 @@ const newsDate=d=>{try{return new Date(d).toLocaleDateString(LANG,{day:'numeric'
 let newsMark=0; // всё новее этого времени помечаем точкой, пока окно открыто
 function newsDraw(){
   const L=document.getElementById('nwL');if(!L)return;
-  L.innerHTML=NEWS.map(x=>`<div class="nwi${x.d>newsMark?' new':''}">${ACC&&ACC.dev?`<button class="nwx" onclick="newsDel('${esc(x.id)}')">${_t('Удалить')}</button>`:''}<b>${esc(x.t)}</b><small>${newsDate(x.d)}</small><p>${esc(x.b)}</p></div>`).join('')||('<div class="nwi" style="text-align:center">'+_t('Пока новостей нет.')+'</div>');
+  L.innerHTML=(VML?[...NEWS,VML].sort((a,b)=>b.d-a.d):NEWS).map(x=>`<div class="nwi${(x===VML?vmNew:x.d>newsMark)?' new':''}">${ACC&&ACC.dev&&x!==VML?`<button class="nwx" onclick="newsDel('${esc(x.id)}')">${_t('Удалить')}</button>`:''}<b>${esc(x.t)}</b><small>${newsDate(x.d)}</small><p>${esc(x.b)}</p></div>`).join('')||('<div class="nwi" style="text-align:center">'+_t('Пока новостей нет.')+'</div>');
   if(NEWS[0]&&NEWS[0].d>(newsSeen||0)){newsSeen=NEWS[0].d;try{localStorage.setItem('newsSeen',newsSeen)}catch(e){}}
+  if(VML&&!VML.seen){VML.seen=true;vmSave()}
   newsBtnUpd();
 }
 function closeNews(){document.getElementById('newsov')?.remove()}
 async function openNews(){
   closeMenu();closeAccount();closeNews();newsInit();
-  newsMark=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;
+  newsMark=newsSeen===null?(NEWS[1]||{d:0}).d:newsSeen;vmNew=!!VML&&!VML.seen;
   const d=document.createElement('div');d.className='ov';d.id='newsov';d.onclick=e=>{if(e.target===d&&!document.getElementById('nwT')?.value&&!document.getElementById('nwB')?.value)closeNews()};
   d.innerHTML=`<div class="box lb lbx nws"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeNews()" aria-label="${_t('Закрыть')}">${ico('close')}</button><div class="big">${ico('mail')} ${_t('Новости')}</div>
     ${ACC&&ACC.dev?('<div id="nwA"><button class="btn" style="width:100%" onclick="newsForm()">✏️ '+_t('Написать всем игрокам')+'</button></div>'):''}
@@ -1429,7 +1447,7 @@ async function vipClaim(){
 setInterval(()=>{if(VIP)vipClaim()},60000);
 /* только для разработчика: включить или продлить VIP игроку по нику */
 async function vipGrant(){
-  const inp=document.getElementById('vipNick'),nick=(inp?inp.value:'').trim();if(!nick||!ACC||!ACC.dev)return;
+  vipMsg='';const inp=document.getElementById('vipNick'),nick=(inp?inp.value:'').trim();if(!nick||!ACC||!ACC.dev)return;
   try{
     const db=firebase.database(),a=(await db.ref('accounts/'+nickId(nick)).get()).val();
     if(!a||!a.uid)vipMsg=_t('Игрок «')+nick+('» '+_t('не найден'));
@@ -1441,6 +1459,7 @@ async function vipGrant(){
       vipMsg=_t('Готово: VIP для «')+nick+'» '+(vipOn(v)?_t('продлён'):_t('включён'));
     }
   }catch(e){vipMsg=_t('Не получилось: VIP ещё не подключён в Firebase')}
+  if(vipMsg)frToast(vipMsg);
   if(document.getElementById('shopov'))openShop();
 }
 function vipCard(){

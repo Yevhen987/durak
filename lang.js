@@ -1,6 +1,11 @@
 /* Переводы игры. Ключ — русский текст из index.html. Дописывать можно по одной строке: чего нет — покажется по-русски. */
 window.I18N={
 uk:{
+"Вам подарили VIP!":"Вам подарували VIP!",
+"Вам продлили VIP!":"Вам продовжили VIP!",
+"{0} подарил вам VIP на {1}.":"{0} подарував вам VIP на {1}.",
+"{0} продлил ваш VIP. Теперь он действует {1}.":"{0} продовжив ваш VIP. Тепер він діє {1}.",
+"Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.":"Щодня ви отримуєте {0} козирів. Вони приходять самі, коли ви заходите в гру. Пропустили день — вони не зникнуть.",
 "цепочку с пикой":"ланцюжок з пікою",
 "Цепочка с пикой":"Ланцюжок з пікою",
 "цепочку с сердцем":"ланцюжок із серцем",
@@ -462,6 +467,11 @@ uk:{
 "Козыри#2":"Козирі"
 },
 en:{
+"Вам подарили VIP!":"You got VIP as a gift!",
+"Вам продлили VIP!":"Your VIP was extended!",
+"{0} подарил вам VIP на {1}.":"{0} gave you VIP for {1}.",
+"{0} продлил ваш VIP. Теперь он действует {1}.":"{0} extended your VIP. It now lasts {1}.",
+"Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.":"You get {0} coins every day. They arrive on their own when you open the game. Miss a day and they won't be lost.",
 "цепочку с пикой":"a spade chain",
 "Цепочка с пикой":"Spade chain",
 "цепочку с сердцем":"a heart chain",
@@ -962,6 +972,11 @@ en:{
 "Козыри#2":"Trumps"
 },
 de:{
+"Вам подарили VIP!":"Du hast VIP geschenkt bekommen!",
+"Вам продлили VIP!":"Dein VIP wurde verlängert!",
+"{0} подарил вам VIP на {1}.":"{0} hat dir VIP geschenkt. Laufzeit: {1}.",
+"{0} продлил ваш VIP. Теперь он действует {1}.":"{0} hat dein VIP verlängert. Gesamte Laufzeit: {1}.",
+"Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.":"Du bekommst jeden Tag {0} Münzen. Sie kommen von selbst, wenn du das Spiel öffnest. Verpasste Tage gehen nicht verloren.",
 "цепочку с пикой":"eine Kette mit Pik",
 "Цепочка с пикой":"Kette mit Pik",
 "цепочку с сердцем":"eine Kette mit Herz",
@@ -1462,6 +1477,11 @@ de:{
 "Козыри#2":"Trümpfe"
 },
 pl:{
+"Вам подарили VIP!":"Masz VIP w prezencie!",
+"Вам продлили VIP!":"Twój VIP został przedłużony!",
+"{0} подарил вам VIP на {1}.":"{0} daje ci w prezencie VIP na {1}.",
+"{0} продлил ваш VIP. Теперь он действует {1}.":"{0} przedłuża twój VIP. Teraz trwa {1}.",
+"Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.":"Codziennie dostajesz {0} monet. Przychodzą same, gdy wchodzisz do gry. Opuszczone dni nie przepadają.",
 "цепочку с пикой":"łańcuszek z pikiem",
 "Цепочка с пикой":"Łańcuszek z pikiem",
 "цепочку с сердцем":"łańcuszek z sercem",
@@ -1962,6 +1982,11 @@ pl:{
 "Козыри#2":"Atuty"
 },
 fr:{
+"Вам подарили VIP!":"On vous a offert le VIP !",
+"Вам продлили VIP!":"Votre VIP a été prolongé !",
+"{0} подарил вам VIP на {1}.":"{0} vous a offert le VIP pour {1}.",
+"{0} продлил ваш VIP. Теперь он действует {1}.":"{0} a prolongé votre VIP. Il dure maintenant {1}.",
+"Каждый день вы получаете {0} козырей. Они приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.":"Vous recevez {0} pièces chaque jour. Elles arrivent toutes seules quand vous ouvrez le jeu. Les jours manqués ne sont pas perdus.",
 "цепочку с пикой":"une chaîne avec un pique",
 "Цепочка с пикой":"Chaîne avec un pique",
 "цепочку с сердцем":"une chaîne avec un cœur",
