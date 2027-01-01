@@ -1,6 +1,10 @@
 /* Переводы игры. Ключ — русский текст из index.html. Дописывать можно по одной строке: чего нет — покажется по-русски. */
 window.I18N={
 uk:{
+"Значки побед":"Значки перемог",
+"{0} из {1}":"{0} з {1}",
+"Получен":"Отримано",
+"Ещё {0}":"Ще {0}",
 "Вам подарили VIP!":"Вам подарували VIP!",
 "Вам продлили VIP!":"Вам продовжили VIP!",
 "{0} подарил вам VIP на {1}.":"{0} подарував вам VIP на {1}.",
@@ -467,6 +471,10 @@ uk:{
 "Козыри#2":"Козирі"
 },
 en:{
+"Значки побед":"Win badges",
+"{0} из {1}":"{0} of {1}",
+"Получен":"Earned",
+"Ещё {0}":"{0} to go",
 "Вам подарили VIP!":"You got VIP as a gift!",
 "Вам продлили VIP!":"Your VIP was extended!",
 "{0} подарил вам VIP на {1}.":"{0} gave you VIP for {1}.",
@@ -972,6 +980,10 @@ en:{
 "Козыри#2":"Trumps"
 },
 de:{
+"Значки побед":"Siegesabzeichen",
+"{0} из {1}":"{0} von {1}",
+"Получен":"Erhalten",
+"Ещё {0}":"Noch {0}",
 "Вам подарили VIP!":"Du hast VIP geschenkt bekommen!",
 "Вам продлили VIP!":"Dein VIP wurde verlängert!",
 "{0} подарил вам VIP на {1}.":"{0} hat dir VIP geschenkt. Laufzeit: {1}.",
@@ -1477,6 +1489,10 @@ de:{
 "Козыри#2":"Trümpfe"
 },
 pl:{
+"Значки побед":"Odznaki zwycięstw",
+"{0} из {1}":"{0} z {1}",
+"Получен":"Zdobyta",
+"Ещё {0}":"Jeszcze {0}",
 "Вам подарили VIP!":"Masz VIP w prezencie!",
 "Вам продлили VIP!":"Twój VIP został przedłużony!",
 "{0} подарил вам VIP на {1}.":"{0} daje ci w prezencie VIP na {1}.",
@@ -1982,6 +1998,10 @@ pl:{
 "Козыри#2":"Atuty"
 },
 fr:{
+"Значки побед":"Badges de victoire",
+"{0} из {1}":"{0} sur {1}",
+"Получен":"Obtenu",
+"Ещё {0}":"Encore {0}",
 "Вам подарили VIP!":"On vous a offert le VIP !",
 "Вам продлили VIP!":"Votre VIP a été prolongé !",
 "{0} подарил вам VIP на {1}.":"{0} vous a offert le VIP pour {1}.",
