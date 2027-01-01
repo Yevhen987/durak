@@ -283,9 +283,9 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .frToast{width:max-content;max-width:min(88vw,460px);box-sizing:border-box;font-size:18px;line-height:1.3}
 #vcW{display:contents}.vcBtn{position:relative}.vcBtn.on::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#2ee66b;border:2px solid #0b2b17}
 .vcBtn.call .mic{animation:vcCall 1s ease-in-out infinite}@keyframes vcCall{50%{transform:scale(1.22)}}
-.vcb{position:absolute;left:-9px;bottom:-7px;width:23px;height:23px;z-index:3;border-radius:50%;pointer-events:none;transition:box-shadow .12s}.vcb .mic{width:100%;height:100%;display:block;margin:0}
+.vcb{position:absolute;right:-9px;top:-7px;width:23px;height:23px;z-index:3;border-radius:50%;pointer-events:none;transition:box-shadow .12s}.vcb .mic{width:100%;height:100%;display:block;margin:0}
 .vcb.w{opacity:.55}.vcb.spk{box-shadow:0 0 0 3px #2ee66b,0 0 12px 4px #2ee66bcc}
-[data-lay=p] .vcb,[data-lay=l] .vcb{width:30px;height:30px}[data-lay=s] .vcb{width:18px;height:18px;left:-7px;bottom:-5px}
+[data-lay=p] .vcb,[data-lay=l] .vcb{width:30px;height:30px}[data-lay=s] .vcb{width:18px;height:18px;right:-7px;top:-5px}
 @media(max-width:374px){html:not([data-lay]) .hd .hr:has(.vcBtn){gap:3px}}
 /* ===== ОВАЛЬНЫЙ СТОЛ: сразу за последним правилом стола ===== */
 .skinpv .table{border-radius:99px}
@@ -321,6 +321,8 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 /* крестик всегда поверх заголовка: у заголовка есть filter, он ложится выше соседей */
 .box>.ic.clx,#chatp .ic.clx{z-index:3}#accov>.box:not(.lbx){max-height:calc(var(--vh,100vh) - 16px);overflow-y:auto;box-sizing:border-box}#accov>.box:not(.lbx)>*{flex-shrink:0}.box>.big{pointer-events:none}.box>.big :is(button,a,[onclick]){pointer-events:auto}
 @media(forced-colors:active){.logt,.menu .mi .lbl,.big{background:none;-webkit-text-fill-color:currentColor}}
+/* значок VIP (ui/vip.svg): слева внизу, напротив счётчика карт; микрофон поэтому справа вверху */
+.av .vcr{position:absolute;left:calc(var(--avs,44px)*-.24);bottom:calc(var(--avs,44px)*-.14);width:calc(var(--avs,44px)*.56);height:auto;max-width:none;border-radius:0;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 2px #000a) drop-shadow(0 0 4px #ffb80077)}
 /* подарок-цепочка: концы уходят под рамку, кулон висит ниже; --fm — вылет рамки */
 .av:has(.gch){isolation:isolate;margin-bottom:calc(var(--avs,44px)*(var(--fm,0) + .72))}
 .gch{position:absolute;z-index:-1;left:50%;top:calc(100% + var(--avs,44px)*(var(--fm,0) - .2));width:calc(var(--avs,44px)*(1.16 + var(--fm,0)*.5));aspect-ratio:320/264;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;animation:gchin .9s cubic-bezier(.3,1.5,.5,1)}
@@ -835,7 +837,7 @@ function render(){
     <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
     ${pillHTML(msg,[gen,mode,att,table.length,P.length,B.length].join())}
     <div class="acts">${acts}</div>
-    <div class="pl"><div class="avc"><div class="av${frCls(ACC&&ACC.uid)}">${avImg(ACC&&ACC.uid,'🙂')}${frImg(frameOf(ACC&&ACC.uid))}<em>${P.length}</em></div>${coinBadge()}</div><div class="nm">${esc(pName())}${ACC&&ACC.dev?' '+DEVB:''}${live?' · '+(att==='p'?_t('атакуете'):_t('отбиваетесь')):''}</div>${ROTB()}</div>
+    <div class="pl"><div class="avc"><div class="av${frCls(ACC&&ACC.uid)}">${avImg(ACC&&ACC.uid,'🙂')}${frImg(frameOf(ACC&&ACC.uid))}${vipCr(ACC&&ACC.uid)}<em>${P.length}</em></div>${coinBadge()}</div><div class="nm">${esc(pName())}${ACC&&ACC.dev?' '+DEVB:''}${live?' · '+(att==='p'?_t('атакуете'):_t('отбиваетесь')):''}</div>${ROTB()}</div>
     <div class="row hand" style="--ov:${handOv(P.length)}px">${hand}</div>${ov}`;
   dealDone();
 }
@@ -1208,7 +1210,7 @@ function openAccount(view){
     <input id="a2" ${IN} type="password" placeholder="${_t('Новый пароль')}" autocomplete="new-password">
     <input id="a3" ${IN} type="password" placeholder="${_t('Повторите пароль')}" autocomplete="new-password">
     ${err}<button class="btn" id="ago">${_t('Сменить пароль')}</button>${link(_t('Назад ко входу'),'login')}`;
-  else if(view==='profile'&&ACC)h=`<div class="av${frCls(ACC.uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px;cursor:pointer" role="button" tabindex="0" onclick="document.getElementById('avf').click()" aria-label="${_t('Сменить фото')}" title="${_t('Сменить фото')}">${avImg(ACC.uid,'🙂')}${frImg(frameOf(ACC.uid))}<em style="right:-13px;bottom:-11px;padding:0;background:none"><img src="ui/cam.webp" alt="" draggable="false" style="display:block;width:40px;height:40px;border-radius:50%;box-shadow:0 2px 6px #000a"></em></div>
+  else if(view==='profile'&&ACC)h=`<div class="av${frCls(ACC.uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px;cursor:pointer" role="button" tabindex="0" onclick="document.getElementById('avf').click()" aria-label="${_t('Сменить фото')}" title="${_t('Сменить фото')}">${avImg(ACC.uid,'🙂')}${frImg(frameOf(ACC.uid))}${vipCr(ACC.uid)}<em style="right:-13px;bottom:-11px;padding:0;background:none"><img src="ui/cam.webp" alt="" draggable="false" style="display:block;width:40px;height:40px;border-radius:50%;box-shadow:0 2px 6px #000a"></em></div>
     <input type="file" id="avf" accept="image/*" style="display:none">
     <div id="averr" class="nm" style="color:#ffb3b3;min-height:0"></div>
     <div class="big">${esc(ACC.nick)}</div>${ACC.dev?('<div><span class="devb" style="font-size:14px;padding:4px 12px">🛠 '+_t('Разработчик игры')+'</span></div>'):''}
@@ -1433,6 +1435,8 @@ const vipOn=v=>!!v&&vipNow()<v.start+v.total*VIP_DAY;
 const vipDue=v=>v?Math.max(0,Math.min(v.total,Math.floor((vipNow()-v.start)/VIP_DAY)+1)-v.paid):0;
 const vipLeft=v=>Math.max(0,Math.ceil((v.start+v.total*VIP_DAY-vipNow())/VIP_DAY));
 const plDay=n=>n+' '+_n(n,'день|дня|дней');
+/* корона на фото: своя — по своей записи vip, у соперников — по отметке за столом (g.vp) */
+const VPC={},vipCr=u=>u&&(ACC&&u===ACC.uid?vipOn(VIP):VPC[u])?'<img class="vcr" src="ui/vip.svg" alt="VIP" title="VIP" draggable="false">':'';
 const vipRow=x=>({start:+x.start||0,total:+x.total||0,paid:+x.paid||0});
 async function vipClaim(){
   const n=vipDue(VIP);if(!n||!ACC||vipBusy)return;
@@ -1697,7 +1701,7 @@ async function mmSit(S,c){
   await txDoc(odb.doc('rooms/'+c),raw=>{
     ok=false;if(!raw)return raw;const g=norm(raw);
     if(g.ready||g.end||g.np!==2||!g.j[0]||g.j[1])return;
-    ok=true;g.j[1]=true;g.n[1]=S.nm;g.u[1]=ACC?ACC.uid:'';g.ready=true;g.ts=Date.now();g.tt=mmNow();return clean(g);
+    ok=true;g.j[1]=true;g.n[1]=S.nm;g.u[1]=ACC?ACC.uid:'';g.vp[1]=vipOn(VIP)?1:0;g.ready=true;g.ts=Date.now();g.tt=mmNow();return clean(g);
   });
   if(ok)mmDb(c).remove().catch(()=>{});
   return ok;
@@ -1707,7 +1711,7 @@ async function mmHost(S){
   let c,s;
   do{c=String(1000+Math.random()*9000|0);s=await odb.doc('rooms/'+c).get()}while(s.exists&&!s.data().end&&Date.now()-(s.data().ts||0)<864e5);
   if(MM!==S)return;
-  const g=deal(2,S.p),d=odb.doc('rooms/'+c);g.j[0]=true;g.n[0]=S.nm;g.u[0]=ACC?ACC.uid:'';
+  const g=deal(2,S.p),d=odb.doc('rooms/'+c);g.j[0]=true;g.n[0]=S.nm;g.u[0]=ACC?ACC.uid:'';g.vp=[vipOn(VIP)?1:0];
   await d.set(clean(g));if(MM!==S)return;
   S.code=c;S.beat=0;S.od=mmDb(c).onDisconnect();S.od.remove().catch(()=>{});
   S.un=d.onSnapshot(x=>{if(MM!==S||S.code!==c||!x.exists)return;const q=x.data();if(q.ready&&!q.end)mmGo(c,0)});
@@ -2044,7 +2048,7 @@ function playerDraw(){
     :`<button class="btn" onclick="playerFriend()"${req==='wait'?' disabled':''}>${_t('Добавить в друзья')}</button>${req==='err'?('<div class="nm" style="color:#ffb3b3">'+_t('Не получилось. Проверьте интернет.')+'</div>'):''}`;
   d.innerHTML=`<div class="box" style="position:relative;width:min(340px,calc(var(--vw,100vw) - 32px));box-sizing:border-box;gap:14px">
     <button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="playerX()" aria-label="${_t('Закрыть')}">${ico('close')}</button>
-    <div class="av${frCls(uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}</div>
+    <div class="av${frCls(uid)}" style="--avs:88px;margin:calc(88px * var(--fm,0) * 1.25) auto;width:88px;height:88px;font-size:46px">${avImg(uid,emo)}${frImg(frameOf(uid))}${vipCr(uid)}</div>
     <div class="big">${esc(nick)}${ADMINS[uid]?' '+DEVB:''}</div>
     ${giftHTML()}
     ${!uid?('<div class="nm" style="font-size:15px">'+_t('Играет как гость, поэтому статистики нет.')+'</div>')
@@ -2151,7 +2155,7 @@ function norm(r){
     table:arr(r.table).map(t=>{const o={a:cl(t.a),p:+t.p||0};if(t.d)o.d=cl(t.d);return o}),
     att:+r.att||0,def:+r.def||0,take:!!r.take,perev:!!r.perev,limit:+r.limit||6,end:String(r.end||''),ready:!!r.ready,id:typeof r.id==='string'&&/^[a-z0-9]{8,20}$/.test(r.id)?r.id:'',
     j:I.map(i=>!!at(r.j,i)),n:I.map(i=>String(at(r.n,i)||'')),sc:I.map(i=>+at(r.sc,i)||0),
-    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,tt:+r.tt||0,to:!!r.to,kk:I.map(i=>+at(r.kk,i)||0),c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i)))};
+    pass:I.map(i=>!!at(r.pass,i)),out:I.map(i=>!!at(r.out,i)),u:I.map(i=>String(at(r.u,i)||'')),ts:+r.ts||0,tt:+r.tt||0,to:!!r.to,kk:I.map(i=>+at(r.kk,i)||0),c:chatNorm(r.c),gf:I.map(i=>giftList(at(r.gf,i))),vp:I.map(i=>at(r.vp,i)?1:0)};
 }
 function nextA(g,i){for(let k=1;k<=g.np;k++){const j=(i+k)%g.np;if(!g.out[j])return j}return i}
 function canAdd(g,i){
@@ -2264,7 +2268,7 @@ async function oCreate(){
     do{code=String(1000+Math.random()*9000|0);s=await odb.doc('rooms/'+code).get()}while(s.exists&&!s.data().end&&Date.now()-(s.data().ts||0)<864e5);
     me=0;oref=odb.doc('rooms/'+code);
     const nmc=myName(),bad=await guestNickTaken(nmc);if(bad)return document.getElementById('om').textContent=bad;
-    const g=deal(onp,perev);g.j[0]=true;g.n[0]=nmc;g.u[0]=ACC?ACC.uid:'';
+    const g=deal(onp,perev);g.j[0]=true;g.n[0]=nmc;g.u[0]=ACC?ACC.uid:'';g.vp=[vipOn(VIP)?1:0];
     await oref.set(clean(g));oWatch(code);
   }catch(e){document.getElementById('om').textContent=_t('Не удалось создать игру. Проверьте интернет.')}
 }
@@ -2281,7 +2285,7 @@ async function oJoin(){
       const g=norm(raw);slot=-1;
       if(g.ready)return;
       slot=g.j.findIndex(x=>!x);if(slot<0)return;
-      g.j[slot]=true;g.n[slot]=nm;g.u[slot]=myU;if(g.j.every(x=>x)){g.ready=true;g.ts=Date.now();g.tt=mmNow()}
+      g.j[slot]=true;g.n[slot]=nm;g.u[slot]=myU;g.vp[slot]=vipOn(VIP)?1:0;if(g.j.every(x=>x)){g.ready=true;g.ts=Date.now();g.tt=mmNow()}
       return clean(g);
     });
     if(slot<0)return m.textContent=_t('В этой игре уже нет свободных мест.');
@@ -2326,6 +2330,7 @@ function oState1(g){
     if(g.ready&&!g.end&&!g.table.length&&g.deck.length===36-6*g.kk.filter(v=>v!==2).length&&(!prev||!prev.ready||prev.end||g.deck.length>prev.deck.length))shuffleSnd();
     if(prev&&prev.ready&&!prev.end&&g.end&&ACC&&g.u[me]===ACC.uid&&g.u.every(x=>x)&&new Set(g.u).size===g.np&&!(g.to&&+g.end===me&&!toFair(prev)))resAdd(g,me);
     if(prev&&prev.id===g.id&&!prev.end)g.kk.forEach((v,i)=>{if(v!==1||prev.kk[i])return;if(i===me){if(!g.end&&toFair(prev))resLost(g,me)}else if(!g.end)frToast(_t('{0} выбыл. Играем дальше без него.',pn(g,i)))});
+    g.u.forEach((u,i)=>{if(u&&g.vp[i])VPC[u]=1});
     G=g;oRender();giftOn(prev,g);chatOn(g);
 }
 function oPlay(i){oAct(g=>mvPlay(g,me,i))}
@@ -2337,7 +2342,7 @@ async function oAgain(){
   if(!oref)return;
   try{await txDoc(oref,raw=>{
     if(!raw)return raw;const g=norm(raw);if(!g.end||againN(g)<2)return;
-    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.c=g.c;ng.gf=g.gf;ng.ready=true;ng.tt=mmNow();
+    const ng=deal(g.np,g.perev);ng.j=g.j;ng.n=g.n;ng.u=g.u;ng.sc=g.sc;ng.c=g.c;ng.gf=g.gf;ng.vp=g.vp;ng.vp[me]=vipOn(VIP)?1:0;ng.ready=true;ng.tt=mmNow();
     ng.kk=g.kk.map((v,i)=>v&&i!==me?2:0);
     if(ng.kk.some(v=>v)){
       ng.kk.forEach((v,i)=>{if(v){ng.deck.splice(1,0,...ng.h[i]);ng.h[i]=[];ng.out[i]=true}});
@@ -2429,7 +2434,7 @@ function oRender(){
     const cnt=g.ready?g.h[i].length:0,show=Math.min(cnt,8),prev=Math.min(oOppSeen[i]??0,show);oOppSeen[i]=show;if(g.ready&&!tookNow('up'))DEALN=Math.max(DEALN,show-prev);
     const backs=Array.from({length:show},(_,k)=>`<div class="c b${bkCls(g.u[i])} mini${k>=prev?' dealb':''}"${k>=prev?` style="animation-delay:${(k-prev)*70+DOFF*1000}ms"`:''}></div>`).join('');
     const cls=g.ready&&!g.end&&!g.out[i]?(i===g.def?' def':i===g.att?' att':''):'';
-    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="${_t('Профиль: {0}',esc(pn(g,i)))}"`:''}><div class="av${frCls(g.u[i])}" data-seat="${i}" data-gk="${giftKey(giftSeen(g,i))}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}${giftImg(g,i)}${vcBdg(g.u[i])}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
+    return `<div class="opp${cls}"${g.j[i]?` role="button" tabindex="0" onclick="openPlayer(${i})" aria-label="${_t('Профиль: {0}',esc(pn(g,i)))}"`:''}><div class="av${frCls(g.u[i])}" data-seat="${i}" data-gk="${giftKey(giftSeen(g,i))}">${avImg(g.u[i],EM[i])}${frImg(frameOf(g.u[i]))}${vipCr(g.u[i])}${giftImg(g,i)}${vcBdg(g.u[i])}<em>${g.ready?cnt:'–'}</em></div><div class="nm">${g.j[i]?esc(pn(g,i)):'…'}${ADMINS[g.u[i]]?' '+DEVB:''}<br><small>${status(i)}</small></div><div class="minis">${backs}</div></div>`;
   }).join('');
   let body;
   if(!g.ready){
@@ -2465,7 +2470,7 @@ function oRender(){
     body=`<div class="opps">${opps}</div>
   <div class="table">${dk}<div class="tcards">${tb||''}</div></div>
   ${pillHTML(onote||noE(m),[g.id,g.tt,st].join(),1)}<div class="acts">${acts}</div>
-  <div class="pl"><div class="avc"><div class="av${frCls(g.u[me])}" data-seat="${me}" data-gk="${giftKey(giftSeen(g,me))}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${giftImg(g,me)}${vcBdg(g.u[me])}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?` · <span class="${myCls===' def'?'stD':myCls===' att'?'stA':''}">${status(me)}</span>`:''}</div>${ROTB()}</div>
+  <div class="pl"><div class="avc"><div class="av${frCls(g.u[me])}" data-seat="${me}" data-gk="${giftKey(giftSeen(g,me))}">${avImg(g.u[me],EM[me])}${frImg(frameOf(g.u[me]))}${vipCr(g.u[me])}${giftImg(g,me)}${vcBdg(g.u[me])}<em>${mine.length}</em></div>${ACC&&ACC.uid===g.u[me]?coinBadge():''}</div><div class="nm">${esc(pn(g,me))} (${_t('вы)')}${ADMINS[g.u[me]]?' '+DEVB:''}${status(me)?` · <span class="${myCls===' def'?'stD':myCls===' att'?'stA':''}">${status(me)}</span>`:''}</div>${ROTB()}</div>
   <div class="row hand" style="--ov:${ovl}px">${hand}</div>${end}`;
   }
   $a().innerHTML=`<div class="hd"><b><img class="mic" src="${JOKER}" alt=""> <i class="logt">Durak Online</i><small>${g.perev?_t('переводной'):_t('подкидной')} · ${g.np} ${plIgr(g.np)} · ${_t('код')} ${ocode}${g.u.every(x=>x)&&new Set(g.u).size===g.np?' · '+ico('cup')+(' '+_t('рейтинговая')):''}</small></b><span class="hr"><button class="mbtn lbb chatBtn" onclick="openChat()" title="${_t('Чат')}" aria-label="${_t('Чат')}">${chatBtnIn()}</button><span id="vcW">${vcBtn()}</span><button class="mbtn lbb" onclick="openShop()" title="${_t('Магазин')}" aria-label="${_t('Магазин')}">${ico('shop')}</button><button class="mbtn lbb frBtn" onclick="openFriends()" title="${_t('Друзья')}" aria-label="${_t('Друзья')}">${ico('fr')}${frBadge()}</button><button class="mbtn lbb" onclick="openLeaders()" title="${_t('Лидеры')}" aria-label="${_t('Таблица лидеров')}">${ico('cup')}</button><button class="mbtn lbb newsBtn" onclick="openNews()" title="${_t('Новости')}" aria-label="${_t('Новости')}">${newsBtnIn()}</button><button class="mbtn lbb" onclick="openMenu()" title="${_t('Меню')}" aria-label="${_t('Меню')}">${ico('menu')}</button></span></div>${body}`;
