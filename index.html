@@ -325,6 +325,8 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 @media(forced-colors:active){.logt,.menu .mi .lbl,.big{background:none;-webkit-text-fill-color:currentColor}}
 /* значок VIP (ui/vip.webp): слева внизу, напротив счётчика карт; микрофон поэтому справа вверху */
 .av .vcr{position:absolute;left:calc(var(--avs,44px)*-.3);bottom:calc(var(--avs,44px)*-.16);width:calc(var(--avs,44px)*.88);height:auto;max-width:none;border-radius:0;z-index:3;pointer-events:none;filter:brightness(1.25) drop-shadow(0 2px 2px #000a) drop-shadow(0 0 4px #ffb80077)}
+/* без голубого квадрата браузера при нажатии; свой отклик — tapPop */
+*{-webkit-tap-highlight-color:transparent}button,[role=button],[onclick]{-webkit-touch-callout:none}button,[role=button]{-webkit-user-select:none;user-select:none}
 /* подарок-цепочка: концы уходят под рамку, кулон висит ниже; --fm — вылет рамки */
 .av:has(.gch){isolation:isolate;margin-bottom:calc(var(--avs,44px)*(var(--fm,0) + .72))}
 .gch{position:absolute;z-index:-1;left:50%;top:calc(100% + var(--avs,44px)*(var(--fm,0) - .2));width:calc(var(--avs,44px)*(1.16 + var(--fm,0)*.5));aspect-ratio:320/264;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;animation:gchin .9s cubic-bezier(.3,1.5,.5,1)}
@@ -605,6 +607,14 @@ function hovAt(x,y){
   if(a&&a.matches('button.c'))a.classList.add('near');if(b&&b.matches('button.c'))b.classList.add('near');
 }
 addEventListener('pointermove',e=>{if(DR&&DR.on)return;clearTimeout(hovT);if(e.pointerType==='mouse'||e.buttons||e.pressure>0)hovAt(e.clientX,e.clientY)},{passive:true});
+/* отклик на нажатие: иконка коротко сжимается и подпрыгивает (у кнопок с надписью — иконка внутри, без иконки — вся кнопка чуть-чуть) */
+function tapPop(e){
+  const b=e.target.closest&&e.target.closest('button,[role=button],.coin,.lbt tr[data-u]');
+  if(!b||b.disabled||b.matches('.c')||!b.animate||window.NOANIM||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const txt=b.textContent.trim().length>2,i=txt?b.querySelector('.mic,img,svg'):b,el=i||b,k=i?1:.35;
+  el.animate([{scale:1,translate:'0 0'},{scale:1-.18*k,translate:'0 0',offset:.25},{scale:1+.16*k,translate:`0 ${-3*k}px`,offset:.6},{scale:1,translate:'0 0'}],{duration:280,easing:'ease-out'});
+}
+addEventListener('click',tapPop,true);
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hovAt(e.clientX,e.clientY)},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerType!=='mouse'){clearTimeout(hovT);hovT=setTimeout(hovClear,180)}},{passive:true}));
 document.addEventListener('mouseleave',hovClear);
