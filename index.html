@@ -321,8 +321,8 @@ html:not([data-lay]) main>.opps~.table:has(.pair:nth-child(4)){min-height:clamp(
 /* крестик всегда поверх заголовка: у заголовка есть filter, он ложится выше соседей */
 .box>.ic.clx,#chatp .ic.clx{z-index:3}#accov>.box:not(.lbx){max-height:calc(var(--vh,100vh) - 16px);overflow-y:auto;box-sizing:border-box}#accov>.box:not(.lbx)>*{flex-shrink:0}.box>.big{pointer-events:none}.box>.big :is(button,a,[onclick]){pointer-events:auto}
 @media(forced-colors:active){.logt,.menu .mi .lbl,.big{background:none;-webkit-text-fill-color:currentColor}}
-/* значок VIP (ui/vip.svg): слева внизу, напротив счётчика карт; микрофон поэтому справа вверху */
-.av .vcr{position:absolute;left:calc(var(--avs,44px)*-.24);bottom:calc(var(--avs,44px)*-.14);width:calc(var(--avs,44px)*.56);height:auto;max-width:none;border-radius:0;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 2px #000a) drop-shadow(0 0 4px #ffb80077)}
+/* значок VIP (ui/vip.webp): слева внизу, напротив счётчика карт; микрофон поэтому справа вверху */
+.av .vcr{position:absolute;left:calc(var(--avs,44px)*-.3);bottom:calc(var(--avs,44px)*-.16);width:calc(var(--avs,44px)*.88);height:auto;max-width:none;border-radius:0;z-index:3;pointer-events:none;filter:brightness(1.25) drop-shadow(0 2px 2px #000a) drop-shadow(0 0 4px #ffb80077)}
 /* подарок-цепочка: концы уходят под рамку, кулон висит ниже; --fm — вылет рамки */
 .av:has(.gch){isolation:isolate;margin-bottom:calc(var(--avs,44px)*(var(--fm,0) + .72))}
 .gch{position:absolute;z-index:-1;left:50%;top:calc(100% + var(--avs,44px)*(var(--fm,0) - .2));width:calc(var(--avs,44px)*(1.16 + var(--fm,0)*.5));aspect-ratio:320/264;transform:translateX(-50%);padding:0;border:0;background:none;cursor:pointer;animation:gchin .9s cubic-bezier(.3,1.5,.5,1)}
@@ -1436,7 +1436,7 @@ const vipDue=v=>v?Math.max(0,Math.min(v.total,Math.floor((vipNow()-v.start)/VIP_
 const vipLeft=v=>Math.max(0,Math.ceil((v.start+v.total*VIP_DAY-vipNow())/VIP_DAY));
 const plDay=n=>n+' '+_n(n,'день|дня|дней');
 /* корона на фото: своя — по своей записи vip, у соперников — по отметке за столом (g.vp) */
-const VPC={},vipCr=u=>u&&(ACC&&u===ACC.uid?vipOn(VIP):VPC[u])?'<img class="vcr" src="ui/vip.svg" alt="VIP" title="VIP" draggable="false">':'';
+const VPC={},vipCr=u=>u&&(ACC&&u===ACC.uid?vipOn(VIP):VPC[u])?'<img class="vcr" src="ui/vip.webp" alt="VIP" title="VIP" draggable="false">':'';
 const vipRow=x=>({start:+x.start||0,total:+x.total||0,paid:+x.paid||0});
 async function vipClaim(){
   const n=vipDue(VIP);if(!n||!ACC||vipBusy)return;
