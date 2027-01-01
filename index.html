@@ -1096,7 +1096,7 @@ function openFb(){
   const d=document.createElement('div');d.className='ov';d.id='fbov';d.onclick=e=>{if(e.target===d&&!document.getElementById('fbT')?.value)closeFb()};
   d.innerHTML=`<div class="box lb lbx nws"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeFb()" aria-label="${_t('Закрыть')}">${ico('close')}</button>`+(ACC.dev
     ?`<div class="big" style="padding:0 40px">${_t('Сообщения игроков')}</div><div class="lbs" id="fbL"></div>`
-    :`<div class="big" style="padding:0 40px;line-height:1.1">${_t('Написать разработчику')}</div><div class="nwf" id="fbF"><div class="nm" style="font-size:15px">${_t('Нашли ошибку или есть идея? Напишите, что случилось.')}</div><textarea id="fbT" rows="5" maxlength="${FB_LEN}" placeholder="${_t('Ваше сообщение…')}"></textarea><div class="nm" id="fbE" style="color:#ffb3b3"></div><button class="btn" id="fbS" onclick="fbSend()">${_t('Отправить')}</button><div class="nm" style="font-size:12px">${_t('Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.')}</div></div>`)+'</div>';
+    :`<div class="big" style="padding:0 40px;line-height:1.1">${ico('sup')} ${_t('Поддержка')}</div><div class="nwf" id="fbF"><div class="nm" style="font-size:15px">${_t('Нашли ошибку или есть идея? Напишите, что случилось.')}</div><textarea id="fbT" rows="5" maxlength="${FB_LEN}" placeholder="${_t('Ваше сообщение…')}"></textarea><div class="nm" id="fbE" style="color:#ffb3b3"></div><button class="btn" id="fbS" onclick="fbSend()">${_t('Отправить')}</button><div class="nm" style="font-size:12px">${_t('Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.')}</div></div>`)+'</div>';
   document.body.appendChild(d);if(ACC.dev){fbMark=fbSeen;fbDraw()}
 }
 function fbDraw(){
@@ -1843,7 +1843,7 @@ function menuItems(){
     [ico('fr'),_t('Друзья'),ACC?(Object.keys(FRQ).length?(_t('заявок:')+' ')+Object.keys(FRQ).length:Object.keys(FR).filter(u=>PRES[u]).length+(' '+_t('онлайн'))):_t('нужен аккаунт'),'openFriends()',1],
     [ico('cup'),_t('Лидеры'),_t('по победам'),'openLeaders()',1],
     [ico('look'),_t('Оформление'),_t('фон, звук, язык'),'menuLook=true',0]],
-    fbRow=[ico('sup'),ACC&&ACC.dev?_t('Сообщения игроков'):_t('Написать разработчику'),ACC?'':_t('нужен аккаунт'),'openFb()',1]; // всегда последней строкой
+    fbRow=[ico('sup'),ACC&&ACC.dev?_t('Сообщения игроков'):_t('Поддержка'),ACC?'':_t('нужен аккаунт'),'openFb()',1]; // всегда последней строкой
   if(!INSTALLED())common.push([ico('inst'),_t('Установить игру'),_t('на экран'),'openInstall()',1]);
   if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1],fbRow];
   return [[ico('neu'),_t('Новая игра'),'','init()',1],[ico('net'),_t('Онлайн-игра'),('2–4 '+_t('игрока')),'lobby()',1],[MM?'⏹':ico('bolt'),MM?_t('Остановить поиск'):_t('Быстрая игра'),MM?'':_t('с живым игроком'),MM?'mmStop()':'mmStart()',1],

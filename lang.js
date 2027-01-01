@@ -3,7 +3,7 @@ window.I18N={
 uk:{
 "Сообщение от игрока {0}":"Повідомлення від гравця {0}",
 "Сообщения игроков":"Повідомлення гравців",
-"Написать разработчику":"Написати розробнику",
+"Поддержка":"Підтримка",
 "Нашли ошибку или есть идея? Напишите, что случилось.":"Знайшли помилку або є ідея? Напишіть, що сталося.",
 "Ваше сообщение…":"Ваше повідомлення…",
 "Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.":"Разом із повідомленням надішлються ваш нік, система, браузер і розмір екрана.",
@@ -486,7 +486,7 @@ uk:{
 en:{
 "Сообщение от игрока {0}":"Message from {0}",
 "Сообщения игроков":"Player messages",
-"Написать разработчику":"Contact the developer",
+"Поддержка":"Support",
 "Нашли ошибку или есть идея? Напишите, что случилось.":"Found a bug or have an idea? Tell us about it.",
 "Ваше сообщение…":"Your message…",
 "Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.":"Your nickname, system, browser and screen size are sent along with the message.",
@@ -1008,7 +1008,7 @@ en:{
 de:{
 "Сообщение от игрока {0}":"Nachricht von {0}",
 "Сообщения игроков":"Nachrichten der Spieler",
-"Написать разработчику":"Dem Entwickler schreiben",
+"Поддержка":"Support",
 "Нашли ошибку или есть идея? Напишите, что случилось.":"Fehler gefunden oder eine Idee? Schreib, was los ist.",
 "Ваше сообщение…":"Deine Nachricht…",
 "Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.":"Mit der Nachricht werden dein Nickname, System, Browser und die Bildschirmgröße gesendet.",
@@ -1530,7 +1530,7 @@ de:{
 pl:{
 "Сообщение от игрока {0}":"Wiadomość od gracza {0}",
 "Сообщения игроков":"Wiadomości graczy",
-"Написать разработчику":"Napisz do twórcy",
+"Поддержка":"Wsparcie",
 "Нашли ошибку или есть идея? Напишите, что случилось.":"Masz pomysł albo coś nie działa? Napisz, co się stało.",
 "Ваше сообщение…":"Twoja wiadomość…",
 "Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.":"Razem z wiadomością wyślemy twój nick, system, przeglądarkę i rozmiar ekranu.",
@@ -2052,7 +2052,7 @@ pl:{
 fr:{
 "Сообщение от игрока {0}":"Message de {0}",
 "Сообщения игроков":"Messages des joueurs",
-"Написать разработчику":"Écrire au développeur",
+"Поддержка":"Assistance",
 "Нашли ошибку или есть идея? Напишите, что случилось.":"Un bug ou une idée ? Racontez-nous.",
 "Ваше сообщение…":"Votre message…",
 "Вместе с сообщением отправятся ваш ник, система, браузер и размер экрана.":"Votre pseudo, système, navigateur et taille d’écran sont envoyés avec le message.",
