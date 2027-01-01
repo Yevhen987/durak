@@ -252,7 +252,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .sbtn{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,sans-serif;background:#f5b301;color:#2b2200;cursor:pointer;width:100%}
 .sbtn:disabled{background:#fff2;color:#fffa;cursor:default}
 .sbtn.on{background:#35d07f;color:#04210f}
-.segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.kzpack .snm{font-size:16px}.kzpack .kzbig{height:96px;width:100%}.kzpack .kzbig img{width:100%;height:100%;object-fit:contain}
+.segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.spr:has(.kzs){opacity:1}.kzp .kzs{width:56px;height:30px;object-fit:contain;flex:none;filter:brightness(1.25) drop-shadow(0 1px 2px #0008)}.kzpack .snm{font-size:16px}.kzpack .kzbig{height:96px;width:100%}.kzpack .kzbig img{width:100%;height:100%;object-fit:contain}
 .vipq{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #f5b301;background:#0006;color:#f5b301;font:800 18px system-ui,sans-serif;cursor:pointer;padding:0}.vipq.on{background:#f5b301;color:#2b2200}.vipi{background:#0007;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35}.vipc{position:relative;grid-column:1/-1;background:linear-gradient(160deg,#3a2c05,#15120a);border:2px solid #f5b301;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.vipt{background:#f5b301;color:#2b2200;font:900 16px system-ui,sans-serif;letter-spacing:2px;border-radius:10px;padding:3px 14px}
 .skinpv{width:100%}
 .skinpv .table{min-height:0;height:62px;padding:0;border-width:3px;border-radius:10px;position:relative;display:block}
@@ -1379,7 +1379,7 @@ function shopItem(kind,it){
       :ACC.coins>=it.kz?`<button class="sbtn" onclick="buyKz('${kind}','${it.id}')">${_t('Купить')}</button>`
       :`<button class="sbtn" disabled>${_t('Не хватает {0}',fmtBal(it.kz-ACC.coins,1))}</button>`)
     :`<button class="sbtn" disabled>${_t('Купить')}</button>`;
-  const price=it.kz?`<span class="kzp">${KZ}${fmtBal(it.kz)}</span>`:_t('Скоро в продаже');
+  const price=it.kz?`<span class="kzp"><img class="kzs" src="ui/coins_s.webp" alt="" draggable="false">${fmtBal(it.kz)}</span>`:_t('Скоро в продаже');
   return `<div class="sitem${on?' on':''}">${prev}<div class="snm">${it.n}</div><div class="spr">${mine&&ACC&&ACC.dev?('🛠 '+_t('доступно')):(mine&&it.kz?('✓ '+_t('куплено')):price)}</div>${btn}</div>`;
 }
 const fmtKz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
