@@ -252,7 +252,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 .sbtn{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,sans-serif;background:#f5b301;color:#2b2200;cursor:pointer;width:100%}
 .sbtn:disabled{background:#fff2;color:#fffa;cursor:default}
 .sbtn.on{background:#35d07f;color:#04210f}
-.segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.spr:has(.kzs){opacity:1}.kzp .kzs{width:56px;height:30px;object-fit:contain;flex:none;filter:brightness(1.25) drop-shadow(0 1px 2px #0008)}.kzpack .snm{font-size:16px}.kzpack .kzbig{height:96px;width:100%}.kzpack .kzbig img{width:100%;height:100%;object-fit:contain}
+.segb.wide{width:auto;padding:0 18px;font-size:15px}.shop .seg{gap:6px}.shop .segb.wide{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}.c.b.bk span{background:#000c;border-radius:10px;padding:2px 7px;font-size:16px}.kzbig{height:64px;display:flex;align-items:center;justify-content:center;margin:4px auto}.kzbig .kz{width:56px;height:56px;filter:drop-shadow(0 0 8px #f5b30188)}.spr:has(.kzs){opacity:1}.kzp .kzs{width:56px;height:30px;object-fit:contain;flex:none;filter:brightness(1.25) drop-shadow(0 1px 2px #0008)}.kzpack .snm{font-size:16px}.vipc .kzbig{height:110px;width:100%}[data-lay=s] .vipc .kzbig{height:74px;margin:0 auto}.kzpack .kzbig{height:96px;width:100%}:is(.kzpack,.vipc) .kzbig img{width:100%;height:100%;object-fit:contain}
 .vipq{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid #f5b301;background:#0006;color:#f5b301;font:800 18px system-ui,sans-serif;cursor:pointer;padding:0}.vipq.on{background:#f5b301;color:#2b2200}.vipi{background:#0007;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.35}.vipc{position:relative;grid-column:1/-1;background:linear-gradient(160deg,#3a2c05,#15120a);border:2px solid #f5b301;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.vipt{background:#f5b301;color:#2b2200;font:900 16px system-ui,sans-serif;letter-spacing:2px;border-radius:10px;padding:3px 14px}
 .skinpv{width:100%}
 .skinpv .table{min-height:0;height:62px;padding:0;border-width:3px;border-radius:10px;position:relative;display:block}
@@ -1468,7 +1468,7 @@ async function vipGrant(){
 }
 function vipCard(){
   const on=vipOn(VIP);
-  return `<div class="vipc"><button class="vipq${vipInfo?' on':''}" onclick="vipInfo=!vipInfo;openShop()" aria-label="${_t('Как работает VIP')}" aria-expanded="${vipInfo}">${ico('ask')}</button><div class="vipt">VIP</div><div class="kzbig">${KZ}</div>
+  return `<div class="vipc"><button class="vipq${vipInfo?' on':''}" onclick="vipInfo=!vipInfo;openShop()" aria-label="${_t('Как работает VIP')}" aria-expanded="${vipInfo}">${ico('ask')}</button><div class="vipt">VIP</div><div class="kzbig"><img src="ui/coins2.webp" alt="" draggable="false"></div>
     <div class="snm" style="font-size:18px">+${_t('{0} козырей каждый день',VIP_KZ)}</div>
     <div class="spr">${plDay(VIP_DAYS)} · ${_t('всего {0} козырей',fmtKz(VIP_DAYS*VIP_KZ))}</div>
     ${vipInfo?`<div class="vipi">${_t('Козыри приходят сами, когда вы заходите в игру. Пропустили день — они не пропадут.')}</div>`:''}
