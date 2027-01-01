@@ -1842,12 +1842,12 @@ function menuItems(){
     [ico('acc'),_t('Аккаунт'),ACC?ACC.nick:_t('гость'),'openAccount()',1],
     [ico('fr'),_t('Друзья'),ACC?(Object.keys(FRQ).length?(_t('заявок:')+' ')+Object.keys(FRQ).length:Object.keys(FR).filter(u=>PRES[u]).length+(' '+_t('онлайн'))):_t('нужен аккаунт'),'openFriends()',1],
     [ico('cup'),_t('Лидеры'),_t('по победам'),'openLeaders()',1],
-    [ico('look'),_t('Оформление'),_t('фон, звук, язык'),'menuLook=true',0],
-    [ico('msg'),ACC&&ACC.dev?_t('Сообщения игроков'):_t('Написать разработчику'),ACC?'':_t('нужен аккаунт'),'openFb()',1]];
+    [ico('look'),_t('Оформление'),_t('фон, звук, язык'),'menuLook=true',0]],
+    fbRow=[ico('msg'),ACC&&ACC.dev?_t('Сообщения игроков'):_t('Написать разработчику'),ACC?'':_t('нужен аккаунт'),'openFb()',1]; // всегда последней строкой
   if(!INSTALLED())common.push([ico('inst'),_t('Установить игру'),_t('на экран'),'openInstall()',1]);
-  if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1]];
+  if(G)return [...common,['✕',_t('Выйти из онлайн-игры'),'','oExit()',1],fbRow];
   return [[ico('neu'),_t('Новая игра'),'','init()',1],[ico('net'),_t('Онлайн-игра'),('2–4 '+_t('игрока')),'lobby()',1],[MM?'⏹':ico('bolt'),MM?_t('Остановить поиск'):_t('Быстрая игра'),MM?'':_t('с живым игроком'),MM?'mmStop()':'mmStart()',1],
-    [ico('mode'),_t('Режим'),perev?_t('переводной'):_t('подкидной'),'setMode();modeToast()',1],[ico('hint'),_t('Подсказка'),'','showHint()',1],[ico('ask'),_t('Обучение'),'','tutStart()',1],...common,[ico('exit'),_t('Выйти из игры'),'','exitGame()',1]];
+    [ico('mode'),_t('Режим'),perev?_t('переводной'):_t('подкидной'),'setMode();modeToast()',1],[ico('hint'),_t('Подсказка'),'','showHint()',1],[ico('ask'),_t('Обучение'),'','tutStart()',1],...common,[ico('exit'),_t('Выйти из игры'),'','exitGame()',1],fbRow];
 }
 function menuHTML(){
   return menuItems().map(([ic,t,sub,fn,cl])=>`<button class="mi" aria-label="${esc(sub?t+', '+sub:t)}" onclick="${cl?'closeMenu();':''}${fn};${cl?'':'openMenu()'}"><span>${ic}</span><b class="lbl">${t}</b><small hidden>${esc(sub)}</small></button>`).join('');
