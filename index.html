@@ -1455,7 +1455,8 @@ function shopItem(kind,it){
   return `<div class="sitem${on?' on':''}">${prev}<div class="snm">${it.n}</div><div class="spr">${mine&&ACC&&ACC.dev?('🛠 '+_t('доступно')):(mine&&it.kz?('✓ '+_t('куплено')):price)}</div>${btn}</div>`;
 }
 const fmtKz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-function toastKz(t,ms){const e=document.createElement('div');e.className='kztoast';e.innerHTML=KZ+t;if(ms)e.classList.add('ser');document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2200)}
+function toastKz(t,ms){if(document.getElementById('spl'))return void setTimeout(toastKz,400,t,ms); // под заставкой не видно: подождём
+  const e=document.createElement('div');e.className='kztoast';e.innerHTML=KZ+t;if(ms)e.classList.add('ser');document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2200)}
 async function buyKz(kind,id){
   const list=kind==='f'?FRAMES:kind==='b'?BACKS:SKINS,it=list.find(x=>x.id===id);
   if(!it||!it.kz||!ACC||owns(kind+'_'+id))return;
