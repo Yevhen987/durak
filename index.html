@@ -277,7 +277,7 @@ html[data-skin="space"] .table{background:radial-gradient(1px 1px at 20% 30%,#ff
 @media(prefers-reduced-motion:reduce){.plq{animation:none}}
 #byeov{position:fixed;inset:0;z-index:90;background:radial-gradient(#0004,#000b),#06110c url(fon/cosmos.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;animation:pop .3s ease-out}#byeov img{height:min(200px,calc(var(--vh,100vh)*.36));filter:drop-shadow(0 8px 18px #000a)}#byeov b{font-size:34px;font-weight:900;color:#ffc72e;text-shadow:0 3px 8px #000b}#byeov span{font-size:17px;opacity:.85}#byeov .btn{margin-top:8px}
 .awbtn{display:flex;align-items:center;gap:12px;width:100%;max-width:300px;box-sizing:border-box;margin:0 auto;padding:8px 14px;border:2px solid #f5b30166;border-radius:14px;background:#0005;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.awbtn img{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0008)}.awbtn.no img{filter:grayscale(1) brightness(.5)}.awbtn span{flex:1;min-width:0}.awbtn b{display:block;font-size:17px;color:#ffd54a}.awbtn small{font-size:13px;opacity:.8}.awbtn i{font:700 26px/1 system-ui,sans-serif;opacity:.7}
-.awl>.big{padding:0 46px;line-height:1.1}.awl{width:min(480px,calc(var(--vw,100vw) - 24px))}.awn{text-align:center;font-size:17px;font-weight:700}.awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}.awc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;background:#0004;border:2px solid #fff1;text-align:center}.awc img{width:104px;height:104px;object-fit:contain;filter:grayscale(1) brightness(.45)}.awc b{font-size:15px}.awc small{font-size:13px;opacity:.85}.awc .lvlb{width:88%;height:8px}.awc.got{border-color:#f5b301;background:radial-gradient(circle at 50% 34%,#f5b30140,#0004 70%)}.awc.got img{filter:drop-shadow(0 3px 7px #000a)}.awc.got small{color:#5fe39a;opacity:1;font-weight:700}.awc.nx{border-color:#f5b30166}[data-lay=s] .awg{grid-template-columns:repeat(6,1fr);gap:7px}[data-lay=s] .awc{padding:8px 4px}[data-lay=s] .awc img{width:84px;height:84px;max-width:100%}[data-lay=s] .awc b{font-size:14px}[data-lay=s] .awl{width:min(780px,calc(var(--vw,100vw) - 24px))}
+.awk{display:inline-flex;align-items:center;justify-content:center;gap:5px;font:700 15px system-ui,sans-serif;color:#ffd54a}.awb .awk img,.awc .awk img{width:1.35em!important;height:1.35em!important;filter:none!important;margin:0!important;flex:none}.awb .awk{font-size:24px;align-self:center}[data-lay=s] .awc{gap:4px}[data-lay=s] .awc .awk{font-size:13px}.awl>.big{padding:0 46px;line-height:1.1}.awl{width:min(480px,calc(var(--vw,100vw) - 24px))}.awn{text-align:center;font-size:17px;font-weight:700}.awg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}.awc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;background:#0004;border:2px solid #fff1;text-align:center}.awc img{width:104px;height:104px;object-fit:contain;filter:grayscale(1) brightness(.45)}.awc b{font-size:15px}.awc small{font-size:13px;opacity:.85}.awc .lvlb{width:88%;height:8px}.awc.got{border-color:#f5b301;background:radial-gradient(circle at 50% 34%,#f5b30140,#0004 70%)}.awc.got img{filter:drop-shadow(0 3px 7px #000a)}.awc.got small{color:#5fe39a;opacity:1;font-weight:700}.awc.nx{border-color:#f5b30166}[data-lay=s] .awg{grid-template-columns:repeat(6,1fr);gap:7px}[data-lay=s] .awc{padding:8px 4px}[data-lay=s] .awc img{width:84px;height:84px;max-width:100%}[data-lay=s] .awc b{font-size:14px}[data-lay=s] .awl{width:min(780px,calc(var(--vw,100vw) - 24px))}
 .awb{gap:12px;min-width:240px}.awb img{width:min(190px,calc(var(--vh,100vh)*.36));margin:0 auto;animation:rzin .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 6px 14px #0009)}.awb .nm{font-size:20px;font-weight:800;color:#ffd54a}
 .ic.clx,.ic.clx:hover,.ic.clx:active{background:none;border:0;box-shadow:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center}.ic.clx .mic{width:100%;height:100%;max-width:40px;max-height:40px;margin:0;display:block}.ic.clx:active .mic{transform:scale(.9)}
 .hd b small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:0}
@@ -926,13 +926,14 @@ function onAuth(user){
     if(v.nick){try{localStorage.setItem('oname',v.nick)}catch(e){}}
     authReadyRes();accRefresh()};
   ref.on('value',h,()=>{authReadyRes()});
-  const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0,s:+v.s||0};accRefresh()}};
+  const sref=firebase.database().ref('stats/'+user.uid),sh=s=>{const v=s.val()||{};if(ACC&&ACC.uid===user.uid){ACC.st={g:+v.g||0,w:+v.w||0,s:+v.s||0};accRefresh();awPay()}};
   sref.on('value',sh,()=>{});
   resLater(1500);
   const oref=firebase.database().ref('.info/serverTimeOffset'),oh=s=>{vipOff=+s.val()||0};oref.on('value',oh,()=>{});
   const vref=firebase.database().ref('vip/'+user.uid),vh=s=>{const v=s.val();VIP=v?vipRow(v):null;accRefresh();vipClaim();vipMail()};
   vref.on('value',vh,()=>{});
-  accUnsub=()=>{VIP=null;VML=null;newsBtnUpd();vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
+  const aref=firebase.database().ref('awpay/'+user.uid),ah=s=>{AWP=Object.assign({},s.val());awPay()};aref.on('value',ah,()=>{});
+  accUnsub=()=>{AWP=null;aref.off('value',ah);VIP=null;VML=null;newsBtnUpd();vref.off('value',vh);oref.off('value',oh);ref.off('value',h);sref.off('value',sh);fref.off('value',fh);qref.off('value',qh);iref.off('value',ginvOnValue);document.querySelectorAll('.ginv').forEach(e=>e.remove())};
 }
 function accRefresh(){
   try{fbInit()}catch(e){}
@@ -989,7 +990,7 @@ async function resRun(){
           up['users/'+uid+'/coins']=(+(await db.ref('users/'+uid+'/coins').get()).val()||0)+WIN_KZ+serBonus(st.s);
         }else if(it.los){up[mine]={l:true};it.win.slice(0,3).forEach((x,i)=>{up[mine]['abc'[i]]=x})}
         await db.ref().update(up);
-        resDone(it);if(won){if(AWS.includes(st.w))setTimeout(awShow,2600,st.w);const b=serBonus(st.s);toastKz('+'+(WIN_KZ+b)+(b?'<small>'+_t('{0} побед подряд! Награда +{1}',st.s,b)+'</small>':''),b?4000:0)}
+        resDone(it);if(won){if(AWS.includes(st.w)){awNew=st.w;setTimeout(awShow,2600,st.w)}const b=serBonus(st.s);toastKz('+'+(WIN_KZ+b)+(b?'<small>'+_t('{0} побед подряд! Награда +{1}',st.s,b)+'</small>':''),b?4000:0)}
       }catch(e){console.warn('result pending',e);wait=wait||30e3}
     }
   }catch(e){}
@@ -1993,13 +1994,23 @@ function openAw(){
   closeAw();const v=document.getElementById('accov')?.dataset.view,st=v==='player'?PU&&PU.st:ACC&&ACC.st,w=+(st||{}).w||0,nx=AWS.find(n=>w<n);
   const d=document.createElement('div');d.className='ov';d.id='awlov';d.style.zIndex=65;d.onclick=e=>{if(e.target===d)closeAw()};
   d.innerHTML=`<div class="box lb lbx awl"><button class="ic clx" style="position:absolute;right:10px;top:10px;margin:0" onclick="closeAw()" aria-label="${_t('Закрыть')}">${ico('close')}</button><div class="big">${_t('Значки побед')}</div><div class="awn">${ico('cup')} ${w} ${plWin(w)}</div>
-    <div class="awg">${AWS.map(n=>{const ok=w>=n;return `<div class="awc${ok?' got':n===nx?' nx':''}">${awImg(n)}<b>${n} ${plWin(n)}</b>${ok?`<small>✓ ${_t('Получен')}</small>`:`<div class="lvlb"><i style="width:${Math.round(w/n*100)}%"></i></div><small>${_t('Ещё {0}',(n-w)+' '+plWin(n-w))}</small>`}</div>`}).join('')}</div></div>`;
+    <div class="awg">${AWS.map(n=>{const ok=w>=n;return `<div class="awc${ok?' got':n===nx?' nx':''}">${awImg(n)}<b>${n} ${plWin(n)}</b><div class="awk">${KZ}+${n}</div>${ok?`<small>✓ ${_t('Получен')}</small>`:`<div class="lvlb"><i style="width:${Math.round(w/n*100)}%"></i></div><small>${_t('Ещё {0}',(n-w)+' '+plWin(n-w))}</small>`}</div>`}).join('')}</div></div>`;
   document.body.appendChild(d);
+}
+/* бонус за значок: сколько побед, столько козырей (50 побед = +50). Один раз: awpay/<uid>/<n> = true, проверяют правила базы. Старые значки тоже оплачиваются */
+let AWP=null,awNew=0,awBusy=false;
+async function awPay(){
+  if(awBusy||!AWP||!ACC)return;const uid=ACC.uid,w=+(ACC.st||{}).w||0,n=AWS.find(x=>w>=x&&!AWP[x]);if(!n)return;
+  awBusy=true;let ok=false;
+  try{await firebase.database().ref().update({['awpay/'+uid+'/'+n]:true,['users/'+uid+'/coins']:firebase.database.ServerValue.increment(n)});ok=true}catch(e){console.warn('badge bonus failed',e)}
+  awBusy=false;if(!ok)return;                                   // не вышло: попробуем при следующем входе или победе
+  if(awNew!==n)toastKz('+'+n+'<small>'+_t('Бонус за значок: {0}',n+' '+plWin(n))+'</small>',3200); // о новом значке скажет своё окно
+  if(ACC&&ACC.uid===uid&&AWP){AWP[n]=true;setTimeout(awPay,3400)}
 }
 function awShow(n){
   document.getElementById('awov')?.remove();
   const d=document.createElement('div');d.className='ov';d.id='awov';d.style.zIndex=70;d.onclick=()=>d.remove();
-  d.innerHTML=`<div class="box awb"><div class="big">${_t('Новая награда!')}</div>${awImg(n)}<div class="nm">${n} ${plWin(n)}</div><button class="btn">${_t('Отлично!')}</button></div>`;
+  d.innerHTML=`<div class="box awb"><div class="big">${_t('Новая награда!')}</div>${awImg(n)}<div class="nm">${n} ${plWin(n)}</div><div class="awk">${KZ}+${n}</div><button class="btn">${_t('Отлично!')}</button></div>`;
   document.body.appendChild(d);
 }
 /* ===== ПОДАРКИ за козыри: картинки gifts/<id>.webp; лежат в комнате, g.gf[место] = список {g:id, f:от кого (место), t:время}, новый — последний ===== */
